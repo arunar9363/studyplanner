@@ -45,6 +45,104 @@ export const callGeminiAPI = async (prompt, apiKey, systemInstruction = '') => {
   }
 };
 
+// Parse quiz questions from AI response
+export const parseQuizQuestions = (responseText) => {
+  const questions = [];
+  const lines = responseText.split('\n');
+  let currentQuestion = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    // Match question pattern: Q1:, Q2:, etc.
+    const questionMatch = line.match(/^Q(\d+):\s*(.+)/i);
+    if (questionMatch) {
+      if (currentQuestion) {
+        questions.push(currentQuestion);
+      }
+      currentQuestion = {
+        question: questionMatch[2],
+        options: [],
+        correct: ''
+      };
+      continue;
+    }
+
+    // Match options: A), B), C), D)
+    const optionMatch = line.match(/^([A-D])\)\s*(.+)/i);
+    if (optionMatch && currentQuestion) {
+      currentQuestion.options.push(optionMatch[2]);
+      continue;
+    }
+
+    // Match correct answer: Correct: A
+    const correctMatch = line.match(/^Correct:\s*([A-D])/i);
+    if (correctMatch && currentQuestion) {
+      currentQuestion.correct = correctMatch[1].toUpperCase();
+    }
+  }
+
+  // Push the last question
+  if (currentQuestion && currentQuestion.correct) {
+    questions.push(currentQuestion);
+  }
+
+  return questions;
+};
+
+// Parse flashcards from AI response
+export const parseFlashcards = (responseText) => {
+  const flashcards = [];
+  const lines = responseText.split('\n');
+  let currentCard = null;
+  let collectingAnswer = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    // Match card header: CARD 1, CARD 2, etc.
+    if (line.match(/^CARD\s+\d+/i)) {
+      if (currentCard && currentCard.question && currentCard.answer) {
+        flashcards.push(currentCard);
+      }
+      currentCard = {
+        question: '',
+        answer: ''
+      };
+      collectingAnswer = false;
+      continue;
+    }
+
+    // Match question: Q:
+    const questionMatch = line.match(/^Q:\s*(.+)/i);
+    if (questionMatch && currentCard) {
+      currentCard.question = questionMatch[1];
+      collectingAnswer = false;
+      continue;
+    }
+
+    // Match answer: A:
+    const answerMatch = line.match(/^A:\s*(.+)/i);
+    if (answerMatch && currentCard) {
+      currentCard.answer = answerMatch[1];
+      collectingAnswer = true;
+      continue;
+    }
+
+    // Continue collecting multi-line answers
+    if (collectingAnswer && line && currentCard) {
+      currentCard.answer += ' ' + line;
+    }
+  }
+
+  // Push the last card
+  if (currentCard && currentCard.question && currentCard.answer) {
+    flashcards.push(currentCard);
+  }
+
+  return flashcards;
+};
+
 // Optimized System Prompts for Each Feature
 export const SYSTEM_PROMPTS = {
   doubtSolver: `You are an expert NEET (National Eligibility cum Entrance Test) tutor specializing in Physics, Chemistry, and Biology. Your role is to:
