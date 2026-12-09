@@ -27,7 +27,7 @@ Open [StudyDesk locally](http://localhost:5173). Use `npm run lint` to check the
 
 ## Compare progress with friends
 
-On the first visit, save a display name and an available four-digit share key to open StudyDesk. The browser remembers the profile for later visits. Enter a friend's key on the Progress page to compare all-time study time, completed tasks, and session counts. The server stores these totals and the display name. Task titles, study topics, and journal entries stay in the browser.
+On the first visit, save a display name and an available four-digit share key to open StudyDesk. The browser remembers the profile for later visits. On another device, enter the same display name and share key to reopen the profile and see its saved totals. The browser that created the profile publishes shared totals. Other devices save new activity locally. Enter a friend's key on the Progress page to compare all-time study time, completed tasks, and session counts. The server stores these totals and the display name. Task titles, study topics, and journal entries stay in the browser.
 
 Local development uses SQLite in `.study-data/`. On Render, set the Atlas connection string as the server environment variable `MONGODB_URI`, then redeploy. StudyDesk stores share profiles in the `StudyPlanner.progress_profiles` collection.
 

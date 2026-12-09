@@ -53,7 +53,7 @@ function Navigation({ page, onNavigate }) {
   )
 }
 
-function SettingsDialog({ settings, onClose }) {
+function SettingsDialog({ settings, viewOnly, onClose }) {
   return (
     <Dialog title="Workspace settings" onClose={onClose}>
       <form className="form-stack" onSubmit={(event) => {
@@ -64,7 +64,7 @@ function SettingsDialog({ settings, onClose }) {
         updateWorkspace((workspace) => ({ ...workspace, settings: { ...workspace.settings, name, weeklyGoal } }))
         onClose()
       }}>
-        <label>Display name<input name="name" maxLength={36} defaultValue={settings.name} placeholder="Your name" autoComplete="nickname" required pattern=".*\S.*" /></label>
+        <label>Display name<input name="name" maxLength={36} defaultValue={settings.name} placeholder="Your name" autoComplete="nickname" required pattern=".*\S.*" readOnly={viewOnly} /></label>
         <label>Weekly focus goal <small>Minutes</small><input type="number" name="weeklyGoal" min="15" max="10080" required defaultValue={settings.weeklyGoal} /></label>
         <p className="field-note">Your planner, history, and journal are stored in this browser.</p>
         <div className="dialog-actions"><button type="button" className="button button-outline" onClick={onClose}>Cancel</button><button type="submit" className="button button-primary">Save settings</button></div>
@@ -75,16 +75,20 @@ function SettingsDialog({ settings, onClose }) {
 
 function App() {
   const { data: workspace, storageError } = useWorkspace()
-  const { settings, tasks, timer, sessions, journal, progressCode, progressRevision } = workspace
+  const { settings, tasks, timer, sessions, journal, progressCode, progressRevision, savedProgressSummary } = workspace
   const [{ page, bookId, mode, sectionId }, setRoute] = useState(getRoute)
   const [modal, setModal] = useState(null)
   const today = useToday()
   const remaining = useTimer(timer)
   const summary = useMemo(() => summarizeProgress(tasks, sessions), [tasks, sessions])
   const hasProfile = Boolean(progressCode && settings.name?.trim())
-  const progressSync = useProgressSync(hasProfile ? progressCode : '', settings.name, summary, progressRevision)
+  const viewOnly = Boolean(savedProgressSummary)
+  const progressSync = useProgressSync(hasProfile ? progressCode : '', {
+    name: settings.name, summary, revision: progressRevision, viewOnly,
+  })
+  const profileName = progressSync.profile?.name ?? settings.name
   const dark = settings.theme === 'dark'
-  const initials = settings.name ? settings.name.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase() : 'S'
+  const initials = profileName ? profileName.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase() : 'S'
 
   useEffect(() => {
     function syncPage() {
@@ -106,12 +110,14 @@ function App() {
   const onSettings = () => setModal({ type: 'settings' })
   const closeModal = () => setModal(null)
 
-  function saveProgressProfile({ key, name }) {
+  function saveProgressProfile({ key, name, savedSummary = null }) {
     updateWorkspace((current) => ({
       ...current,
       settings: { ...current.settings, name },
       progressCode: key,
+      savedProgressSummary: savedSummary,
     }))
+    if (savedSummary && !window.location.hash) window.location.hash = 'progress'
   }
 
   if (!hasProfile) {
@@ -162,7 +168,7 @@ function App() {
             <button className="icon-button theme-button" title={dark ? 'Light mode' : 'Dark mode'} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => {
               updateWorkspace((current) => ({ ...current, settings: { ...current.settings, theme: dark ? 'light' : 'dark' } }))
             }}>{dark ? <Sun size={19} /> : <Moon size={18} />}</button>
-            <button className="avatar" onClick={onSettings} aria-label="Workspace settings" title={settings.name || 'Workspace settings'}>{initials}</button>
+            <button className="avatar" onClick={onSettings} aria-label="Workspace settings" title={profileName || 'Workspace settings'}>{initials}</button>
           </div>
         </header>
         <main className="content" id="main-content" tabIndex="-1">
@@ -172,8 +178,8 @@ function App() {
           {page === 'roadmap' && <Roadmap bookId={bookId} track={track} short={mode === '7-day'} tasks={tasks} today={today} onPlan={onPlan} />}
           {page === 'handbooks' && <Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} />}
           {page === 'focus' && <Focus timer={timer} remaining={remaining} />}
-          {page === 'progress' && <Progress sessions={sessions} today={today} track={track} comparison={
-            <FriendComparison ownKey={progressCode} summary={summary} sync={progressSync} />
+          {page === 'progress' && <Progress sessions={sessions} today={today} track={track} comparisonFirst={viewOnly} comparison={
+            <FriendComparison ownKey={progressCode} savedProfile={viewOnly} summary={progressSync.profile?.summary ?? savedProgressSummary ?? summary} sync={progressSync} />
           } />}
           <AIStudyMode active={page === 'tools'} track={track} onTrackChange={selectTrack} />
           <Journal entries={journal} today={today} track={track} active={page === 'journal'} />
@@ -187,7 +193,7 @@ function App() {
         </footer>
       </div>
       {modal?.type === 'task' && <TaskEditor task={modal.task} onClose={closeModal} />}
-      {modal?.type === 'settings' && <SettingsDialog settings={settings} onClose={closeModal} />}
+      {modal?.type === 'settings' && <SettingsDialog settings={{ ...settings, name: profileName }} viewOnly={viewOnly} onClose={closeModal} />}
       {modal?.type === 'navigation' && <Dialog title="StudyDesk" onClose={closeModal}><Navigation page={page} onNavigate={closeModal} /></Dialog>}
     </div>
   )

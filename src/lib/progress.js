@@ -28,7 +28,9 @@ async function requestProgress(key, options) {
     throw new Error('Could not reach progress sharing. Check your connection and try again.')
   }
   const body = await response.json().catch(() => null)
-  if (!response.ok || !body) throw new Error(body?.error || 'Progress sharing is unavailable right now.')
+  if (!response.ok || !body) {
+    throw Object.assign(new Error(body?.error || 'Progress sharing is unavailable right now.'), { status: response.status })
+  }
   return body
 }
 
@@ -40,7 +42,7 @@ export function summarizeProgress(tasks, sessions) {
   }
 }
 
-export function publishProgress(key, name, summary, revision) {
+function publishProgress(key, name, summary, revision) {
   return requestProgress(key, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + readOwnerToken() },
@@ -52,19 +54,43 @@ export function loadFriendProgress(key) {
   return requestProgress(key)
 }
 
-export function useProgressSync(key, name, summary, revision) {
+export async function openProgressProfile(key, name, summary, revision) {
+  try {
+    await publishProgress(key, name, summary, revision)
+    return { key, name }
+  } catch (error) {
+    if (error.status !== 409) throw error
+    const profile = await loadFriendProgress(key)
+    if (profile.name.toLowerCase() !== name.toLowerCase()) {
+      throw new Error('Use the display name saved with this key, or choose a new key.', { cause: error })
+    }
+    return { key, name: profile.name, savedSummary: profile.summary }
+  }
+}
+
+export function useProgressSync(key, { name, summary, revision, viewOnly }) {
   const [status, setStatus] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const publishName = viewOnly ? null : name
+  const publishSummary = viewOnly ? null : summary
+  const publishRevision = viewOnly ? null : revision
 
   useEffect(() => {
     if (!key) return
     let active = true
     async function sync() {
       try {
-        await publishProgress(key, name, summary, revision)
-        if (active) setStatus({ revision })
+        const result = viewOnly
+          ? await loadFriendProgress(key)
+          : await publishProgress(key, publishName, publishSummary, publishRevision)
+        if (active) setStatus({ key, revision: publishRevision, profile: viewOnly ? result : undefined })
       } catch (error) {
-        if (active) setStatus({ revision, error: error.message })
+        if (active) setStatus((previous) => ({
+          key,
+          revision: publishRevision,
+          profile: viewOnly && previous?.key === key ? previous.profile : undefined,
+          error: error.message,
+        }))
       }
     }
     void sync()
@@ -73,10 +99,12 @@ export function useProgressSync(key, name, summary, revision) {
       active = false
       window.removeEventListener('online', sync)
     }
-  }, [key, name, summary, revision, attempt])
+  }, [key, publishName, publishSummary, publishRevision, viewOnly, attempt])
 
+  const current = status?.key === key && status.revision === publishRevision ? status : null
   return {
-    error: status?.revision === revision ? status.error : undefined,
+    error: current?.error,
+    profile: current?.profile,
     retry: () => setAttempt((previous) => previous + 1),
   }
 }

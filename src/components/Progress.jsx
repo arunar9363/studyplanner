@@ -68,7 +68,7 @@ function LogEditor({ date, today, track, onClose, onSave }) {
   )
 }
 
-export default function Progress({ sessions, today, track, comparison }) {
+export default function Progress({ sessions, today, track, comparison, comparisonFirst }) {
   const [selected, select] = useState(today)
   const [month, setMonth] = useState(today)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -81,7 +81,8 @@ export default function Progress({ sessions, today, track, comparison }) {
   return (
     <>
       <PageHeading title="Study log" action={<button className="button button-primary" onClick={() => setEditorOpen(true)}><Plus size={18} /> Log study time</button>} />
-      <div className="dashboard-grid progress-grid">
+      {comparisonFirst && comparison}
+      <div className={comparisonFirst ? 'dashboard-grid progress-grid spaced-panel' : 'dashboard-grid progress-grid'}>
         <section className="panel log-sheet">
           <div className="panel-header">
             <div><h2>Weekly activity</h2><p>{formatDay(days[0])} – {formatDay(days[6])}</p></div>
@@ -91,7 +92,7 @@ export default function Progress({ sessions, today, track, comparison }) {
         </section>
         <Calendar month={month} selected={selected} today={today} sessions={sessions} select={selectDate} changeMonth={(change) => selectDate(moveMonth(month, change))} />
       </div>
-      {comparison}
+      {!comparisonFirst && comparison}
       <section className="panel spaced-panel">
         <div className="panel-header"><div><h2>{formatDay(selected, { weekday: 'long', month: 'long', day: 'numeric' })}</h2><p>{formatMinutes(totalMinutes(dailySessions))} logged</p></div><CalendarDays size={19} /></div>
         {dailySessions.length ? (

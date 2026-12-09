@@ -9,22 +9,46 @@ function openMongo(uri, databaseName, username, password) {
   const client = new MongoClient(connection.toString(), { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 })
   const collection = client.db(databaseName).collection('progress_profiles')
 
+  async function findProfile(code) {
+    const profile = await collection.findOne({ _id: code })
+    if (profile) return profile
+
+    // Older profiles used generated IDs. Keep the first owner's latest saved revision.
+    const first = await collection.findOne({ code }, { sort: { _id: 1 } })
+    if (!first || first._id === code) return first
+
+    return collection.findOne(
+      { code, ownerHash: first.ownerHash },
+      { sort: { revision: -1, _id: 1 } },
+    )
+  }
+
   return client.connect().then(() => ({
     async find(code) {
-      return collection.findOne({ code }, { projection: { _id: 0, name: 1, summary: 1 } })
+      const profile = await findProfile(code)
+      return profile && { name: profile.name, summary: profile.summary }
     },
     async publish({ code, ownerHash, name, summary, revision }) {
-      const result = await collection.updateOne(
-        { code, ownerHash, revision: { $lt: revision } },
-        { $set: { name, summary, revision }, $setOnInsert: { code, ownerHash } },
-        { upsert: true },
-      ).catch(async (error) => {
-        if (error.code !== 11000) throw error
-        return null
-      })
+      let profile = await findProfile(code)
+      if (!profile) {
+        try {
+          await collection.insertOne({ _id: code, code, ownerHash, name, summary, revision })
+          return true
+        } catch (error) {
+          if (error.code !== 11000) throw error
+          profile = await findProfile(code)
+          if (!profile) throw error
+        }
+      }
 
-      if (result) return true
-      return Boolean(await collection.findOne({ code, ownerHash }, { projection: { _id: 1 } }))
+      if (profile.ownerHash !== ownerHash) return false
+      if (profile.revision < revision) {
+        await collection.updateOne(
+          { _id: profile._id, ownerHash, revision: { $lt: revision } },
+          { $set: { name, summary, revision } },
+        )
+      }
+      return true
     },
   })).catch(async (error) => {
     await client.close()

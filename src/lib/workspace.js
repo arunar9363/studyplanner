@@ -8,6 +8,7 @@ const defaults = {
   sessions: [],
   journal: [],
   progressCode: '',
+  savedProgressSummary: null,
   progressRevision: 0,
   settings: { name: '', theme: 'light', weeklyGoal: 300, learningTrack: SOFTWARE_TRACK },
   timer: newTimer(),
@@ -27,12 +28,15 @@ function refresh() {
     if (value === lastValue) return snapshot
     lastValue = value
     const saved = JSON.parse(value) ?? {}
+    const savedProgressSummary = saved.savedProgressSummary
     snapshot = {
       data: {
         tasks: Array.isArray(saved.tasks) ? saved.tasks.map(withTrack) : [],
         sessions: Array.isArray(saved.sessions) ? saved.sessions.map(withTrack) : [],
         journal: Array.isArray(saved.journal) ? saved.journal : [],
         progressCode: typeof saved.progressCode === 'string' && /^\d{4}$/.test(saved.progressCode) ? saved.progressCode : '',
+        savedProgressSummary: ['focusMinutes', 'completedTasks', 'studySessions'].every((metric) =>
+          Number.isSafeInteger(savedProgressSummary?.[metric]) && savedProgressSummary[metric] >= 0) ? savedProgressSummary : null,
         progressRevision: Number.isSafeInteger(saved.progressRevision) ? saved.progressRevision : 0,
         settings: { ...defaults.settings, ...saved.settings, learningTrack: normalizeLearningTrack(saved.settings?.learningTrack) },
         timer: withTrack({ ...defaults.timer, ...saved.timer }),
