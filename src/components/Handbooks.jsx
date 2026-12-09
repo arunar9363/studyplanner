@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
 import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url'
 import readerStyles from '../handbook-reader.css?raw'
 import { fetchHandbook, HANDBOOKS } from '../lib/handbooks'
+import { getReadingPath, markReadingAnchors, restoreReadingPosition } from '../lib/handbookPosition'
 import { addHandbookPrompts } from '../lib/handbookPrompts'
 import { PageHeading } from './ui'
 
@@ -78,6 +79,7 @@ function buildReader(source, theme, book) {
   aside.append(details)
 
   addHandbookPrompts(document, book)
+  markReadingAnchors(document)
 
   const script = document.createElement('script')
   script.textContent = `
@@ -142,13 +144,23 @@ function attachChapterTutors(document, book) {
   return chapters
 }
 
-function HandbookDocument({ book, theme, sectionId }) {
+function ResumeReading({ document, anchor, progress = 0, promptOpen = false }) {
+  useEffect(() => {
+    let active = true
+    void document.fonts.ready.then(() => {
+      if (active) restoreReadingPosition(document, { anchor, progress, promptOpen })
+    })
+    return () => { active = false }
+  }, [document, anchor, progress, promptOpen])
+  return null
+}
+
+function HandbookDocument({ book, theme, sectionId, readingPosition }) {
   const frame = useRef(null)
-  const reader = useRef(null)
   const currentTheme = useRef(theme)
   const [source, setSource] = useState(null)
   const [failed, setFailed] = useState(false)
-  const [chapters, setChapters] = useState([])
+  const [reader, setReader] = useState(null)
 
   useEffect(() => {
     const request = new AbortController()
@@ -172,11 +184,10 @@ function HandbookDocument({ book, theme, sectionId }) {
 
   function initializeReader() {
     const document = frame.current?.contentDocument
-    if (!document) return
+    if (!document?.querySelector('main')) return
     document.documentElement.dataset.theme = theme
-    if (reader.current !== document) {
-      reader.current = document
-      setChapters(attachChapterTutors(document, book))
+    if (reader?.document !== document) {
+      setReader({ document, chapters: attachChapterTutors(document, book) })
     }
   }
 
@@ -189,37 +200,53 @@ function HandbookDocument({ book, theme, sectionId }) {
   if (failed) return <p className="notice notice-danger" role="alert">The handbook couldn’t load. Reopen it from the library to try again.</p>
   if (!source) return <div className="handbook-loading" role="status">Opening handbook…</div>
 
+  const anchor = readingPosition?.anchor ?? sectionId
   return (
     <>
-      <iframe ref={frame} className="handbook-frame" title={book.title + ' interview handbook'} src={sectionId ? source + '#' + sectionId : source} onLoad={initializeReader} />
-      {chapters.length > 0 && (
+      <iframe ref={frame} className="handbook-frame" title={book.title + ' interview handbook'} src={anchor ? source + '#' + anchor : source} onLoad={initializeReader} />
+      {reader && (
         <Suspense fallback={null}>
-          {chapters.map((chapter) => <HandbookTutor key={chapter.id} chapter={chapter} track={book.track} />)}
+          {reader.chapters.map((chapter) => <HandbookTutor key={chapter.id} chapter={chapter} track={book.track} />)}
+          {anchor && <ResumeReading document={reader.document} anchor={anchor}
+            progress={readingPosition?.progress} promptOpen={readingPosition?.promptOpen} />}
         </Suspense>
       )}
     </>
   )
 }
 
-function HandbookReader({ book, theme, sectionId, fullPage = false }) {
+function HandbookReader({ book, theme, sectionId, readingPosition, fullPage = false }) {
+  const reader = useRef(null)
+  const fullPagePath = '#handbooks/' + book.id + '/read'
+
+  function syncFullPageLink(event) {
+    const document = reader.current?.querySelector('.handbook-frame')?.contentDocument
+    if (document?.querySelector('main')) event.currentTarget.href = fullPagePath + getReadingPath(document)
+  }
+
   return (
-    <section className={fullPage ? 'handbook-reader handbook-reader-full' : 'handbook-reader'} aria-label={book.title}>
+    <section ref={reader} className={fullPage ? 'handbook-reader handbook-reader-full' : 'handbook-reader'} aria-label={book.title}>
       <header className="handbook-reader-bar">
         <a className="secondary-link" href="#handbooks"><ArrowLeft size={16} /> All handbooks</a>
         <h1>{book.title}</h1>
         <div className="handbook-reader-actions">
           <a className="secondary-link" href={'#roadmap/' + book.id}>View roadmap <ArrowRight size={15} /></a>
-          {!fullPage && <a className="secondary-link" href={'#handbooks/' + book.id + '/read' + (sectionId ? '/' + sectionId : '')} target="_blank" rel="noopener noreferrer">Open full page <ArrowUpRight size={15} /></a>}
+          {!fullPage && (
+            <a className="button button-primary" href={fullPagePath + (sectionId ? '/' + sectionId : '')}
+              target="_blank" rel="noopener noreferrer" onPointerDown={syncFullPageLink} onClick={syncFullPageLink} onFocus={syncFullPageLink}>
+              Open full page <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </header>
-      <HandbookDocument key={book.id} book={book} theme={theme} sectionId={sectionId} />
+      <HandbookDocument key={book.id} book={book} theme={theme} sectionId={sectionId} readingPosition={readingPosition} />
     </section>
   )
 }
 
-export default function Handbooks({ bookId, theme, sectionId, fullPage = false }) {
+export default function Handbooks({ bookId, theme, sectionId, readingPosition, fullPage = false }) {
   const book = HANDBOOKS.find(({ id }) => id === bookId)
-  if (book) return <HandbookReader book={book} theme={theme} sectionId={sectionId} fullPage={fullPage} />
+  if (book) return <HandbookReader book={book} theme={theme} sectionId={sectionId} readingPosition={readingPosition} fullPage={fullPage} />
 
   return (
     <>

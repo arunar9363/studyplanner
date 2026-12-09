@@ -43,12 +43,12 @@ function BuildStory() {
   return (
     <article className="panel about-story">
       <header className="panel-header">
-        <h2>How I built this platform</h2>
+        <h2>How and why I built StudyDesk</h2>
         <CodeXml size={21} aria-hidden="true" />
       </header>
       <div className="about-story-body">
-        <p>I built StudyDesk to connect interview preparation with the work of studying every day. You can choose a handbook, turn its study plan into tasks, and use the same workspace to practise, focus, and review your progress.</p>
-        <ol className="about-steps" role="list">
+        <p>I built StudyDesk because interview prep can get scattered across reading lists, practice questions, and to-do apps. I wanted one place where you can decide what to study today, practise it, and know where to pick up tomorrow.</p>
+        <ol className="about-steps" role="list" aria-label="How I built StudyDesk">
           {buildSteps.map(({ icon: Icon, title, text }) => (
             <li key={title}>
               <span className="about-step-icon"><Icon size={18} aria-hidden="true" /></span>

@@ -14,6 +14,7 @@ import AIStudyMode from './components/AIStudyMode'
 import About from './components/About'
 import Journal from './components/Journal'
 import { Dialog } from './components/ui'
+import { parseReadingPosition } from './lib/handbookPosition'
 import { summarizeProgress, useProgressSync } from './lib/progress'
 import { formatDay } from './lib/study'
 import { configureTimer, useTimer, useToday } from './lib/timer'
@@ -33,13 +34,14 @@ const pages = [
 ]
 
 function getRoute() {
-  const [hash, bookId, mode, section] = window.location.hash.slice(1).split('/')
+  const [hash, bookId, mode, section, offset, prompt] = window.location.hash.slice(1).split('/')
   const page = pages.find(({ id }) => id === hash)?.id || 'overview'
   return {
     page,
     bookId,
     mode,
     sectionId: mode === 'schedule' || section === 'schedule' ? 'schedule' : undefined,
+    readingPosition: mode === 'read' ? parseReadingPosition(section, offset, prompt) : null,
   }
 }
 
@@ -78,7 +80,7 @@ function SettingsDialog({ settings, viewOnly, onClose }) {
 function App() {
   const { data: workspace, storageError } = useWorkspace()
   const { settings, tasks, timer, sessions, journal, progressCode, progressRevision, savedProgressSummary } = workspace
-  const [{ page, bookId, mode, sectionId }, setRoute] = useState(getRoute)
+  const [{ page, bookId, mode, sectionId, readingPosition }, setRoute] = useState(getRoute)
   const [modal, setModal] = useState(null)
   const today = useToday()
   const remaining = useTimer(timer)
@@ -138,7 +140,7 @@ function App() {
   }
 
   if (page === 'handbooks' && mode === 'read') {
-    return <main className="handbook-full-page"><Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} fullPage /></main>
+    return <main className="handbook-full-page"><Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} readingPosition={readingPosition} fullPage /></main>
   }
 
   return (

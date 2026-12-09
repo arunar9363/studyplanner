@@ -4,7 +4,7 @@ import { BookOpen, ListChecks, MessageCircle, Send, X } from 'lucide-react'
 import { recentTutorHistory, TUTOR_QUESTION_LIMIT } from '../lib/handbookTutor'
 import { requestHandbookTutor } from '../services/studyApi'
 
-const StudyResponse = lazy(() => import('./StudyResponse'))
+const HandbookResponse = lazy(() => import('./HandbookResponse'))
 
 const actions = {
   explain: { button: 'See explanations for these topics', label: 'Topic explanations', icon: BookOpen },
@@ -116,7 +116,7 @@ export default function HandbookTutor({ chapter, track }) {
                 {turns.map(({ action, text, reply }, index) => (
                   <article className="chapter-tutor-turn" key={index} data-tutor-turn={index}>
                     <div className="chapter-tutor-message">{actions[action]?.label ?? text}</div>
-                    <Suspense fallback={<p role="status">Formatting the reply…</p>}><StudyResponse text={reply} /></Suspense>
+                    <Suspense fallback={<p role="status">Formatting the reply…</p>}><HandbookResponse text={reply} /></Suspense>
                   </article>
                 ))}
                 {pending && (

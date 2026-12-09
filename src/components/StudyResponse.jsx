@@ -15,10 +15,10 @@ const components = {
   ),
 }
 
-export default function StudyResponse({ text }) {
+export default function StudyResponse({ text, remarkPlugins = [], rehypePlugins }) {
   return (
     <div className="response-copy">
-      <Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml disallowedElements={['img']}>
+      <Markdown remarkPlugins={[remarkGfm, ...remarkPlugins]} rehypePlugins={rehypePlugins} components={components} skipHtml disallowedElements={['img']}>
         {text}
       </Markdown>
     </div>
