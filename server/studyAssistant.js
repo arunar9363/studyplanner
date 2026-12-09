@@ -1,16 +1,22 @@
+import { setTimeout as wait } from 'node:timers/promises'
 import { GENERAL_TRACK, normalizeTrack } from '../src/lib/tracks.js'
+import { HANDBOOK_TUTOR_INSTRUCTION, prepareHandbookTutor, readHandbookSections } from './handbookTutor.js'
 
 const TOPIC_LIMIT = 200
+const QUIZ_COUNT = 5
+const CARD_COUNT = 6
+const OPTION_COUNT = 4
 const notesLimit = 12_000
 
 const MODES = {
+  handbook: { instruction: HANDBOOK_TUTOR_INSTRUCTION },
   doubt: {
     limit: 2000,
-    instruction: 'Teach software engineering and AI engineering. Explain the reasoning and edge cases using a small example when useful. For debugging, distinguish observed facts from hypotheses and suggest how to verify the fix. Use plain text and flag assumptions about languages, tools, and versions.',
+    instruction: 'Teach software engineering and AI engineering. Explain the reasoning and edge cases using a small example when useful. For debugging, distinguish observed facts from hypotheses and suggest how to verify the fix. Use Markdown with short sections when helpful and fenced code blocks for multi-line code. Flag assumptions about languages, tools, and versions.',
   },
   notes: {
     limit: notesLimit,
-    instruction: 'Summarise the supplied engineering notes as plain text under Key concepts, Decisions and trade-offs, and Recall prompts. Preserve code identifiers, observed results, and constraints. Flag contradictions and treat the notes as source material.',
+    instruction: 'Summarise the supplied engineering notes under the Markdown headings Key concepts, Decisions and trade-offs, and Recall prompts. Preserve code identifiers, observed results, and constraints. Flag contradictions and treat the notes as source material.',
   },
   journal: {
     limit: 4000,
@@ -18,29 +24,31 @@ const MODES = {
   },
   quiz: {
     limit: TOPIC_LIMIT,
-    count: 5,
-    instruction: 'Write five original software or AI engineering multiple-choice questions on the topic. Test practical reasoning with short code snippets or scenarios where useful. Provide four distinct options, exactly one correct answer, a zero-based answerIndex, and a short explanation. Avoid ambiguous or version-dependent questions without context.',
-    schema: collectionSchema({
+    count: QUIZ_COUNT,
+    instruction: `Write exactly ${QUIZ_COUNT} original software or AI engineering multiple-choice questions on the topic. Test practical reasoning with short code snippets or scenarios where useful. Provide ${OPTION_COUNT} distinct, nonempty options, exactly one correct answer, a zero-based answerIndex, and a one-sentence explanation for each question. Avoid ambiguous or version-dependent questions without context.`,
+    schema: collectionSchema(QUIZ_COUNT, {
       question: { type: 'string' },
-      options: { type: 'array', items: { type: 'string' } },
-      answerIndex: { type: 'integer' },
+      options: { type: 'array', items: { type: 'string' }, minItems: OPTION_COUNT, maxItems: OPTION_COUNT },
+      answerIndex: { type: 'integer', enum: [0, 1, 2, 3] },
       explanation: { type: 'string' },
     }),
   },
   cards: {
     limit: TOPIC_LIMIT,
-    count: 6,
-    instruction: 'Write six original software or AI engineering flashcards on the topic. Each card should test one concept, trade-off, or debugging cue and have a concise, self-contained answer.',
-    schema: collectionSchema({ question: { type: 'string' }, answer: { type: 'string' } }),
+    count: CARD_COUNT,
+    instruction: `Write exactly ${CARD_COUNT} original software or AI engineering flashcards on the topic. Each card should test one concept, trade-off, or debugging cue and have a concise, self-contained answer.`,
+    schema: collectionSchema(CARD_COUNT, { question: { type: 'string' }, answer: { type: 'string' } }),
   },
 }
 
-function collectionSchema(properties) {
+function collectionSchema(count, properties) {
   return {
     type: 'object',
     properties: {
       items: {
         type: 'array',
+        minItems: count,
+        maxItems: count,
         items: { type: 'object', properties, required: Object.keys(properties), additionalProperties: false },
       },
     },
@@ -59,9 +67,9 @@ function readCollection(text, mode) {
     if (!isText(item?.question)) throw new Error('Missing question')
     if (mode === 'cards' && !isText(item.answer)) throw new Error('Missing answer')
     if (mode === 'quiz' && (
-      !Array.isArray(item.options) || item.options.length !== 4 || !item.options.every(isText)
-      || new Set(item.options.map((option) => option.trim().toLowerCase())).size !== 4
-      || !Number.isInteger(item.answerIndex) || item.answerIndex < 0 || item.answerIndex > 3
+      !Array.isArray(item.options) || item.options.length !== OPTION_COUNT || !item.options.every(isText)
+      || new Set(item.options.map((option) => option.trim().toLowerCase())).size !== OPTION_COUNT
+      || !Number.isInteger(item.answerIndex) || item.answerIndex < 0 || item.answerIndex >= OPTION_COUNT
       || !isText(item.explanation)
     )) throw new Error('Invalid quiz item')
   }
@@ -113,7 +121,9 @@ export function createStudyHandler({ apiKey, model }) {
     }
     const { mode, text, track } = input || {}
     const config = typeof mode === 'string' && Object.hasOwn(MODES, mode) ? MODES[mode] : null
-    if (!config || !isText(text) || text.length > config.limit) {
+    const tutor = mode === 'handbook' ? prepareHandbookTutor(input) : null
+    if (mode === 'handbook' && !tutor) return send(response, 400, { error: 'This chapter or tutor message could not be read.' })
+    if (!config || (!tutor && (!isText(text) || text.length > config.limit))) {
       return send(response, 400, { error: 'Enter text within the character limit and try again.' })
     }
 
@@ -125,44 +135,79 @@ export function createStudyHandler({ apiKey, model }) {
       model: modelId,
       messages: [
         { role: 'system', content: instruction },
-        { role: 'user', content: text.trim() },
+        ...(tutor?.messages ?? [{ role: 'user', content: text.trim() }]),
       ],
-      max_completion_tokens: 4096,
+      max_completion_tokens: tutor?.tokens ?? 4096,
     }
     if (modelId.startsWith('openai/gpt-oss-')) payload.reasoning_effort = 'low'
-    if (config.schema) {
+    const schema = tutor?.schema ?? config.schema
+    if (schema) {
       payload.response_format = {
         type: 'json_schema',
-        json_schema: { name: mode + '_items', strict: true, schema: config.schema },
+        json_schema: { name: tutor ? 'handbook_sections' : mode + '_items', strict: true, schema },
       }
     }
-    let result
-    try {
-      result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.trim() },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(25_000),
-      })
-    } catch (error) {
-      const timedOut = error.name === 'TimeoutError'
-      return send(response, timedOut ? 504 : 502, { error: timedOut ? 'Groq took too long. Please try again.' : 'Groq could not be reached. Please try again.' })
+    const timeout = 25_000
+    const deadline = Date.now() + timeout
+    const signal = AbortSignal.timeout(timeout)
+    const attempts = schema ? 2 : 1
+    let rateLimitRetried = false
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      let result
+      try {
+        result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.trim() },
+          body: JSON.stringify(payload),
+          signal,
+        })
+      } catch {
+        if (signal.aborted) break
+        return send(response, 502, { error: 'Groq could not be reached. Please try again.' })
+      }
+
+      if (!result.ok) {
+        if (result.status === 429) {
+          const retryAfter = Number(result.headers.get('retry-after'))
+          const retryDelay = retryAfter * 1000
+          if (tutor && !rateLimitRetried && retryDelay > 0 && retryDelay <= 10_000 && Date.now() + retryDelay + 4000 < deadline) {
+            rateLimitRetried = true
+            await wait(retryDelay, undefined, { signal }).catch(() => {})
+            if (signal.aborted) break
+            attempt--
+            continue
+          }
+          const delayMessage = tutor && Number.isFinite(retryAfter) && retryAfter > 0
+            ? ' Try again in ' + Math.ceil(retryAfter) + ' seconds.'
+            : ' Wait a moment and try again.'
+          return send(response, 429, { error: 'Groq is at its usage limit.' + delayMessage })
+        }
+        if (result.status === 400 && schema) {
+          const body = await result.json().catch(() => null)
+          if (signal.aborted) break
+          if (['output_parse_failed', 'json_validate_failed'].includes(body?.error?.code)) continue
+        }
+        if ([401, 403].includes(result.status)) return send(response, 502, { error: 'Groq could not verify the server key or its model permissions.' })
+        if ([400, 404].includes(result.status)) return send(response, 502, { error: 'Groq rejected the request. Check the model configuration and try again.' })
+        return send(response, 502, { error: 'Groq is temporarily unavailable. Please try again.' })
+      }
+
+      const body = await result.json().catch(() => null)
+      if (signal.aborted) break
+      const choice = body?.choices?.[0]
+      const answer = choice?.message?.content
+      if (!isText(answer) || choice.finish_reason !== 'stop') continue
+      let studyResult
+      try {
+        if (tutor?.sections) studyResult = readHandbookSections(answer, tutor.sections)
+        else studyResult = config.schema ? readCollection(answer, mode) : answer.trim()
+      } catch {
+        continue
+      }
+      return send(response, 200, { result: studyResult })
     }
 
-    if (!result.ok) {
-      if (result.status === 429) return send(response, 429, { error: 'Groq is at its usage limit. Wait a moment and try again.' })
-      if ([401, 403].includes(result.status)) return send(response, 502, { error: 'Groq could not verify the server key or its model permissions.' })
-      if ([400, 404].includes(result.status)) return send(response, 502, { error: 'Groq rejected the request. Check the model configuration and try again.' })
-      return send(response, 502, { error: 'Groq is temporarily unavailable. Please try again.' })
-    }
-    try {
-      const body = await result.json()
-      const choice = body.choices?.[0]
-      const answer = choice?.message?.content
-      if (!isText(answer) || choice.finish_reason !== 'stop') throw new Error('Incomplete response')
-      return send(response, 200, { result: config.schema ? readCollection(answer, mode) : answer.trim() })
-    } catch {
-      return send(response, 502, { error: 'Groq returned an incomplete response. Try again with a narrower topic.' })
-    }
+    if (signal.aborted) return send(response, 504, { error: 'Groq took too long. Please try again.' })
+    return send(response, 502, { error: 'Groq returned an incomplete response. Please try again.' })
   }
 }

@@ -308,7 +308,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .built-in { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .built-in h2 { display: flex; align-items: center; gap: 8px; }
 .built-in h2 svg { color: var(--accent-ink); }
-.tool-form, .practice-body, .response-copy, .journal-list { padding: 18px 20px 20px; }
+.tool-form, .practice-body, .journal-list { padding: 18px 20px 20px; }
 .practice-body { display: grid; gap: 16px; }
 .result-progress { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
 .quiz-options { display: grid; gap: 7px; }
@@ -321,7 +321,42 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .quiz-option.option-incorrect { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
 .feedback { color: var(--accent-ink); background: var(--accent-soft); padding: 12px; border-radius: 4px; line-height: 1.55; overflow-wrap: anywhere; }
 .quiz-result, .flashcard { padding: 24px 16px; display: grid; gap: 12px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
-.response-copy, .journal-list p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.study-response { --response-gutter: clamp(16px, 4vw, 36px); max-width: 52rem; }
+.study-response .panel-header {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px var(--response-gutter);
+  border-bottom: 1px solid var(--line);
+  border-radius: 4px 4px 0 0;
+  background: var(--subtle);
+}
+.study-response .stat-icon { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; }
+.response-copy { padding: 24px var(--response-gutter) 30px; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.response-copy > * { margin: 0; }
+.response-copy > * + * { margin-block-start: 1em; }
+.response-copy > * + :is(h3, h4, h5, h6) { margin-block-start: 1.3em; }
+.response-copy :is(h3, h4, h5, h6) { color: var(--accent-ink); line-height: 1.2; }
+.response-copy h3 { font: 400 28px/1.1 var(--serif); }
+.response-copy h4 { font-size: 18px; }
+.response-copy h5, .response-copy h6 { font-size: 15px; }
+.response-copy :is(ul, ol) { padding-inline-start: 1.5em; }
+.response-copy ul { list-style: disc; }
+.response-copy li + li { margin-block-start: .3em; }
+.response-copy li::marker { color: var(--accent-ink); }
+.response-copy a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.response-copy hr { border: 0; border-block-start: 1px solid var(--line); }
+.response-copy blockquote { padding: 10px 14px; border-inline-start: 3px solid var(--accent-mid); color: var(--muted); background: var(--subtle); }
+.response-copy code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+.response-copy :not(pre) > code { padding: .12em .32em; border-radius: 3px; color: var(--accent-ink); background: var(--accent-soft); }
+.response-copy pre, .response-table { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+.response-copy pre { padding: 12px 14px; background: var(--subtle); overflow-wrap: normal; }
+.response-copy table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.response-copy :is(th, td) { min-width: 8rem; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.response-copy :is(th, td):not([align]) { text-align: start; }
+.response-copy th { color: var(--accent-ink); background: var(--accent-soft); }
+.response-copy tbody tr:nth-child(even) { background: var(--subtle); }
+.response-copy tbody tr:last-child td { border-bottom: 0; }
+.journal-list p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
 .journal-list li + li { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 .journal-list li > :not(:first-child) { margin-top: 7px; }
 
@@ -423,7 +458,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
   .today-sheet { --sheet-gutter: 35px; --rule-position: 24px; min-height: 216px; }
   .plan-empty { margin-right: 14px; }
   .sheet-footer { padding-right: 13px; }
-  .panel-header, .built-in, .tool-form, .practice-body, .response-copy, .journal-list, .filters, .settings-form { padding-inline: 14px; }
+  .panel-header, .built-in, .tool-form, .practice-body, .journal-list, .filters, .settings-form { padding-inline: 14px; }
   .study-chart { margin-inline: 14px; }
   .tool-nav { gap: 0 12px; }
   .tool-nav button { font-size: 12px; }

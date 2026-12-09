@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
 import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url'
 import readerStyles from '../handbook-reader.css?raw'
 import { fetchHandbook, HANDBOOKS } from '../lib/handbooks'
 import { addHandbookPrompts } from '../lib/handbookPrompts'
 import { PageHeading } from './ui'
+
+const HandbookTutor = lazy(() => import('./HandbookTutor'))
 
 function subscribeProgress(listener) {
   window.addEventListener('storage', listener)
@@ -116,11 +118,37 @@ function buildReader(source, theme, book) {
   return '<!doctype html>' + document.documentElement.outerHTML
 }
 
+function attachChapterTutors(document, book) {
+  const chapters = []
+  for (const section of document.querySelectorAll('main section.module[id]')) {
+    const questionBlock = section.querySelector('.questions')
+    const title = section.querySelector('h2')?.textContent.trim()
+    const topics = [...section.querySelectorAll('.topic')].map((topic) =>
+      [...topic.children].map((part) => part.textContent.trim()).filter(Boolean).join(' — '))
+    const questions = [...(questionBlock?.querySelectorAll('ol > li') ?? [])].map((item) => item.textContent.trim())
+    if (!title || !topics.length || !questions.length) continue
+
+    const reference = [...section.querySelectorAll(':scope > pre')].map((code) => code.textContent.trim()).join('\n\n')
+    const explain = document.createElement('div')
+    const answers = document.createElement('div')
+    const chat = document.createElement('div')
+    explain.className = 'chapter-tutor-action'
+    answers.className = 'chapter-tutor-action'
+    questionBlock.before(explain)
+    questionBlock.append(answers)
+    questionBlock.after(chat)
+    chapters.push({ id: section.id, context: { book: book.title, title, topics, questions, reference }, explain, answers, chat })
+  }
+  return chapters
+}
+
 function HandbookDocument({ book, theme, sectionId }) {
   const frame = useRef(null)
+  const reader = useRef(null)
   const currentTheme = useRef(theme)
   const [source, setSource] = useState(null)
   const [failed, setFailed] = useState(false)
+  const [chapters, setChapters] = useState([])
 
   useEffect(() => {
     const request = new AbortController()
@@ -142,9 +170,14 @@ function HandbookDocument({ book, theme, sectionId }) {
     }
   }, [book])
 
-  function syncTheme() {
+  function initializeReader() {
     const document = frame.current?.contentDocument
-    if (document) document.documentElement.dataset.theme = theme
+    if (!document) return
+    document.documentElement.dataset.theme = theme
+    if (reader.current !== document) {
+      reader.current = document
+      setChapters(attachChapterTutors(document, book))
+    }
   }
 
   useEffect(() => {
@@ -156,7 +189,16 @@ function HandbookDocument({ book, theme, sectionId }) {
   if (failed) return <p className="notice notice-danger" role="alert">The handbook couldn’t load. Reopen it from the library to try again.</p>
   if (!source) return <div className="handbook-loading" role="status">Opening handbook…</div>
 
-  return <iframe ref={frame} className="handbook-frame" title={book.title + ' interview handbook'} src={sectionId ? source + '#' + sectionId : source} onLoad={syncTheme} />
+  return (
+    <>
+      <iframe ref={frame} className="handbook-frame" title={book.title + ' interview handbook'} src={sectionId ? source + '#' + sectionId : source} onLoad={initializeReader} />
+      {chapters.length > 0 && (
+        <Suspense fallback={null}>
+          {chapters.map((chapter) => <HandbookTutor key={chapter.id} chapter={chapter} track={book.track} />)}
+        </Suspense>
+      )}
+    </>
+  )
 }
 
 function HandbookReader({ book, theme, sectionId, fullPage = false }) {
