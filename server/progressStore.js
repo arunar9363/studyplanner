@@ -2,8 +2,11 @@ import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { MongoClient } from 'mongodb'
 
-function openMongo(uri, databaseName) {
-  const client = new MongoClient(uri, { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 })
+function openMongo(uri, databaseName, username, password) {
+  const connection = new URL(uri)
+  connection.username = username
+  connection.password = password
+  const client = new MongoClient(connection.toString(), { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 })
   const collection = client.db(databaseName).collection('progress_profiles')
 
   return client.connect().then(() => ({
@@ -59,14 +62,20 @@ async function openLocal(databaseFile) {
 export function createProgressStore({
   mongoUri,
   mongoDatabase = 'StudyPlanner',
+  mongoUsername,
+  mongoPassword,
   databaseFile = resolve('.study-data/progress.sqlite'),
   requireMongo = false,
 }) {
   let opening
 
   function getStore() {
-    if (requireMongo && !mongoUri) throw new Error('MongoDB is not configured')
-    opening ??= (mongoUri ? openMongo(mongoUri, mongoDatabase) : openLocal(databaseFile)).catch((error) => {
+    if (requireMongo && (!mongoUri || !mongoUsername || !mongoPassword)) {
+      throw new Error('MongoDB is not configured')
+    }
+    opening ??= (mongoUri
+      ? openMongo(mongoUri, mongoDatabase, mongoUsername, mongoPassword)
+      : openLocal(databaseFile)).catch((error) => {
       opening = undefined
       throw error
     })

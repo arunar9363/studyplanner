@@ -7,7 +7,14 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['GROQ_', 'MONGODB_'])
   const handler = createStudyHandler({ apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL })
   const onRender = process.env.RENDER === 'true'
-  const progress = createProgressHandler({ mongoUri: env.MONGODB_URI, mongoDatabase: env.MONGODB_DATABASE || 'StudyPlanner', requireMongo: onRender, behindProxy: onRender })
+  const progress = createProgressHandler({
+    mongoUri: env.MONGODB_URI,
+    mongoDatabase: env.MONGODB_DATABASE || 'StudyPlanner',
+    mongoUsername: env.MONGODB_APP_USERNAME,
+    mongoPassword: env.MONGODB_APP_PASSWORD,
+    requireMongo: onRender,
+    behindProxy: onRender,
+  })
   const attach = (server) => {
     server.middlewares.use('/api/study', handler)
     server.middlewares.use('/api/progress', progress)
