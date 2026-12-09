@@ -1,6 +1,9 @@
 import { setTimeout as wait } from 'node:timers/promises'
 import { GENERAL_TRACK, normalizeTrack } from '../src/lib/tracks.js'
-import { HANDBOOK_TUTOR_INSTRUCTION, prepareHandbookTutor, readHandbookSections } from './handbookTutor.js'
+import {
+  formatHandbookSection, HANDBOOK_TUTOR_INSTRUCTION, prepareHandbookBatchRetry, prepareHandbookSection,
+  prepareHandbookTutor, readHandbookMarkdown, readHandbookSections,
+} from './handbookTutor.js'
 
 const TOPIC_LIMIT = 200
 const QUIZ_COUNT = 5
@@ -131,83 +134,115 @@ export function createStudyHandler({ apiKey, model }) {
     const instruction = learningTrack === GENERAL_TRACK
       ? config.instruction
       : config.instruction + ' Tailor examples and feedback to the ' + learningTrack + ' learning track.'
-    const payload = {
-      model: modelId,
-      messages: [
-        { role: 'system', content: instruction },
-        ...(tutor?.messages ?? [{ role: 'user', content: text.trim() }]),
-      ],
-      max_completion_tokens: tutor?.tokens ?? 4096,
-    }
-    if (modelId.startsWith('openai/gpt-oss-')) payload.reasoning_effort = 'low'
-    const schema = tutor?.schema ?? config.schema
-    if (schema) {
-      payload.response_format = {
-        type: 'json_schema',
-        json_schema: { name: tutor ? 'handbook_sections' : mode + '_items', strict: true, schema },
-      }
-    }
     const timeout = 25_000
     const deadline = Date.now() + timeout
     const signal = AbortSignal.timeout(timeout)
-    const attempts = schema ? 2 : 1
     let rateLimitRetried = false
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      let result
-      try {
-        result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.trim() },
-          body: JSON.stringify(payload),
-          signal,
-        })
-      } catch {
-        if (signal.aborted) break
-        return send(response, 502, { error: 'Groq could not be reached. Please try again.' })
-      }
 
-      if (!result.ok) {
-        if (result.status === 429) {
-          const retryAfter = Number(result.headers.get('retry-after'))
-          const retryDelay = retryAfter * 1000
-          if (tutor && !rateLimitRetried && retryDelay > 0 && retryDelay <= 10_000 && Date.now() + retryDelay + 4000 < deadline) {
-            rateLimitRetried = true
-            await wait(retryDelay, undefined, { signal }).catch(() => {})
-            if (signal.aborted) break
-            attempt--
-            continue
-          }
-          const delayMessage = tutor && Number.isFinite(retryAfter) && retryAfter > 0
-            ? ' Try again in ' + Math.ceil(retryAfter) + ' seconds.'
-            : ' Wait a moment and try again.'
-          return send(response, 429, { error: 'Groq is at its usage limit.' + delayMessage })
+    async function complete({
+      messages, tokens = 4096, schema, attempts = schema && tutor?.batches ? 1 : schema || tutor ? 2 : 1,
+    }, readAnswer) {
+      const payload = {
+        model: modelId,
+        messages: [{ role: 'system', content: instruction }, ...messages],
+        max_completion_tokens: tokens,
+      }
+      if (modelId.startsWith('openai/gpt-oss-')) payload.reasoning_effort = 'low'
+      if (schema) {
+        payload.response_format = {
+          type: 'json_schema',
+          json_schema: { name: tutor ? 'handbook_sections' : mode + '_items', strict: true, schema },
         }
-        if (result.status === 400 && schema) {
-          const body = await result.json().catch(() => null)
+      }
+      for (let attempt = 0; attempt < attempts && !signal.aborted; attempt++) {
+        if (attempt > 0 && tutor && !schema) {
+          payload.messages[0].content = instruction + ' Keep this answer focused and use one short example.'
+        }
+
+        let result
+        try {
+          result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.trim() },
+            body: JSON.stringify(payload),
+            signal,
+          })
+        } catch {
           if (signal.aborted) break
-          if (['output_parse_failed', 'json_validate_failed'].includes(body?.error?.code)) continue
+          return { status: 502, error: 'Groq could not be reached. Please try again.' }
         }
-        if ([401, 403].includes(result.status)) return send(response, 502, { error: 'Groq could not verify the server key or its model permissions.' })
-        if ([400, 404].includes(result.status)) return send(response, 502, { error: 'Groq rejected the request. Check the model configuration and try again.' })
-        return send(response, 502, { error: 'Groq is temporarily unavailable. Please try again.' })
+
+        if (!result.ok) {
+          if (result.status === 429) {
+            const retryAfter = Number(result.headers.get('retry-after'))
+            const retryDelay = retryAfter * 1000
+            if (tutor && !rateLimitRetried && retryDelay > 0 && retryDelay <= 10_000 && Date.now() + retryDelay + 4000 < deadline) {
+              rateLimitRetried = true
+              await wait(retryDelay, undefined, { signal }).catch(() => {})
+              attempt--
+              continue
+            }
+            const delayMessage = tutor && Number.isFinite(retryAfter) && retryAfter > 0
+              ? ' Try again in ' + Math.ceil(retryAfter) + ' seconds.'
+              : ' Wait a moment and try again.'
+            return { status: 429, error: 'Groq is at its usage limit.' + delayMessage }
+          }
+          if (result.status === 400 && schema) {
+            const body = await result.json().catch(() => null)
+            if (signal.aborted) break
+            if (['output_parse_failed', 'json_validate_failed'].includes(body?.error?.code)) continue
+          }
+          if ([401, 403].includes(result.status)) return { status: 502, error: 'Groq could not verify the server key or its model permissions.' }
+          if ([400, 404].includes(result.status)) return { status: 502, error: 'Groq rejected the request. Check the model configuration and try again.' }
+          return { status: 502, error: 'Groq is temporarily unavailable. Please try again.' }
+        }
+
+        const body = await result.json().catch(() => null)
+        if (signal.aborted) break
+        const choice = body?.choices?.[0]
+        const answer = choice?.message?.content
+        if (!isText(answer) || choice.finish_reason !== 'stop') continue
+        try {
+          return { status: 200, result: readAnswer(answer) }
+        } catch {
+          continue
+        }
       }
 
-      const body = await result.json().catch(() => null)
-      if (signal.aborted) break
-      const choice = body?.choices?.[0]
-      const answer = choice?.message?.content
-      if (!isText(answer) || choice.finish_reason !== 'stop') continue
-      let studyResult
-      try {
-        if (tutor?.sections) studyResult = readHandbookSections(answer, tutor.sections)
-        else studyResult = config.schema ? readCollection(answer, mode) : answer.trim()
-      } catch {
-        continue
-      }
-      return send(response, 200, { result: studyResult })
+      if (signal.aborted) return { status: 504, error: 'Groq took too long. Please try again.' }
+      return { status: 502, error: 'Groq returned an incomplete response. Please try again.', incomplete: true }
     }
 
-    if (signal.aborted) return send(response, 504, { error: 'Groq took too long. Please try again.' })
-    return send(response, 502, { error: 'Groq returned an incomplete response. Please try again.' })
+    if (tutor?.batches) {
+      const sections = []
+      for (const batch of tutor.batches) {
+        if (batch.sections.length > 1) {
+          let part = await complete(batch, (answer) => readHandbookSections(answer, batch.sections))
+          if (part.incomplete) {
+            part = await complete(prepareHandbookBatchRetry(tutor, batch), (answer) => readHandbookMarkdown(answer, batch.sections))
+          }
+          if (part.status === 200) {
+            sections.push(part.result)
+            continue
+          }
+          if (!part.incomplete) return send(response, part.status, { error: part.error })
+        }
+
+        for (const section of batch.sections) {
+          const { status, result, error } = await complete(
+            prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer),
+          )
+          if (status !== 200) return send(response, status, { error })
+          sections.push(result)
+        }
+      }
+      return send(response, 200, { result: sections.join('\n\n') })
+    }
+
+    const { status, result, error } = await complete(
+      tutor ?? { messages: [{ role: 'user', content: text.trim() }], schema: config.schema },
+      (answer) => config.schema ? readCollection(answer, mode) : answer.trim(),
+    )
+    return send(response, status, status === 200 ? { result } : { error })
   }
 }

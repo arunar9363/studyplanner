@@ -9,40 +9,74 @@ export const HANDBOOK_TUTOR_INSTRUCTION = [
 
 const actions = {
   explain: {
-    tokens: 4800,
-    prompt: 'Teach every topic in the Chapter topics list, in order. Explain the concepts named in each description, how they work, and when they matter. Include a worked example, comparison, or common mistake for each group where appropriate. Budget space across the list so the final topic gets covered in detail too.',
+    sectionTokens: 525,
+    prompt: 'Teach every listed topic in order. Explain the concepts in its description, how they work, and when they matter. Aim for 120 to 180 words per topic. Use short worked examples, comparisons, or common mistakes where they help.',
   },
   answers: {
-    tokens: 3500,
-    prompt: 'Answer every Interview questions entry in order. Start each section with a strong interview-ready answer, then explain why it works with a concrete example, trade-off, or edge case where relevant. Cover all questions before adding depth to any one answer.',
+    sectionTokens: 375,
+    prompt: 'Answer every listed interview question in order. Start with an interview-ready answer and explain why it works with a concrete example or trade-off. Aim for 80 to 120 words per answer, with short code when the question calls for it.',
   },
   chat: { tokens: 2000 },
 }
 
 const hasText = (value, limit) => typeof value === 'string' && value.length <= limit && Boolean(value.trim())
 const hasList = (value) => Array.isArray(value) && value.length > 0 && value.length <= 24 && value.every((entry) => hasText(entry, 1000))
-const sectionsInstruction = 'Fill all section fields in the response schema. Each value is Markdown for its corresponding entry. Start directly with the content because the app provides the section heading.'
+const SECTIONS_PER_REQUEST = 4
+const sectionsInstruction = 'Return a JSON object with exactly the section keys shown in the list. Each value is a Markdown string. Start directly with the content because the app provides the section heading.'
 
-function questionFor({ action, text }, structured = false) {
+function questionFor({ action, text }) {
   if (typeof action !== 'string' || !Object.hasOwn(actions, action)) return null
-  if (action !== 'chat') return actions[action].prompt + (structured ? ' ' + sectionsInstruction : '')
+  if (action !== 'chat') return actions[action].prompt
   return hasText(text, TUTOR_QUESTION_LIMIT) ? text.trim() : null
 }
 
+function chapterBatches(action, entries, context) {
+  const config = actions[action]
+  const sections = entries.map((entry, index) => ({
+    key: 'section_' + (index + 1),
+    title: action === 'explain' ? entry.split(' — ')[0] : (index + 1) + '. ' + entry,
+    entry,
+  }))
+  const batchCount = Math.ceil(sections.length / SECTIONS_PER_REQUEST)
+  return Array.from({ length: batchCount }, (_, index) => {
+    const start = Math.floor(index * sections.length / batchCount)
+    const end = Math.floor((index + 1) * sections.length / batchCount)
+    const batch = sections.slice(start, end)
+    const material = batch.map(({ key, entry }) => key + ': ' + entry).join('\n')
+    return {
+      sections: batch,
+      messages: [{ role: 'user', content: [context, material, config.prompt, sectionsInstruction].join('\n\n') }],
+      tokens: batch.length * config.sectionTokens + 350,
+      schema: {
+        type: 'object',
+        properties: Object.fromEntries(batch.map(({ key }) => [key, { type: 'string' }])),
+        required: batch.map(({ key }) => key),
+        additionalProperties: false,
+      },
+    }
+  })
+}
+
 export function prepareHandbookTutor({ action, text, chapter, history = [] }) {
-  const question = questionFor({ action, text }, true)
+  const question = questionFor({ action, text })
   const { book, title, topics, questions, reference = '' } = chapter || {}
   if (!question || !hasText(book, 120) || !hasText(title, 200) || !hasList(topics) || !hasList(questions)
     || typeof reference !== 'string' || reference.length > 6000
     || !Array.isArray(history) || history.length > TUTOR_HISTORY_TURNS) return null
 
+  const context = ['Handbook: ' + book, 'Chapter: ' + title]
+  if (reference.trim()) context.push('Worked reference from the handbook:\n' + reference)
+  if (action !== 'chat') {
+    const entries = action === 'explain' ? topics : questions
+    const source = context.join('\n\n')
+    return { action, source, batches: chapterBatches(action, entries, source) }
+  }
+
   const material = [
-    'Handbook: ' + book,
-    'Chapter: ' + title,
+    ...context,
     'Chapter topics:\n' + topics.map((topic, index) => (index + 1) + '. ' + topic).join('\n'),
     'Interview questions:\n' + questions.map((item, index) => (index + 1) + '. ' + item).join('\n'),
   ]
-  if (reference.trim()) material.push('Worked reference from the handbook:\n' + reference)
   const messages = [{ role: 'user', content: material.join('\n\n') }]
   for (const turn of history) {
     const previousQuestion = turn && questionFor(turn)
@@ -50,32 +84,48 @@ export function prepareHandbookTutor({ action, text, chapter, history = [] }) {
     messages.push({ role: 'user', content: previousQuestion }, { role: 'assistant', content: turn.reply })
   }
   messages.push({ role: 'user', content: question })
-  const tutor = { messages, tokens: actions[action].tokens }
-  if (action === 'chat') return tutor
+  return { messages, tokens: actions.chat.tokens }
+}
 
-  const sections = (action === 'explain' ? topics : questions).map((entry, index) => ({
-    key: 'section_' + (index + 1),
-    title: action === 'explain' ? entry.split(' — ')[0] : (index + 1) + '. ' + entry,
-    description: action === 'explain' ? entry.split(' — ')[0] : entry,
-  }))
+export function prepareHandbookSection({ action, source }, { entry }) {
+  const config = actions[action]
   return {
-    ...tutor,
-    sections,
-    schema: {
-      type: 'object',
-      properties: Object.fromEntries(sections.map(({ key, description }) => [key, { type: 'string', description }])),
-      required: sections.map(({ key }) => key),
-      additionalProperties: false,
-    },
+    messages: [{
+      role: 'user',
+      content: [source, entry, config.prompt, 'Cover this single entry in Markdown. Start with the content. The app provides the heading.'].join('\n\n'),
+    }],
+    tokens: config.sectionTokens + 850,
   }
+}
+
+export function prepareHandbookBatchRetry({ action, source }, { sections, tokens }) {
+  const material = sections.map(({ key, entry }) => '[' + key + '] ' + entry).join('\n')
+  const format = 'Start each entry with its marker on a separate line, for example [' + sections[0].key + ']. Use each requested marker exactly once, in order. Follow each marker with Markdown for that entry. The app provides the heading.'
+  return {
+    messages: [{ role: 'user', content: [source, material, actions[action].prompt, format].join('\n\n') }],
+    tokens: tokens + 250,
+    attempts: 1,
+  }
+}
+
+export function formatHandbookSection(title, text) {
+  if (typeof text !== 'string' || !text.trim()) throw new Error('Missing tutor section')
+  const heading = title.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>]/g, '\\$&')
+  return '## ' + heading + '\n\n' + text.trim()
 }
 
 export function readHandbookSections(answer, sections) {
   const content = JSON.parse(answer)
-  return sections.map(({ key, title }) => {
-    const text = content?.[key]
-    if (typeof text !== 'string' || !text.trim()) throw new Error('Missing tutor section')
-    const heading = title.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>]/g, '\\$&')
-    return '## ' + heading + '\n\n' + text.trim()
+  return sections.map(({ key, title }) => formatHandbookSection(title, content?.[key])).join('\n\n')
+}
+
+export function readHandbookMarkdown(answer, sections) {
+  const markers = [...answer.matchAll(/^\[(section_\d+)\][ \t]*\r?$/gm)]
+  if (markers.length !== sections.length) throw new Error('Missing tutor section')
+  return sections.map(({ key, title }, index) => {
+    const marker = markers[index]
+    if (marker[1] !== key) throw new Error('Unexpected tutor section')
+    const text = answer.slice(marker.index + marker[0].length, markers[index + 1]?.index)
+    return formatHandbookSection(title, text)
   }).join('\n\n')
 }

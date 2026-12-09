@@ -22,8 +22,7 @@ async function readPayload(request) {
   return JSON.parse(text)
 }
 
-export function createProgressHandler(options) {
-  const store = createProgressStore(options)
+export function createProgressHandler(options, store = createProgressStore(options)) {
   let lookupWindow = 0
   const lookups = new Map()
 

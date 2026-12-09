@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BookOpen, ListChecks, Send, X } from 'lucide-react'
+import { BookOpen, ListChecks, MessageCircle, Send, X } from 'lucide-react'
 import { recentTutorHistory, TUTOR_QUESTION_LIMIT } from '../lib/handbookTutor'
 import { requestHandbookTutor } from '../services/studyApi'
 
@@ -13,7 +13,7 @@ const actions = {
 
 function scrollToTurn(thread, index) {
   const turn = thread?.querySelector('[data-tutor-turn="' + index + '"]')
-  if (turn) thread.scrollTop += turn.getBoundingClientRect().top - thread.getBoundingClientRect().top
+  turn?.scrollIntoView({ block: 'start' })
 }
 
 function revealChat(heading) {
@@ -31,6 +31,7 @@ export default function HandbookTutor({ chapter, track }) {
   const request = useRef(null)
   const heading = useRef(null)
   const thread = useRef(null)
+  const followUp = useRef(null)
   const opener = useRef(null)
   const panelId = 'chapter-tutor-' + chapter.id
 
@@ -39,7 +40,7 @@ export default function HandbookTutor({ chapter, track }) {
     if (open) revealChat(heading.current)
   }, [open])
   useEffect(() => {
-    if (open) scrollToTurn(thread.current, selectedTurn)
+    if (open && selectedTurn > 0) scrollToTurn(thread.current, selectedTurn)
   }, [open, selectedTurn, pending, turns.length])
 
   async function ask(message) {
@@ -72,7 +73,7 @@ export default function HandbookTutor({ chapter, track }) {
     const previous = turns.findIndex((turn) => turn.action === action)
     if (previous >= 0) {
       setSelectedTurn(previous)
-      scrollToTurn(thread.current, previous)
+      if (previous > 0) scrollToTurn(thread.current, previous)
     } else {
       void ask({ action, text: '' })
     }
@@ -86,7 +87,7 @@ export default function HandbookTutor({ chapter, track }) {
   return (
     <>
       {Object.entries(actions).map(([action, { button, icon: Icon }]) => createPortal(
-        <button type="button" aria-controls={panelId} aria-expanded={open}
+        <button type="button" data-tutor-action={action} aria-controls={panelId} aria-expanded={open}
           disabled={Boolean(pending) && pending.action !== action && !turns.some((turn) => turn.action === action)}
           onClick={(event) => openAction(action, event.currentTarget)}>
           <Icon size={16} aria-hidden="true" /> {button}
@@ -103,9 +104,15 @@ export default function HandbookTutor({ chapter, track }) {
                   <h3 id={panelId + '-title'} tabIndex={-1} ref={heading}>Chapter tutor</h3>
                   <p>Groq · {chapter.context.title}</p>
                 </div>
-                <button type="button" className="chapter-tutor-close" onClick={closeChat} aria-label="Close chapter tutor"><X size={18} /></button>
+                <div className="chapter-tutor-header-actions">
+                  <button type="button" className="chapter-tutor-jump" onClick={() => {
+                    followUp.current?.focus({ preventScroll: true })
+                    followUp.current?.scrollIntoView({ block: 'center' })
+                  }}><MessageCircle size={16} aria-hidden="true" /> Ask a follow-up</button>
+                  <button type="button" className="chapter-tutor-close" onClick={closeChat} aria-label="Close chapter tutor"><X size={18} aria-hidden="true" /></button>
+                </div>
               </header>
-              <div className="chapter-tutor-thread" role="region" aria-label="Chapter conversation" tabIndex={0} ref={thread}>
+              <div className="chapter-tutor-thread" role="region" aria-label="Chapter conversation" ref={thread}>
                 {turns.map(({ action, text, reply }, index) => (
                   <article className="chapter-tutor-turn" key={index} data-tutor-turn={index}>
                     <div className="chapter-tutor-message">{actions[action]?.label ?? text}</div>
@@ -130,7 +137,7 @@ export default function HandbookTutor({ chapter, track }) {
                 if (draft.trim()) void ask({ action: 'chat', text: draft.trim() })
               }}>
                 <label htmlFor={panelId + '-question'}>Ask a follow-up</label>
-                <textarea id={panelId + '-question'} value={draft} onChange={(event) => setDraft(event.target.value)}
+                <textarea id={panelId + '-question'} ref={followUp} value={draft} onChange={(event) => setDraft(event.target.value)}
                   disabled={pending?.action === 'chat'} maxLength={TUTOR_QUESTION_LIMIT} rows={2}
                   placeholder="What would this look like in a real project?" required />
                 <div className="chapter-tutor-form-actions">

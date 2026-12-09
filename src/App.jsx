@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  BookOpen, CalendarDays, ClipboardList, LayoutGrid, Library, Map, Menu, Moon,
+  BookOpen, CalendarDays, ClipboardList, Info, LayoutGrid, Library, Map, Menu, Moon,
   NotebookPen, Settings, Sun, Timer, TrendingUp,
 } from 'lucide-react'
 import Dashboard from './components/Dashboard'
@@ -11,6 +11,7 @@ import Focus from './components/Focus'
 import Progress from './components/Progress'
 import { FriendComparison, ProgressProfileSetup } from './components/FriendProgress'
 import AIStudyMode from './components/AIStudyMode'
+import About from './components/About'
 import Journal from './components/Journal'
 import { Dialog } from './components/ui'
 import { summarizeProgress, useProgressSync } from './lib/progress'
@@ -28,6 +29,7 @@ const pages = [
   { id: 'tools', label: 'Study tools', icon: BookOpen },
   { id: 'progress', label: 'Progress', icon: TrendingUp },
   { id: 'journal', label: 'Journal', icon: NotebookPen },
+  { id: 'about', label: 'About', icon: Info },
 ]
 
 function getRoute() {
@@ -183,6 +185,7 @@ function App() {
           } />}
           <AIStudyMode active={page === 'tools'} track={track} onTrackChange={selectTrack} />
           <Journal entries={journal} today={today} track={track} active={page === 'journal'} />
+          {page === 'about' && <About profileKey={progressCode} profileName={profileName} />}
         </main>
         <footer className="app-footer">
           <p>
