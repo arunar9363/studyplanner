@@ -159,6 +159,13 @@ function App() {
           <AIStudyMode active={page === 'tools'} track={track} onTrackChange={selectTrack} />
           <Journal entries={journal} today={today} track={track} active={page === 'journal'} />
         </main>
+        <footer className="app-footer">
+          <p>
+            © {new Date().getFullYear()}{' '}
+            <a href="https://www.linkedin.com/in/arun-pratap-singh-944491292/" target="_blank" rel="noopener noreferrer">Arun Pratap Singh</a>. All rights reserved.
+          </p>
+          <p>Built with <span className="app-footer-heart" role="img" aria-label="love">♥</span></p>
+        </footer>
       </div>
       {modal?.type === 'task' && <TaskEditor task={modal.task} onClose={closeModal} />}
       {modal?.type === 'settings' && <SettingsDialog settings={settings} onClose={closeModal} />}

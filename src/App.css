@@ -43,7 +43,7 @@
 .local-status span, .active-timer span { border-radius: 50%; width: 6px; height: 6px; background: var(--rust); flex: 0 0 auto; }
 .active-timer { color: var(--accent-ink); font-size: 12px; }
 
-.workspace { min-width: 0; }
+.workspace { min-width: 0; display: flex; flex-direction: column; }
 .topbar {
   height: 59px;
   padding: 0 clamp(22px, 4vw, 63px);
@@ -76,8 +76,23 @@
 .skip-link { position: fixed; top: 10px; left: 12px; transform: translateY(-160%); z-index: 5; border-radius: 4px; padding: 10px 16px; color: #fff; background: #2f465c; }
 .skip-link:focus { transform: translateY(0); }
 
-.content { max-width: 1370px; margin: auto; padding: 32px clamp(22px, 4vw, 63px) 56px; }
+.content { flex: 1; width: 100%; max-width: 1370px; margin: 0 auto; padding: 32px clamp(22px, 4vw, 63px) 56px; }
 .content:focus { outline: none; }
+.app-footer {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 1370px;
+  margin-inline: auto;
+  padding: 15px clamp(22px, 4vw, 63px) 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.app-footer a { color: var(--accent-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.app-footer-heart { color: #d53541; }
 .page-heading, .desk-heading, .spread { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .spread { align-items: center; }
 .page-heading, .desk-heading { margin-bottom: 25px; }
@@ -379,6 +394,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
   .topbar { height: 55px; padding: 0 13px; }
   .topbar-start, .top-actions { gap: 7px; }
   .content { padding: 27px 20px 36px; }
+  .app-footer { padding-inline: 20px; }
 }
 @media (max-width: 610px) {
   .page-heading, .desk-heading { margin-bottom: 18px; gap: 7px; }
@@ -402,7 +418,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
   .journal-save { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 370px) {
-  .content { padding-inline: 13px; }
+  .content, .app-footer { padding-inline: 13px; }
   .desk-date { font-size: 11px; }
   .track-picker :is(button, a) { padding-inline: 8px; font-size: 12px; }
 }
