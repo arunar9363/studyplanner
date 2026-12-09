@@ -3,10 +3,9 @@ import { dirname, resolve } from 'node:path'
 import { MongoClient } from 'mongodb'
 
 function openMongo(uri, databaseName, username, password) {
-  const connection = new URL(uri)
-  connection.username = username
-  connection.password = password
-  const client = new MongoClient(connection.toString(), { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 })
+  const options = { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 }
+  if (username && password) options.auth = { username, password }
+  const client = new MongoClient(uri, options)
   const collection = client.db(databaseName).collection('progress_profiles')
 
   async function findProfile(code) {
@@ -67,6 +66,8 @@ async function openLocal(databaseFile) {
   const owned = database.prepare('SELECT code FROM studydesk_progress WHERE code = ? AND owner_hash = ?')
 
   return {
+    // Keep the database alive for the lifetime of its prepared statements.
+    database,
     async find(code) {
       const row = find.get(code)
       return row && { name: row.name, summary: JSON.parse(row.summary) }
