@@ -1,38 +1,42 @@
-# 🌸 NEET Study Companion
+# StudyDesk
 
-An AI-powered study companion for NEET preparation with personalized features, study timer, quiz generation, flashcards, and more!
+StudyDesk is a learning workspace for software engineering and AI engineering, built with React and Vite.
 
-## Features
+- **Roadmaps** read the 21-day and 7-day study schedules from each interview handbook. Pick a start date and add study days to the planner. Completing a linked task updates the roadmap.
+- **Study tools** have built-in quizzes and flashcards on data structures, backend development, testing, machine learning, retrieval, and evaluation. Built-in practice works without an API key.
+- **Planner, focus timer, study log, and journal** track day-to-day work in your browser. Existing tasks and sessions with older subject labels appear under General.
 
-- 🧠 AI Doubt Solver (powered by Gemini API)
-- 📘 NEET Quiz Generator
-- ✨ Smart Flashcards
-- ✍️ Notes Summarizer
-- ⏰ Customizable Study Timer
-- 📔 AI-Powered Reflection Journal
-- 🔥 Study Streak Tracking
-- 🌙 Dark Mode
-- 💜 Beautiful UI with baby pink & lavender theme
+## Interview handbooks
 
-## Setup
+Open Handbooks from the StudyDesk sidebar. The AI Engineer and AI Full Stack Engineer handbooks retain their supplied HTML, including the study plans, exercises, checklist and hours calculator. The Java Software Engineer handbook adapts the Java, DSA and SQL practice into a general backend interview guide with Spring Boot, a transactional inventory project and Java-focused 21-day and 7-day plans.
 
-1. Clone the repository
-2. Run `npm install`
-3. Run `npm start`
-4. Get your free Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-5. Enter the API key in the AI Study section
+At the end of each numbered chapter, open **Prompt for GPT or Claude** to copy an English tutoring prompt for that chapter.
 
-## Deploy
+Checklist progress is saved per handbook in the browser. Use Open full page for a standalone view or the handbook’s Print / Save PDF button for a printable copy.
 
-Deployed on Vercel: [Your deployment URL]
+## Run locally
 
-## Technologies
+Use Node.js 22.14 or newer.
 
-- React 18
-- Gemini API
-- Lucide React Icons
-- CSS-in-JS (Inline Styles)
+```sh
+npm ci
+npm run dev
+```
 
----
+Open [StudyDesk locally](http://localhost:5173). Use `npm run lint` to check the code and `npm run build` to create the production assets.
 
-Made with 💜 for NEET aspirants
+## Optional Groq assistance
+
+Create a key in the [Groq console](https://console.groq.com/keys). In the project root, create `.env.local` and add the key:
+
+```dotenv
+GROQ_API_KEY=your_groq_key
+```
+
+Restart the dev server. StudyDesk uses `openai/gpt-oss-20b` by default. Set `GROQ_MODEL` to a [Groq model with strict structured outputs](https://console.groq.com/docs/structured-outputs#models-with-strict-mode-strict-true) if you prefer another.
+
+Use Study tools for topic-specific quizzes, flashcards, explanations, and notes summaries tailored to your selected engineering track. You can also request feedback on a saved journal entry. Only submitted text is sent to Groq.
+
+Vercel serves the production endpoint from `api/study.js`. Add `GROQ_API_KEY` to the server environment for a private deployment. Anyone with access to an enabled endpoint can consume its Groq quota. Static hosting can serve the planner and built-in practice from `dist`.
+
+If the old hardcoded Gemini key is still active, revoke it in Google AI Studio.

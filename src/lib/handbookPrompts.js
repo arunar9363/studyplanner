@@ -1,0 +1,137 @@
+﻿const aiEngineer = {
+  s1: "Explain Python data structures, functions, OOP, iterators, generators, decorators, typing, validation, and error handling. Show a pipeline with a generator and typed inputs. Compare asyncio, threads, and processes for I/O-bound and CPU-bound work. Explain when to use NumPy or pandas and how to isolate dependencies.",
+  s2: "Connect linear algebra, similarity, derivatives, probability, statistics, entropy, and optimization to machine learning. Calculate cosine similarity by hand with two small vectors. Work through one numerical step of gradient descent and explain what cross-entropy measures.",
+  s3: "Compare supervised, unsupervised, and reinforcement learning. Explain regression, trees, ensembles, bias, variance, and overfitting. Design a pipeline for an imbalanced dataset and show the data split, baseline, loss, precision, recall, and one check for data leakage.",
+  s4: "Explain layers, activations, backpropagation, optimizers, normalization, and regularization. Briefly compare CNNs, RNNs, and transformers, and explain when to use transfer learning. Walk through a PyTorch training loop with a forward pass, loss calculation, backward pass, parameter update, and validation on the appropriate device.",
+  s5: "Trace a sentence through tokenization, embeddings, positional information, self-attention, and next-token prediction. Work through attention with a few numbers. Distinguish pretraining, instruction tuning, and inference, then explain the KV cache, temperature, top-p, and limitations that affect model selection.",
+  s6: "Start with a vague prompt for classifying support tickets. Rewrite it with clear instructions, context, few-shot examples, and a JSON schema. Show a valid response and one the validator should reject. Propose a small evaluation set for comparing the two prompts, and explain the trade-offs involving context, caching, and cost.",
+  s7: "Walk through an LLM request that uses messages, streaming, and tool calling. Use pseudocode to show how the server validates arguments, calls a read-only tool, and returns its result to the model. Cover timeouts, rate limits, retries, token accounting, and inputs such as files or images.",
+  s8: "Design a RAG system for internal manuals. Explain parsing, chunking, metadata, embeddings, vector indexes, hybrid search, reranking, and citations. Use a case where the right document exists but the answer is wrong to show how to distinguish retrieval failures from generation failures and measure each.",
+  s9: "Compare a deterministic workflow with an agent that chooses tools. Explain the agent loop, memory, state, MCP, and when multiple agents add complexity. Use a document assistant as the example. Give it read-only tools, a budget, a stopping condition, and a clear point for human approval.",
+  s10: "Compare prompting, RAG, full fine-tuning, LoRA, and QLoRA for a business assistant. Explain data preparation and splitting, then give a conceptual overview of PEFT, DPO, and distillation. Design a baseline comparison on a held-out set and identify what to measure alongside quality.",
+  s11: "Create an evaluation set for a document assistant with answerable, unanswerable, and difficult questions. Distinguish retrieval metrics from answer metrics, and automated grading from human review. Show an example of LLM judge bias, define a regression threshold, and specify the traces, latency, and cost to monitor in production.",
+  s12: "Build a defensive threat model for an assistant that reads user-uploaded documents. Explain how to separate instructions from data, enforce least privilege, validate and safely render outputs, and protect personal information in logs. Propose regression tests using synthetic inputs and describe when to involve a human reviewer.",
+  s13: "Compare a managed API, self-hosted inference, and serving a traditional ML model. Use a small example with daily requests, token counts, p95 latency, and a budget. Explain batching, quantization, caching, and scaling, and show how to check that each optimization keeps quality and latency within bounds.",
+  s14: "Follow a model from dataset to deployment. Explain data pipelines and versioning, experiment tracking, reproducibility, monitoring, drift, and rollback. List the artifacts required to reproduce a training run, and include prompt, index, and evaluation versions for an LLM service.",
+  s15: "Review complexity, hashing, searching, sorting, stacks, queues, heaps, graphs, backtracking, and dynamic programming. Show how to infer the right pattern from constraints. Compare two Python solutions to the same problem, then check edge cases and explain their time and space complexity.",
+  s16: "Use a schema with conversations, messages, documents, and vectors. Demonstrate joins, subqueries, and window functions with a few rows. Explain constraints, transactions, indexes, and isolation between users. Describe how a text-to-SQL feature can be limited to authorized, read-only queries.",
+  s17: "Design a FastAPI Q&A service with REST endpoints, input validation, database access, authentication, and streaming. Explain when to use async, how to handle blocking CPU work, and when to use a job queue. Include timeout and error handling and one test for an unauthorized request.",
+  s18: "Guide me through designing a document assistant. Ask for requirements, traffic, latency targets, and cost limits. Walk through ingestion, storage, retrieval, caching, streaming, and evaluation. Introduce a provider outage or a result with insufficient evidence, then ask how I would degrade the service safely.",
+  s19: "Design a Git and CI/CD workflow for a containerized Python LLM service. Show the build, unit tests with a mock provider, integration tests, and regression evaluations. Explain secrets management, deployment, diagnostic logs, and rollback. Describe how to test code that consumes nondeterministic LLM responses.",
+  s20: "Help me describe an AI project in two minutes. Cover the problem, constraints, architecture, my contribution, and measured outcomes. Ask what evidence I actually have. Evaluate my explanation and ask one STAR interview question about a mistake or trade-off I encountered.",
+  coding: "Coach me through one problem from the coding tracker in Python. Ask which problem I chose and how much time I have. If I share the problem, restate its constraints and show an example. Wait for my approach and give one hint at a time. Review edge cases and complexity after I submit my code.",
+  aipractice: "Ask which AI exercise I want to attempt from the tracker. For that task, define a minimal dataset or input, expected output, constraints, and two acceptance criteria. Guide me through one part at a time in NumPy, PyTorch, or Python as appropriate. Help me compare my results with a baseline.",
+  project: "Coach me through the Document Q&A project. Ask which corpus I am using and help me plan ingestion, FastAPI, pgvector, retrieval, citations, and evaluation in the handbook's order. For the next milestone, give me a deliverable, two tests, and one metric. Help me compare recall@5, accuracy, p95 latency, and cost before and after a change.",
+  schedule: "Ask whether I am following the 21-day or 7-day plan, which day I am on, and how many hours I have today. If I have not shared the schedule, ask me to paste the entry for that day. Keep the handbook's order and topics. Split that day into theory, Python DSA, implementation, spoken practice, and mistake review.",
+  mock: "Run the handbook's 75-minute AI Engineer mock interview. Cover my project, ML and LLM fundamentals, Python coding, AI system design, evaluation and safety, and behavioral questions. Ask one question at a time and wait for each answer. Finish with feedback by area, an example from my answers, and three study priorities.",
+}
+
+const aiFullStackEngineer = {
+  s1: "Explain scope, closures, this, prototypes, the event loop, and async JavaScript through a chat request. Ask me to predict the order of promises and timers. Show fetch with cancellation and runtime validation. Explain TypeScript generics, unknown, any, and why external data needs runtime checks.",
+  s2: "Use a chat screen to explain React rendering, stable keys, hooks, cleanup, and state management. Compare Next.js server and client components and explain data fetching, caching, and forms. Show a minimal example that cancels a request and avoids updating state after unmounting.",
+  s3: "Design a responsive chat using semantic HTML and Flexbox or Grid. Show keyboard navigation, focus handling, and accessible announcements for streaming responses. Explain how the browser renders the page and how to measure performance. Show how to safely render untrusted Markdown.",
+  s4: "Explain how Node.js handles concurrent requests and I/O. Design an endpoint with input validation, SSE, database access, and cancellation when the client disconnects. Explain when to queue work or delegate it to Python. Compare REST with GraphQL or tRPC for this example.",
+  s5: "Design a FastAPI service behind a TypeScript UI. Explain the HTTP contract, validation models, async execution, database access, authentication, and streaming. Show how a worker would handle long-running ingestion. Include an example request and tests for invalid input and timeouts.",
+  s6: "Model users, organizations, conversations, messages, and chunks in Postgres. Demonstrate joins, aggregations, and window functions with small sample data. Explain pagination, transactions, ordinary and vector indexes, and tenant isolation. Limit any text-to-SQL example to read-only access to an approved schema.",
+  s7: "Connect Big O and data structure patterns to problems I can implement in TypeScript. Cover maps, sliding windows, stacks, heaps, BFS, DFS, backtracking, and dynamic programming. Compare a simple solution with an optimized one for a small example. Discuss edge cases and complexity, and ask me to explain the trade-off aloud.",
+  s8: "Explain ML and LLM fundamentals for someone building web products. Follow a chat request through tokens, embeddings, attention, context, memory, and decoding. Compare temperature and top-p, explain hallucinations, and show how quality, latency, and cost inform model selection.",
+  s9: "Design a prompt that turns a user request into a typed search card. Show instructions, context, examples, and a JSON schema. Include server-side validation and a UI state for invalid output. Propose evaluation cases for comparing two versions, including how context length affects cost.",
+  s10: "Trace a message from the UI to the backend, LLM provider, and tool, then back to the UI as a stream. Define events for chunks, completion, and errors. Explain timeouts, retries, cancellation, server-side secrets, and how text tokens, tool results, and attachments are handled.",
+  s11: "Design an AI chat UI with pending, streaming, stop, retry, citations, and recoverable errors. Show how to handle concurrent requests, manage focus, and support screen readers. Use predefined components for generative UI and explain where to add human approval and tracking.",
+  s12: "Design RAG for a multi-user web product. Connect uploads, chunks, embeddings, hybrid search, and reranking to citations in the UI. Explain how the backend enforces tenant isolation. Diagnose an incorrect answer by separating retrieval, generation, and rendering, then suggest a metric for each.",
+  s13: "Compare a workflow with an agent for an app that searches documents and drafts proposals. Explain MCP tools, memory, state, and stopping conditions. Sketch how the UI displays activity, errors, and approval. Give tools the minimum permissions and require user confirmation before writes.",
+  s14: "Design evaluations for a full-stack AI product. Cover retrieval, answer correctness, citations, and interrupted generation. Compare automated grading with human review. Define latency, error rate, and CI regression thresholds. Show how to connect a backend trace to feedback reported in the UI.",
+  s15: "Review the defenses for a chat app that reads documents and calls tools. Identify trust boundaries, sensitive data, and actions that need approval. Use synthetic examples to test tenant isolation, output sanitization, tool argument validation, and logging without personal information.",
+  s16: "Design authentication and authorization for an AI SaaS app. Compare sessions, cookies, and tokens. Explain CSRF, CORS, CSP, output escaping, and server-side ownership checks. Use fictional data to propose defensive tests for access denial and safe handling of untrusted content.",
+  s17: "Compare SSE, WebSockets, and polling for chat and notifications. Design caching, rate limiting, and an ingestion queue, with keys, expiration, and invalidation. Explain timeout and concurrency limits in a serverless environment and identify the measurements that would reveal a bottleneck.",
+  s18: "Guide me through designing a knowledge assistant SaaS. Ask for requirements and traffic, then cover the UI, API contracts, database schema, tenants, quotas, streaming, and monitoring. Introduce a worker or provider failure and ask me to defend trade-offs involving consistency, latency, and cost.",
+  s19: "Design a Git, preview deployment, CI, and release workflow for a Next.js product with APIs and a database. Distinguish unit, component, API, and end-to-end tests with a mock model. Cover compatible migrations, gradual releases, rollback, and tests for an interrupted stream.",
+  s20: "Help me prepare a two-minute full-stack demo. Ask what I personally built and which outcomes I measured. Organize the story from UI through backend and AI, including testing and security. Ask one STAR question about a bug, a collaboration, or a product trade-off.",
+  coding: "Ask which tracker problem I want to solve in TypeScript and what difficulty I prefer. Use the constraints of the problem I paste. Let me propose a strategy and code, then give progressive hints. Review edge cases, types, complexity, and a short test suite. Compare solutions after my attempt.",
+  buildpractice: "Ask me to choose a tracker exercise in UI, backend and AI, SQL, or security. Define inputs, outputs, acceptance criteria, and a model stub if useful. Guide me through one part at a time. Review the API contract, error states, and tests after I share my work.",
+  project: "Coach me through the AI knowledge assistant SaaS project. Follow the milestones and API contracts in the chapter. Ask whether I am working on the schema, uploads, ingestion, streaming, citations, permissions, or quotas. For that step, propose tests across tenants, an accessibility or reliability check, and one metric for CI.",
+  schedule: "Ask whether I am following the 21-day or 7-day plan, which day I am on, and how much time I have. If I have not shared the schedule, ask me to paste that day's entry. Keep the original order and topics. Divide my time between frontend or backend concepts, a DSA exercise, a full-stack task, and spoken practice.",
+  mock: "Run the handbook's 75-minute full-stack AI mock interview. Cover my demo, JavaScript and React, live TypeScript coding, system design, a RAG or evaluation scenario, and a behavioral question. Ask one question at a time. Evaluate correctness, code, UX, security, and trade-offs, then suggest three focused exercises.",
+}
+
+const javaSoftwareEngineer = {
+  s1: "Explain the JDK, bytecode, the JVM, pass-by-value, classes, strings, exceptions, I/O, collections, and generics. Use short examples to compare == with equals, explain hashCode, and demonstrate try-with-resources. Connect data structure choices to complexity and state any Java-version assumptions.",
+  s2: "Explain encapsulation, abstraction, inheritance, and polymorphism with an inventory example. Compare composition with inheritance and overloading with overriding. Apply two SOLID principles and use a design pattern when it addresses a concrete problem. Show how to add a stock movement type while preserving the existing logic.",
+  s3: "Review Big O, arrays, hashing, searching, sorting, lists, stacks, queues, heaps, graphs, greedy algorithms, and dynamic programming. Show how to choose a technique from the constraints. Compare a straightforward Java solution with an improved one, including complexity, recursion, and edge cases.",
+  s4: "Use inventory, order, and product tables with sample rows. Explain keys, constraints, normalization, joins, aggregates, subqueries, and window functions. Then walk through two concurrent writes and explain indexes, transactions, and JDBC access with PreparedStatement.",
+  s5: "Explain the stack, heap, reachability, class loading, JIT compilation, and garbage collection. Use a Java service whose memory use and latency keep increasing. Help me separate hypotheses from measurements using thread dumps, heap profiles, and Java Flight Recorder. Explain what to collect before tuning a JVM flag.",
+  s6: "Explain invariance, extends and super wildcards, lazy evaluation, stream pipelines, Optional, and immutability. Count events by status in Java and compare the stream solution with a loop. Show why side effects or contention can make parallel streams a poor choice.",
+  s7: "Use Item and StockAdjustment to explain mapping, relationship ownership, the persistence context, dirty checking, and lazy loading. Demonstrate a service-level transaction with rollback and an N+1 query. Explain when to use a fetch join or a DTO projection. Include a migration and a concurrent-write test.",
+  s8: "Explain authentication and authorization for a Java backend. Design ownership checks, DTO validation, and parameterized queries with fictional data. Show how to connect structured logs, metrics, and traces while keeping secrets out of logs. Propose defensive tests that verify access is denied when appropriate.",
+  s9: "Design a REST contract for reading and adjusting stock. Explain HTTP requests, methods, status codes, idempotency, filters, pagination, validation, and error shapes. Show a success response, invalid input, and a concurrent conflict. Explain which requests can safely be retried.",
+  s10: "Explain the SOAP Envelope, Header, Body, Fault, namespaces, XSD, and WSDL. Show a small read-only service contract with an example request and response. Compare it with a REST endpoint and explain when an enterprise integration needs a stricter contract.",
+  s11: "Follow a Spring Boot request through the controller, service, repository, and database. Explain dependency injection, beans, auto-configuration, profiles, and common annotations. Show DTO validation, consistent error handling, and where to put the transaction. Include a test for invalid input.",
+  s12: "Start with an inventory bug. Guide me from reproducing it and finding the root cause to writing a regression test with JUnit. Distinguish unit, integration, and end-to-end tests and show when to use a stub or Mockito. Propose a small refactoring and checks before and after it.",
+  s13: "Explain processes, threads, scheduling, shared memory, and synchronization. Use two requests updating the same counter to demonstrate race conditions, atomicity, and visibility. Explain why volatile alone does not make an increment atomic. Compare locks, atomic types, queues, and ExecutorService, and describe a deadlock.",
+  s14: "Trace a request through DNS, TCP, and TLS to a Java service and its database. Distinguish throughput, average latency, and p95 latency. Design an investigation for slow requests using connection pools, queries, caches, queues, and dependencies. Ask me to explain one scalability or consistency trade-off.",
+  s15: "Explain the Maven lifecycle, Gradle tasks, direct and transitive dependencies, build wrappers, toolchains, and modules. Use a dependency version conflict that appears only in CI. Show how to inspect the dependency tree and verify that local builds and CI use the same JDK.",
+  s16: "Design an inventory service with separate API, business logic, and persistence responsibilities. Explain timeouts, retries, idempotency keys, caching, queues, and duplicate messages. Use a stock adjustment that succeeds before a timeout and ask me to design a safeguard against applying it twice.",
+  s17: "Use a small inventory page to explain semantic HTML, CSS layout, DOM events, and asynchronous fetch. Show loading, success, and error states. Explain which validation and security responsibilities remain with the server when the UI validates a form.",
+  s18: "Trace a Java release from a Git change through review, CI, a Maven or Gradle build, tests, a Docker image, configuration, and deployment. Connect cloud services and logs to a concrete example, then explain how to verify the rollout and perform a rollback.",
+  s19: "Turn a vague inventory request into a user story, acceptance criteria, and small tasks. Explain the software development lifecycle, Scrum, Kanban, and Definition of Done. Simulate a conversation between development, QA, and product when a requirement is unclear.",
+  s20: "Help me prepare a two-minute walkthrough of a Java project. Ask for real details about the schema, APIs, my contribution, tests, bugs, and trade-offs. Help me formulate a STAR example about debugging or collaboration. Keep my completed work distinct from possible future improvements.",
+  coding: "Ask me to pick a tracker problem and run a Java coding interview. Have me clarify constraints, work through examples, and write an initial solution. Give one hint at a time. After my attempt, check edge cases, collection choices, complexity, and tests before discussing an alternative.",
+  sqlpractice: "Ask me to choose a SQL tracker exercise. Give me a small schema and test data with ties, NULLs, and duplicates. Ask for my query first, then check the joins, aggregations, or window functions against the expected output. Name the SQL dialect if it affects the syntax.",
+  project: "Coach me through the Transactional Inventory API, following the handbook milestones. Ask for the schema or contract for my current step. Define a test for nonnegative stock, atomic updates and history, idempotent retries, or concurrent writes. Ask me to defend a choice between optimistic locking and a conditional update.",
+  schedule: "Ask whether I am following the 21-day or 7-day Java plan, which day I am on, and how much time I have. If I have not pasted the schedule, ask for that day's entry. Keep the handbook's topics and order. Suggest a sequence for theory, Java coding, SQL or tests, and an end-of-day check.",
+  mock: "Run the handbook's 75-minute Java mock interview. Cover my project, Java and concurrency, coding, SQL, Spring or JPA, debugging, delivery, and behavioral questions. Wait for each answer before moving on. Evaluate my code, correctness, and trade-offs, then suggest two topics to revisit with short exercises.",
+}
+
+const notesByBook = {
+  'ai-engineer': aiEngineer,
+  'ai-full-stack-engineer': aiFullStackEngineer,
+  'java-software-engineer': javaSoftwareEngineer,
+}
+
+function makeTutorPrompt(book, title, instruction, isModule) {
+  const prompt = [
+    'Help me prepare for a junior ' + book.title + ' interview. Explain the material in clear English and use standard technical terms.',
+    'Chapter — ' + title,
+    instruction,
+  ]
+  if (isModule) {
+    prompt.push('Break the explanation into short sections. Mention relevant prerequisites and state your assumptions. End with one interview question and wait for my answer before giving feedback.')
+  }
+  prompt.push('If I paste the chapter, use it to cover all the topics listed there. Flag version-specific details and anything that needs verification.')
+  return prompt.join('\n\n')
+}
+
+export function addHandbookPrompts(document, book) {
+  for (const [id, instruction] of Object.entries(notesByBook[book.id] || {})) {
+    const chapter = document.getElementById(id)
+    const title = chapter?.querySelector('h2')?.textContent.trim()
+    if (!title) continue
+
+    const note = document.createElement('details')
+    note.className = 'chapter-prompt'
+    note.lang = 'en'
+    note.dataset.chapter = id
+
+    const summary = document.createElement('summary')
+    summary.textContent = 'Prompt for GPT or Claude'
+
+    const hint = document.createElement('p')
+    hint.textContent = 'Copy this prompt into GPT or Claude. Paste the chapter text too if you want the model to cover every topic in it.'
+
+    const prompt = document.createElement('pre')
+    prompt.className = 'chapter-prompt-text'
+    prompt.textContent = makeTutorPrompt(book, title, instruction, chapter.classList.contains('module'))
+
+    const copy = document.createElement('button')
+    copy.type = 'button'
+    copy.dataset.copyPrompt = ''
+    copy.textContent = 'Copy prompt'
+
+    const status = document.createElement('span')
+    status.className = 'chapter-prompt-status'
+    status.setAttribute('role', 'status')
+
+    note.append(summary, hint, copy, status, prompt)
+    chapter.after(note)
+  }
+}
