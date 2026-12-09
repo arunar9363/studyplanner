@@ -80,7 +80,8 @@ export function createProgressHandler(options) {
       return saved
         ? reply(response, 200, { saved: true })
         : reply(response, 409, { error: 'That key is already in use. Choose another four digits.' })
-    } catch {
+    } catch (error) {
+      console.error('StudyDesk progress request failed:', error.name, error.code || 'no-code')
       return reply(response, 503, { error: 'Progress sharing is unavailable right now. You can keep studying locally.' })
     }
   }
