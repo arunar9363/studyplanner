@@ -1,72 +1,84 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import pg from 'pg'
+import { MongoClient } from 'mongodb'
 
-const schema = `
-  CREATE TABLE IF NOT EXISTS studydesk_progress (
-    code TEXT PRIMARY KEY,
-    owner_hash TEXT NOT NULL,
-    name TEXT NOT NULL,
-    summary TEXT NOT NULL,
-    revision BIGINT NOT NULL
-  )
-`
+function openMongo(uri, databaseName) {
+  const client = new MongoClient(uri, { maxPoolSize: 4, serverSelectionTimeoutMS: 5000 })
+  const collection = client.db(databaseName).collection('progress_profiles')
 
-const save = `
-  INSERT INTO studydesk_progress (code, owner_hash, name, summary, revision)
-  VALUES ($1, $2, $3, $4, $5)
-  ON CONFLICT (code) DO UPDATE SET
-    name = excluded.name, summary = excluded.summary, revision = excluded.revision
-  WHERE studydesk_progress.owner_hash = excluded.owner_hash
-    AND studydesk_progress.revision < excluded.revision
-  RETURNING code
-`
+  return client.connect().then(() => ({
+    async find(code) {
+      return collection.findOne({ code }, { projection: { _id: 0, name: 1, summary: 1 } })
+    },
+    async publish({ code, ownerHash, name, summary, revision }) {
+      const result = await collection.updateOne(
+        { code, ownerHash, revision: { $lt: revision } },
+        { $set: { name, summary, revision }, $setOnInsert: { code, ownerHash } },
+        { upsert: true },
+      ).catch(async (error) => {
+        if (error.code !== 11000) throw error
+        return null
+      })
 
-async function openStore(databaseUrl, databaseFile) {
-  if (databaseUrl) {
-    const pool = new pg.Pool({ connectionString: databaseUrl, max: 4, connectionTimeoutMillis: 5000 })
-    pool.on('error', () => console.error('StudyDesk progress database lost an idle connection.'))
-    try {
-      await pool.query(schema)
-    } catch (error) {
-      await pool.end()
-      throw error
-    }
-    return async (sql, args) => (await pool.query(sql, args)).rows[0]
-  }
+      if (result) return true
+      return Boolean(await collection.findOne({ code, ownerHash }, { projection: { _id: 1 } }))
+    },
+  })).catch(async (error) => {
+    await client.close()
+    throw error
+  })
+}
 
+async function openLocal(databaseFile) {
   const { DatabaseSync } = await import('node:sqlite')
   mkdirSync(dirname(databaseFile), { recursive: true })
   const database = new DatabaseSync(databaseFile)
   database.exec('PRAGMA busy_timeout = 5000')
-  database.exec(schema)
-  return (sql, args) => database.prepare(sql).get(Object.fromEntries(
-    args.map((value, index) => ['$' + (index + 1), value]),
-  ))
+  database.exec('CREATE TABLE IF NOT EXISTS studydesk_progress (code TEXT PRIMARY KEY, owner_hash TEXT NOT NULL, name TEXT NOT NULL, summary TEXT NOT NULL, revision INTEGER NOT NULL)')
+  const find = database.prepare('SELECT name, summary FROM studydesk_progress WHERE code = ?')
+  const publish = database.prepare('INSERT INTO studydesk_progress (code, owner_hash, name, summary, revision) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET name=excluded.name, summary=excluded.summary, revision=excluded.revision WHERE studydesk_progress.owner_hash=excluded.owner_hash AND studydesk_progress.revision < excluded.revision')
+  const owned = database.prepare('SELECT code FROM studydesk_progress WHERE code = ? AND owner_hash = ?')
+
+  return {
+    async find(code) {
+      const row = find.get(code)
+      return row && { name: row.name, summary: JSON.parse(row.summary) }
+    },
+    async publish({ code, ownerHash, name, summary, revision }) {
+      try {
+        publish.run(code, ownerHash, name, JSON.stringify(summary), revision)
+      } catch (error) {
+        if (error.code === 'ERR_SQLITE_CONSTRAINT_PRIMARYKEY') return false
+        throw error
+      }
+      return Boolean(owned.get(code, ownerHash))
+    },
+  }
 }
 
-export function createProgressStore({ databaseUrl, databaseFile = resolve('.study-data/progress.sqlite'), requireDatabase }) {
+export function createProgressStore({
+  mongoUri,
+  mongoDatabase = 'StudyPlanner',
+  databaseFile = resolve('.study-data/progress.sqlite'),
+  requireMongo = false,
+}) {
   let opening
 
-  async function query(sql, args) {
-    if (requireDatabase && !databaseUrl) throw new Error('Progress database is not configured')
-    opening ??= openStore(databaseUrl, databaseFile).catch((error) => {
+  function getStore() {
+    if (requireMongo && !mongoUri) throw new Error('MongoDB is not configured')
+    opening ??= (mongoUri ? openMongo(mongoUri, mongoDatabase) : openLocal(databaseFile)).catch((error) => {
       opening = undefined
       throw error
     })
-    return (await opening)(sql, args)
+    return opening
   }
 
   return {
     async find(code) {
-      const row = await query('SELECT name, summary FROM studydesk_progress WHERE code = $1', [code])
-      return row && { name: row.name, summary: JSON.parse(row.summary) }
+      return (await getStore()).find(code)
     },
-    async publish({ code, ownerHash, name, summary, revision }) {
-      const saved = await query(save, [code, ownerHash, name, JSON.stringify(summary), revision])
-      if (saved) return true
-      // The same browser may retry a request that was already applied.
-      return Boolean(await query('SELECT code FROM studydesk_progress WHERE code = $1 AND owner_hash = $2', [code, ownerHash]))
+    async publish(profile) {
+      return (await getStore()).publish(profile)
     },
   }
 }

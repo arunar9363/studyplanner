@@ -14,7 +14,6 @@
     "@fontsource/instrument-serif": "^5.3.1",
     "lucide-react": "^0.552.0",
     "mongodb": "^7.10.0",
-    "pg": "^8.23.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
