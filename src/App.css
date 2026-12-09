@@ -274,6 +274,12 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .notice-danger { color: var(--danger); background: var(--danger-bg); }
 .content > .notice { margin-bottom: 15px; }
 
+.profile-entry { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.profile-entry-card { width: min(100%, 430px); padding: clamp(18px, 5vw, 30px); }
+.profile-entry-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; font: 400 24px/1 var(--serif); }
+.profile-entry-card h1 { margin-bottom: 9px; font: 400 clamp(30px, 6vw, 37px)/1.05 var(--serif); }
+.profile-entry-card .button { width: 100%; }
+
 .focus-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .timer-actions, .inline-actions, .session-success { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .timer-actions .icon-button { width: 40px; height: 40px; }
@@ -284,6 +290,14 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .duration-options { justify-self: start; }
 .progress-grid .study-chart { --plot-height: 174px; }
 .progress-grid { align-items: stretch; }
+.comparison-body { display: grid; gap: 12px; padding: 14px 20px 18px; }
+.comparison-form { grid-template-columns: minmax(0, 155px) auto; align-items: end; justify-content: start; gap: 8px; }
+.share-key { color: var(--accent-ink); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.comparison-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.comparison-table :is(th, td) { border-top: 1px solid var(--line); padding: 8px 6px; text-align: right; overflow-wrap: anywhere; }
+.comparison-table th { font-weight: 650; }
+.comparison-table th:first-child { width: 42%; text-align: left; }
+.comparison-table thead { color: var(--muted); }
 .value-inline { color: var(--accent-ink); }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding: 12px 14px 15px; text-align: center; }
 .calendar-weekday { color: var(--quiet); font-size: 11px; padding: 3px 0; font-weight: 700; }

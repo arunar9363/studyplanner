@@ -25,6 +25,12 @@ npm run dev
 
 Open [StudyDesk locally](http://localhost:5173). Use `npm run lint` to check the code and `npm run build` to create the production assets.
 
+## Compare progress with friends
+
+On the first visit, save a display name and an available four-digit share key to open StudyDesk. The browser remembers the profile for later visits. Enter a friend's key on the Progress page to compare all-time study time, completed tasks, and session counts. The server stores these totals and the display name. Task titles, study topics, and journal entries stay in the browser.
+
+Local development uses SQLite in `.study-data/`. On Render, add a PostgreSQL connection string as the server environment variable `DATABASE_URL` and redeploy. StudyDesk creates its comparison table on first use.
+
 ## Optional Groq assistance
 
 Create a key in the [Groq console](https://console.groq.com/keys). In the project root, create `.env.local` and add the key:

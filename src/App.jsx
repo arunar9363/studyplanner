@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   BookOpen, CalendarDays, ClipboardList, LayoutGrid, Library, Map, Menu, Moon,
   NotebookPen, Settings, Sun, Timer, TrendingUp,
@@ -9,9 +9,11 @@ import Roadmap from './components/Roadmap'
 import Handbooks from './components/Handbooks'
 import Focus from './components/Focus'
 import Progress from './components/Progress'
+import { FriendComparison, ProgressProfileSetup } from './components/FriendProgress'
 import AIStudyMode from './components/AIStudyMode'
 import Journal from './components/Journal'
 import { Dialog } from './components/ui'
+import { summarizeProgress, useProgressSync } from './lib/progress'
 import { formatDay } from './lib/study'
 import { configureTimer, useTimer, useToday } from './lib/timer'
 import { updateWorkspace, useWorkspace } from './lib/workspace'
@@ -62,7 +64,7 @@ function SettingsDialog({ settings, onClose }) {
         updateWorkspace((workspace) => ({ ...workspace, settings: { ...workspace.settings, name, weeklyGoal } }))
         onClose()
       }}>
-        <label>Display name<input name="name" maxLength={36} defaultValue={settings.name} placeholder="Your name" autoComplete="nickname" /></label>
+        <label>Display name<input name="name" maxLength={36} defaultValue={settings.name} placeholder="Your name" autoComplete="nickname" required pattern=".*\S.*" /></label>
         <label>Weekly focus goal <small>Minutes</small><input type="number" name="weeklyGoal" min="15" max="10080" required defaultValue={settings.weeklyGoal} /></label>
         <p className="field-note">Your planner, history, and journal are stored in this browser.</p>
         <div className="dialog-actions"><button type="button" className="button button-outline" onClick={onClose}>Cancel</button><button type="submit" className="button button-primary">Save settings</button></div>
@@ -73,11 +75,14 @@ function SettingsDialog({ settings, onClose }) {
 
 function App() {
   const { data: workspace, storageError } = useWorkspace()
-  const { settings, tasks, timer, sessions, journal } = workspace
+  const { settings, tasks, timer, sessions, journal, progressCode, progressRevision } = workspace
   const [{ page, bookId, mode, sectionId }, setRoute] = useState(getRoute)
   const [modal, setModal] = useState(null)
   const today = useToday()
   const remaining = useTimer(timer)
+  const summary = useMemo(() => summarizeProgress(tasks, sessions), [tasks, sessions])
+  const hasProfile = Boolean(progressCode && settings.name?.trim())
+  const progressSync = useProgressSync(hasProfile ? progressCode : '', settings.name, summary, progressRevision)
   const dark = settings.theme === 'dark'
   const initials = settings.name ? settings.name.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase() : 'S'
 
@@ -100,6 +105,18 @@ function App() {
   const onEdit = (task) => setModal({ type: 'task', task })
   const onSettings = () => setModal({ type: 'settings' })
   const closeModal = () => setModal(null)
+
+  function saveProgressProfile({ key, name }) {
+    updateWorkspace((current) => ({
+      ...current,
+      settings: { ...current.settings, name },
+      progressCode: key,
+    }))
+  }
+
+  if (!hasProfile) {
+    return <ProgressProfileSetup name={settings.name} summary={summary} revision={progressRevision} onSave={saveProgressProfile} />
+  }
 
   function selectTrack(learningTrack) {
     updateWorkspace((current) => current.settings.learningTrack === learningTrack
@@ -155,7 +172,9 @@ function App() {
           {page === 'roadmap' && <Roadmap bookId={bookId} track={track} short={mode === '7-day'} tasks={tasks} today={today} onPlan={onPlan} />}
           {page === 'handbooks' && <Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} />}
           {page === 'focus' && <Focus timer={timer} remaining={remaining} />}
-          {page === 'progress' && <Progress sessions={sessions} today={today} track={track} />}
+          {page === 'progress' && <Progress sessions={sessions} today={today} track={track} comparison={
+            <FriendComparison ownKey={progressCode} summary={summary} sync={progressSync} />
+          } />}
           <AIStudyMode active={page === 'tools'} track={track} onTrackChange={selectTrack} />
           <Journal entries={journal} today={today} track={track} active={page === 'journal'} />
         </main>

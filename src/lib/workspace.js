@@ -7,6 +7,8 @@ const defaults = {
   tasks: [],
   sessions: [],
   journal: [],
+  progressCode: '',
+  progressRevision: 0,
   settings: { name: '', theme: 'light', weeklyGoal: 300, learningTrack: SOFTWARE_TRACK },
   timer: newTimer(),
 }
@@ -30,6 +32,8 @@ function refresh() {
         tasks: Array.isArray(saved.tasks) ? saved.tasks.map(withTrack) : [],
         sessions: Array.isArray(saved.sessions) ? saved.sessions.map(withTrack) : [],
         journal: Array.isArray(saved.journal) ? saved.journal : [],
+        progressCode: typeof saved.progressCode === 'string' && /^\d{4}$/.test(saved.progressCode) ? saved.progressCode : '',
+        progressRevision: Number.isSafeInteger(saved.progressRevision) ? saved.progressRevision : 0,
         settings: { ...defaults.settings, ...saved.settings, learningTrack: normalizeLearningTrack(saved.settings?.learningTrack) },
         timer: withTrack({ ...defaults.timer, ...saved.timer }),
       },
@@ -69,8 +73,11 @@ refresh()
 
 function commit(update) {
   const current = snapshot.storageError ? snapshot.data : refresh().data
-  const data = update(current)
-  if (data === current) return
+  const updated = update(current)
+  if (updated === current) return
+  const progressChanged = updated.tasks !== current.tasks || updated.sessions !== current.sessions
+    || updated.settings.name !== current.settings.name || updated.progressCode !== current.progressCode
+  const data = { ...updated, progressRevision: current.progressRevision + Number(progressChanged) }
   try {
     const value = JSON.stringify(data)
     localStorage.setItem(KEY, value)

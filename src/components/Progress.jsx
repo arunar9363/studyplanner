@@ -68,7 +68,7 @@ function LogEditor({ date, today, track, onClose, onSave }) {
   )
 }
 
-export default function Progress({ sessions, today, track }) {
+export default function Progress({ sessions, today, track, comparison }) {
   const [selected, select] = useState(today)
   const [month, setMonth] = useState(today)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -91,6 +91,7 @@ export default function Progress({ sessions, today, track }) {
         </section>
         <Calendar month={month} selected={selected} today={today} sessions={sessions} select={selectDate} changeMonth={(change) => selectDate(moveMonth(month, change))} />
       </div>
+      {comparison}
       <section className="panel spaced-panel">
         <div className="panel-header"><div><h2>{formatDay(selected, { weekday: 'long', month: 'long', day: 'numeric' })}</h2><p>{formatMinutes(totalMinutes(dailySessions))} logged</p></div><CalendarDays size={19} /></div>
         {dailySessions.length ? (
