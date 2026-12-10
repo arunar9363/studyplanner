@@ -217,9 +217,11 @@ export function createStudyHandler({ apiKey, model }) {
       const sections = []
       for (const batch of tutor.batches) {
         if (batch.sections.length > 1) {
-          let part = await complete(batch, (answer) => readHandbookSections(answer, batch.sections))
+          const readSections = (answer) => readHandbookSections(answer, batch.sections, tutor.action)
+          let part = await complete(batch, readSections)
           if (part.incomplete) {
-            part = await complete(prepareHandbookBatchRetry(tutor, batch), (answer) => readHandbookMarkdown(answer, batch.sections))
+            const readRetry = tutor.action === 'explain' ? readSections : (answer) => readHandbookMarkdown(answer, batch.sections)
+            part = await complete(prepareHandbookBatchRetry(tutor, batch), readRetry)
           }
           if (part.status === 200) {
             sections.push(part.result)
@@ -230,7 +232,7 @@ export function createStudyHandler({ apiKey, model }) {
 
         for (const section of batch.sections) {
           const { status, result, error } = await complete(
-            prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer),
+            prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer, tutor.action),
           )
           if (status !== 200) return send(response, status, { error })
           sections.push(result)

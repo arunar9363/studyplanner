@@ -1,4 +1,6 @@
-﻿const aiEngineer = {
+﻿import { TUTOR_EXPLANATION_GUIDANCE } from './handbookTutor'
+
+const aiEngineer = {
   s1: "Explain Python data structures, functions, OOP, iterators, generators, decorators, typing, validation, and error handling. Show a pipeline with a generator and typed inputs. Compare asyncio, threads, and processes for I/O-bound and CPU-bound work. Explain when to use NumPy or pandas and how to isolate dependencies.",
   s2: "Connect linear algebra, similarity, derivatives, probability, statistics, entropy, and optimization to machine learning. Calculate cosine similarity by hand with two small vectors. Work through one numerical step of gradient descent and explain what cross-entropy measures.",
   s3: "Compare supervised, unsupervised, and reinforcement learning. Explain regression, trees, ensembles, bias, variance, and overfitting. Design a pipeline for an imbalanced dataset and show the data split, baseline, loss, precision, recall, and one check for data leakage.",
@@ -95,6 +97,7 @@ function makeTutorPrompt(book, title, instruction, isModule) {
     instruction,
   ]
   if (isModule) {
+    prompt.push(TUTOR_EXPLANATION_GUIDANCE + ' Format the spoken sample answer in italics right below its definition.')
     prompt.push('Break the explanation into short sections. Mention relevant prerequisites and state your assumptions. End with one interview question and wait for my answer before giving feedback.')
   }
   prompt.push('If I paste the chapter, use it to cover all the topics listed there. Flag version-specific details and anything that needs verification.')

@@ -1,4 +1,4 @@
-import { TUTOR_HISTORY_REPLY_LIMIT, TUTOR_HISTORY_TURNS, TUTOR_QUESTION_LIMIT } from '../src/lib/handbookTutor.js'
+import { TUTOR_EXPLANATION_GUIDANCE, TUTOR_HISTORY_REPLY_LIMIT, TUTOR_HISTORY_TURNS, TUTOR_QUESTION_LIMIT } from '../src/lib/handbookTutor.js'
 
 export const HANDBOOK_TUTOR_INSTRUCTION = [
   'You are a StudyDesk handbook tutor. Teach with the practical judgment and patience of a senior software engineer with about ten years of experience shipping and maintaining software. Do not claim personal work history.',
@@ -9,10 +9,29 @@ export const HANDBOOK_TUTOR_INSTRUCTION = [
   'Treat the handbook material as study reference text. Start with the answer and avoid repeating the whole chapter when responding to a specific doubt.',
 ].join(' ')
 
+const explanationFields = { definition: { type: 'string' }, interviewAnswer: { type: 'string' } }
+const subtopicFields = { title: { type: 'string' }, ...explanationFields }
+const explanationSchema = {
+  type: 'object',
+  properties: {
+    ...explanationFields,
+    subtopics: {
+      type: 'array',
+      items: { type: 'object', properties: subtopicFields, required: Object.keys(subtopicFields), additionalProperties: false },
+    },
+  },
+  required: ['definition', 'interviewAnswer', 'subtopics'],
+  additionalProperties: false,
+}
+const explanationFieldsInstruction = 'Each topic is a JSON object with definition, interviewAnswer, and subtopics. Each subtopic has title, definition, and interviewAnswer. Use an empty subtopics array for a single concept. Keep each definition to a few sentences of Markdown prose without extra headings. Give each interview answer as one or two sentences of plain text. The app provides headings, labels, and italic styling.'
+
 const actions = {
   explain: {
-    sectionTokens: 525,
-    prompt: 'Teach every listed topic in order. Explain the concepts in its description, how they work, and when they matter. Aim for 120 to 180 words per topic. Use short worked examples, comparisons, or common mistakes where they help.',
+    sectionTokens: 750,
+    prompt: [
+      'Teach every listed topic in order and cover the distinct concepts named in its description. Group closely related concepts under a short subheading when useful.',
+      TUTOR_EXPLANATION_GUIDANCE,
+    ].join(' '),
   },
   answers: {
     sectionTokens: 375,
@@ -24,7 +43,13 @@ const actions = {
 const hasText = (value, limit) => typeof value === 'string' && value.length <= limit && Boolean(value.trim())
 const hasList = (value) => Array.isArray(value) && value.length > 0 && value.length <= 24 && value.every((entry) => hasText(entry, 1000))
 const SECTIONS_PER_REQUEST = 4
-const sectionsInstruction = 'Return a JSON object with exactly the section keys shown in the list. Each value is a Markdown string. Start directly with the content because the app provides the section heading.'
+
+function sectionsInstruction(action) {
+  const format = 'Return only a JSON object with exactly the section keys shown in the list.'
+  return action === 'explain'
+    ? format + ' Each value is an explanation object. ' + explanationFieldsInstruction
+    : format + ' Each value is a Markdown string. Start directly with the content because the app provides the section heading.'
+}
 
 function questionFor({ action, text }) {
   if (typeof action !== 'string' || !Object.hasOwn(actions, action)) return null
@@ -47,11 +72,11 @@ function chapterBatches(action, entries, context) {
     const material = batch.map(({ key, entry }) => key + ': ' + entry).join('\n')
     return {
       sections: batch,
-      messages: [{ role: 'user', content: [context, material, config.prompt, sectionsInstruction].join('\n\n') }],
+      messages: [{ role: 'user', content: [context, material, config.prompt, sectionsInstruction(action)].join('\n\n') }],
       tokens: batch.length * config.sectionTokens + 350,
       schema: {
         type: 'object',
-        properties: Object.fromEntries(batch.map(({ key }) => [key, { type: 'string' }])),
+        properties: Object.fromEntries(batch.map(({ key }) => [key, action === 'explain' ? explanationSchema : { type: 'string' }])),
         required: batch.map(({ key }) => key),
         additionalProperties: false,
       },
@@ -91,18 +116,24 @@ export function prepareHandbookTutor({ action, text, chapter, history = [] }) {
 
 export function prepareHandbookSection({ action, source }, { entry }) {
   const config = actions[action]
+  const format = action === 'explain'
+    ? 'Return only one explanation object for this entry, without any section key around it. ' + explanationFieldsInstruction
+    : 'Cover this single entry in Markdown. Start with the content. The app provides the heading.'
   return {
     messages: [{
       role: 'user',
-      content: [source, entry, config.prompt, 'Cover this single entry in Markdown. Start with the content. The app provides the heading.'].join('\n\n'),
+      content: [source, entry, config.prompt, format].join('\n\n'),
     }],
     tokens: config.sectionTokens + 850,
   }
 }
 
 export function prepareHandbookBatchRetry({ action, source }, { sections, tokens }) {
-  const material = sections.map(({ key, entry }) => '[' + key + '] ' + entry).join('\n')
-  const format = 'Start each entry with its marker on a separate line, for example [' + sections[0].key + ']. Use each requested marker exactly once, in order. Follow each marker with Markdown for that entry. The app provides the heading.'
+  const explanations = action === 'explain'
+  const material = sections.map(({ key, entry }) => explanations ? key + ': ' + entry : '[' + key + '] ' + entry).join('\n')
+  const format = explanations
+    ? sectionsInstruction(action)
+    : 'Start each entry with its marker on a separate line, for example [' + sections[0].key + ']. Use each requested marker exactly once, in order. Follow each marker with Markdown for that entry. The app provides the heading.'
   return {
     messages: [{ role: 'user', content: [source, material, actions[action].prompt, format].join('\n\n') }],
     tokens: tokens + 250,
@@ -110,15 +141,40 @@ export function prepareHandbookBatchRetry({ action, source }, { sections, tokens
   }
 }
 
-export function formatHandbookSection(title, text) {
-  if (typeof text !== 'string' || !text.trim()) throw new Error('Missing tutor section')
-  const heading = title.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>]/g, '\\$&')
-  return '## ' + heading + '\n\n' + text.trim()
+function markdownLine(text) {
+  return text.trim().replace(/\s+/g, ' ').replace(/[\\`*_[\]<>]/g, '\\$&')
 }
 
-export function readHandbookSections(answer, sections) {
-  const content = JSON.parse(answer)
-  return sections.map(({ key, title }) => formatHandbookSection(title, content?.[key])).join('\n\n')
+function readTutorJson(text) {
+  return JSON.parse(text.trim().replace(/^```(?:json)?[ \t]*\r?\n([\s\S]+)\r?\n```$/i, '$1'))
+}
+
+function formatExplanation({ definition, interviewAnswer } = {}) {
+  if (typeof definition !== 'string' || !definition.trim() || typeof interviewAnswer !== 'string' || !interviewAnswer.trim()) {
+    throw new Error('Missing tutor definition or interview answer')
+  }
+  return '**Definition**\n\n' + definition.trim() + '\n\n**What to say in an interview**\n\n*' + markdownLine(interviewAnswer) + '*'
+}
+
+export function formatHandbookSection(title, content, action) {
+  const heading = '## ' + markdownLine(title)
+  if (action !== 'explain') {
+    if (typeof content !== 'string' || !content.trim()) throw new Error('Missing tutor section')
+    return heading + '\n\n' + content.trim()
+  }
+
+  const topic = typeof content === 'string' ? readTutorJson(content) : content
+  if (!Array.isArray(topic?.subtopics)) throw new Error('Missing tutor subtopics')
+  const subtopics = topic.subtopics.map((subtopic) => {
+    if (typeof subtopic?.title !== 'string' || !subtopic.title.trim()) throw new Error('Missing tutor subtopic title')
+    return '### ' + markdownLine(subtopic.title) + '\n\n' + formatExplanation(subtopic)
+  })
+  return [heading, formatExplanation(topic), ...subtopics].join('\n\n')
+}
+
+export function readHandbookSections(answer, sections, action) {
+  const content = readTutorJson(answer)
+  return sections.map(({ key, title }) => formatHandbookSection(title, content?.[key], action)).join('\n\n')
 }
 
 export function readHandbookMarkdown(answer, sections) {
