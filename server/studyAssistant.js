@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { getBuiltInHandbookReply } from '../src/lib/handbookBuiltIn.js'
+import { currentOrigin } from '../src/lib/siteOrigins.js'
 import { GENERAL_TRACK, normalizeTrack } from '../src/lib/tracks.js'
 import {
   formatHandbookSection, HANDBOOK_TUTOR_INSTRUCTION, prepareHandbookBatchRetry, prepareHandbookSection,
@@ -144,7 +145,7 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
       response.setHeader('Allow', 'POST')
       return send(response, 405, { error: 'Use POST for study requests.' })
     }
-    if (request.headers['sec-fetch-site'] === 'cross-site') {
+    if (request.headers['sec-fetch-site'] === 'cross-site' && request.headers.origin !== currentOrigin) {
       return send(response, 403, { error: 'Open StudyDesk to send a request.' })
     }
     if (!(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
