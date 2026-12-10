@@ -1,0 +1,383 @@
+{
+  "s2": {
+    "topics": {
+      "React fundamentals": [
+        "React components describe UI from props and state. Props flow down, and children communicate changes through callbacks or shared state. Controlled inputs use state as their value source.",
+        "I keep components focused, update state immutably and give list items stable IDs."
+      ],
+      "Hooks": [
+        "Hooks let function components use state, effects, refs and context. Effects synchronize with external systems and clean up before relevant changes or unmount.",
+        "I derive values during rendering and use effects only for real external synchronization."
+      ],
+      "Rendering and performance": [
+        "Rendering computes the UI for current state, props and context; committing updates the DOM. Memoization and virtualization can reduce measured work.",
+        "I profile first and virtualize long lists or split heavy code before adding broad memoization."
+      ],
+      "State management": [
+        "State can live with one component, be lifted to a common owner, or use shared context or a store. Remote data has its own caching and freshness needs.",
+        "I keep local state local and use a server-state cache for requests, refetch and optimistic updates."
+      ],
+      "Next.js App Router": [
+        "The App Router composes server and client components. Server code can use trusted data access; client components handle state, browser APIs and interactive events.",
+        "I keep secrets and privileged data access on the server and make the interactive boundary as small as practical."
+      ],
+      "Data fetching": [
+        "Rendering and fetching strategies decide when data is loaded and refreshed. Static generation, per-request rendering and client fetching serve different freshness and ownership needs.",
+        "I choose caching and revalidation explicitly based on freshness, identity and workload."
+      ],
+      "Forms and UX": [
+        "Good forms show accessible labels, validation, pending status and recoverable errors. Optimistic updates need rollback when the server rejects them.",
+        "I validate on both sides, keep drafts through failures and give the user clear feedback."
+      ]
+    },
+    "answers": {
+      "When does a React component re-render?": "State, context or refreshed external state can cause a component to render, and a parent render normally visits its children. Memoization can skip work when its inputs have not changed.",
+      "Explain useEffect cleanup with an example.": "Return a cleanup function from the effect. For a subscription, unsubscribe before reapplying the effect or unmounting; for fetch, abort the controller or ignore the stale result.",
+      "Server components vs client components: what runs where?": "Server components run on the server and can use server-only resources. Client components provide browser interactivity and hooks; their initial UI may be rendered on the server before hydration.",
+      "Why do list items need stable keys?": "Keys let React identify which item persisted, moved, or disappeared. An index can attach existing state or input values to the wrong item when items are reordered.",
+      "How would you render a 5,000-message chat history efficiently?": "Virtualize the visible window, fetch older pages on demand and use stable message IDs. Preserve the scroll anchor when prepending history and profile expensive markdown rendering.",
+      "Where would you call an LLM API in a Next.js app and why?": "Call it from authorized server-side code such as a route handler so secrets stay private and the server can validate input, limit usage and forward the stream."
+    },
+    "example": {
+      "topic": "Hooks",
+      "language": "typescript"
+    }
+  },
+  "s3": {
+    "topics": {
+      "Semantic HTML": [
+        "Semantic HTML expresses the purpose of content through native structure and controls. Landmarks and headings help assistive technologies navigate the page.",
+        "I choose a native button for an action and a link for navigation and label every form field."
+      ],
+      "CSS layout": [
+        "CSS layout sizes and positions boxes through the cascade and layout algorithms. Flexbox works mainly along one axis, while Grid coordinates rows and columns.",
+        "I choose a layout model for the content and test its responsive behavior with real widths."
+      ],
+      "Accessibility": [
+        "Accessible interfaces support keyboard navigation, visible focus, labels and meaningful announcements. Native semantics often supply behavior automatically.",
+        "I test keyboard and screen-reader flows and announce streamed responses in sensible chunks."
+      ],
+      "Browser internals": [
+        "Browsers parse the DOM and style rules, then calculate layout and paint. Events propagate through capture and bubble phases; storage differs in scope and lifetime.",
+        "I use event delegation when it simplifies dynamic lists and avoid unnecessary layout reads and writes."
+      ],
+      "Web performance": [
+        "Web performance measures how quickly useful content appears, how responsive interactions are and how stable the page remains.",
+        "I use measured user data to prioritize large assets, main-thread work or layout shifts."
+      ],
+      "Rendering untrusted content": [
+        "Untrusted content should render through an allowlisted parser or sanitizer. Raw HTML can otherwise create active elements or unsafe navigation.",
+        "I render generated Markdown with raw HTML disabled and test the result with adversarial but harmless examples."
+      ]
+    },
+    "answers": {
+      "Explain the CSS box model and box-sizing.": "The box model has content, padding, border and margin. With border-box, the declared width includes padding and border; margin remains outside it.",
+      "Flexbox vs grid: when to use each?": "Use Flexbox for a row or column of items with flexible spacing. Use Grid for two-dimensional tracks or layouts that need explicit row and column alignment.",
+      "How do you make a streaming chat response accessible to screen-reader users?": "Use a polite live region or log for meaningful messages, avoid announcing every token, mark completion, keep focus stable and make Stop keyboard accessible.",
+      "What are Core Web Vitals?": "Largest Contentful Paint measures when the main content appears, Interaction to Next Paint measures responsiveness, and Cumulative Layout Shift measures unexpected movement.",
+      "Why is rendering raw LLM output as HTML dangerous?": "Generated HTML may contain unsafe elements, attributes or links. Use Markdown rendering with HTML disabled or sanitize with an appropriate allowlist before inserting content."
+    },
+    "example": {
+      "topic": "Accessibility",
+      "language": "html"
+    }
+  },
+  "s4": {
+    "topics": {
+      "Node runtime": [
+        "Node uses an event loop for JavaScript and delegates many I/O operations to the operating system or worker pool. CPU-heavy JavaScript can block request callbacks.",
+        "I use nonblocking I/O and move CPU-intensive work to worker threads or another service when measured latency requires it."
+      ],
+      "HTTP APIs": [
+        "HTTP frameworks map routes to handlers and support validation and error middleware. A good contract defines request shape, status codes and responses.",
+        "I parse and validate at the boundary, then keep routing separate from business logic."
+      ],
+      "Streaming responses": [
+        "SSE carries server-to-client events over HTTP, WebSockets allow both directions, and response streams can carry framed chunks. Backpressure and cancellation affect resource use.",
+        "I pick SSE for one-way token delivery, propagate disconnects and ensure slow clients cannot create unbounded buffering."
+      ],
+      "Data layer": [
+        "An ORM helps issue queries and manage schema changes, while pooling bounds connections and transactions protect atomic operations.",
+        "I use migrations, measure query plans and cap connection counts, particularly in an autoscaling runtime."
+      ],
+      "Background work": [
+        "Background jobs persist slow or retryable work outside the request path. Dead-letter queues retain failures for investigation.",
+        "I use idempotent workers, bounded retries and status endpoints for user-visible progress."
+      ],
+      "Python interop": [
+        "A service boundary separates responsibilities such as TypeScript product APIs and Python model pipelines. An explicit contract helps deploy and monitor them independently.",
+        "I split the service when Python dependencies, scaling or team ownership justify the additional latency and operations."
+      ],
+      "GraphQL and tRPC awareness": [
+        "GraphQL defines a queryable schema and resolvers, while tRPC shares typed procedure contracts in compatible TypeScript clients. Both still need runtime authorization.",
+        "I choose the interface by client needs and track resolver query counts and schema compatibility."
+      ]
+    },
+    "answers": {
+      "How does Node handle many concurrent requests on one thread?": "The JavaScript event loop runs callbacks and continues when network or other supported I/O is pending. CPU-bound JavaScript still blocks progress on that thread.",
+      "SSE vs WebSockets for an AI chat app?": "Use SSE when the server streams tokens and ordinary HTTP can send user input. Use WebSockets when both sides need frequent low-latency messages on the same connection.",
+      "What happens to an LLM request if the user closes the tab?": "The backend detects disconnect and aborts the upstream request if cancellation is wired. Otherwise generation may continue until completion or timeout and consume resources.",
+      "How do you validate request bodies in a Node API?": "Use a runtime schema such as Zod, enforce payload limits and validate trusted identity separately. Return clear validation errors before calling any dependencies.",
+      "When would you split AI logic into a separate Python service?": "Split when Python-only tooling, distinct scaling or ownership gives a concrete benefit. Use typed contracts, timeouts and internal authentication across the boundary."
+    },
+    "example": {
+      "topic": "Streaming responses",
+      "language": "typescript"
+    }
+  },
+  "s8": {
+    "topics": {
+      "ML in one page": [
+        "Machine learning fits patterns from data and applies them to new inputs at inference time. Evaluation splits measure whether those patterns generalize.",
+        "I separate training from inference and choose precision or recall according to which mistakes the product can tolerate."
+      ],
+      "How LLMs work": [
+        "An LLM tokenizes text, uses transformer attention to contextualize tokens and predicts an output distribution repeatedly. Post-training shapes response behavior.",
+        "I explain it as a learned next-token model whose responses improve when the right evidence and instructions are present."
+      ],
+      "Generation parameters": [
+        "Decoding parameters control output length, stopping and probabilistic selection. High diversity may be useful for drafting and harmful for strict classification.",
+        "I tune randomness and token limits for the task and validate structured results independently."
+      ],
+      "Context and memory": [
+        "The context window is the input and output budget available to the model. Applications provide memory by resending or retrieving selected history.",
+        "I preserve useful turns and summaries within the budget and avoid treating application memory as model state."
+      ],
+      "Embeddings": [
+        "Embeddings map text to vectors so similar material can be retrieved by distance or similarity. Their usefulness depends on the model and ranking evaluation.",
+        "I use embeddings for semantic search or grouping and check recall on real user queries."
+      ],
+      "Limits": [
+        "LLMs have limits in evidence, context and exactness. They can make confident errors and incur variable latency and token cost.",
+        "I add evidence, validation and escalation where an incorrect answer would have serious consequences."
+      ],
+      "Model selection": [
+        "Model choice depends on task quality, latency, cost, modalities, deployment and data requirements.",
+        "I compare candidates on a representative evaluation and choose the smallest model that meets the product target."
+      ]
+    },
+    "answers": {
+      "Explain how an LLM generates a response in under two minutes.": "The system converts the prompt into tokens. The transformer attends to the available context, predicts possible next tokens, selects one and repeats until the response ends.",
+      "What is a token and why does it matter to a product?": "A token is a piece of text such as a subword or punctuation. Token counts affect how much context fits and often determine latency and cost.",
+      "Why does an LLM not remember previous conversations by default?": "A new inference request only has its supplied context. The application must store approved history or summaries and include relevant parts in later requests.",
+      "When would you pick a small fast model over a frontier model?": "Use the smaller model for bounded work such as routing, extraction or classification when it meets quality targets. Escalate harder cases to the larger model.",
+      "What are embeddings used for in a web app?": "Use embeddings for semantic search, similar-content suggestions, clustering and deduplication. Compare query vectors with indexed content using a consistent model and metric."
+    },
+    "example": {
+      "topic": "Embeddings",
+      "language": "javascript",
+      "code": "const query = [1, 0];\nconst candidate = [0.8, 0.6];\nconst cosine = query.reduce(\n  (sum, value, index) => sum + value * candidate[index],\n  0\n);\nconsole.log(cosine);",
+      "note": "For two unit vectors, the dot product is their cosine similarity. This example prints 0.8."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Chat interfaces": [
+        "A chat interface tracks conversation messages, draft input and streaming status. Controls such as stop or retry must work for the correct conversation and request.",
+        "I model a pending assistant turn and append chunks to that turn until completion, cancellation or error."
+      ],
+      "Vercel AI SDK": [
+        "A streaming SDK wraps requests, response framing, tool results and client state. The underlying contract still controls correctness and portability.",
+        "I understand the streamed event shape and keep provider credentials and tools on the server."
+      ],
+      "Latency UX": [
+        "Latency UX shows immediate acknowledgement, then meaningful progress while expensive work happens. Streaming improves perceived time to first result.",
+        "I show the user's message immediately, announce real progress and make waiting interruptible."
+      ],
+      "Trust and transparency": [
+        "Trust depends on provenance, clear limitations and visible control over actions. Citations should point to evidence, not merely attach relevant-looking links.",
+        "I tell users which source supports a claim and show pending, completed and approved actions distinctly."
+      ],
+      "Generative UI": [
+        "Generative UI maps structured validated outputs to a catalog of known components. The model selects data, while application code determines the allowed rendering.",
+        "I validate a tool result and render a known card or chart instead of inserting arbitrary HTML."
+      ],
+      "Error and edge states": [
+        "Streaming failures need explicit completion, retry and partial states. Drafts and delivered content should survive interruptions where practical.",
+        "I preserve partial text, report the interruption and distinguish retry from continuation."
+      ],
+      "Human-in-the-loop": [
+        "Human approval pauses a proposed action until it is reviewed. Editing, sending and deletion benefit from previews, reversible steps or clear confirmation.",
+        "I show exactly what will change and execute the validated action only after approval."
+      ]
+    },
+    "answers": {
+      "Build a minimal streaming chat UI. What state do you keep?": "Keep messages, the draft, the active request ID, status, abort controller and any error. Associate chunks with only the correct pending assistant message.",
+      "How do you show citations in an answer?": "Use inline citation markers linked to authorized source passages or documents. Validate IDs and show only citations that support the response.",
+      "How should the UI behave when a tool call needs user approval?": "Pause execution and show the tool, proposed changes, affected resources and consequences. Provide approve and cancel controls and validate the approval on the server.",
+      "How do you handle a network drop mid-stream?": "Keep partial content and mark the turn interrupted. Resume only if the server supports a cursor or persistent stream, otherwise offer a clear retry.",
+      "What makes an AI feature feel trustworthy?": "Consistent behavior, evidence links, recoverable errors and user control build trust. Validate claims and actions instead of relying on confident tone."
+    },
+    "example": {
+      "topic": "Chat interfaces",
+      "language": "javascript"
+    }
+  },
+  "s16": {
+    "topics": {
+      "Authentication": [
+        "Authentication establishes identity. Server sessions keep state centrally, while signed tokens carry verifiable claims. Passwords require a slow salted hash, and OpenID Connect builds identity on OAuth.",
+        "I choose sessions or tokens by revocation and system needs and always separate identity from authorization."
+      ],
+      "Authorization": [
+        "Authorization checks whether the authenticated party may perform an action on a specific resource. Roles help, but ownership and tenant boundaries still matter.",
+        "I check resource ownership and permission on every server request."
+      ],
+      "OWASP Top 10": [
+        "Common web risks include broken access control, unsafe input handling, misconfiguration, and vulnerable dependencies. Defensive design reduces the exposed surface.",
+        "I start with an access-control threat model, parameterize data access and keep dependencies and configuration reviewable."
+      ],
+      "Browser security": [
+        "Browser protections restrict origins and some resource behaviors. Cookie flags, CSP and HTTPS reduce exposure, while server authorization still controls access.",
+        "I use an explicit CORS policy, secure cookies and CSP together with server-side checks."
+      ],
+      "AI-specific": [
+        "AI endpoints expose expensive operations and may consume untrusted inputs or generated output. They need limits, safe rendering and scoped tool access.",
+        "I keep keys on the server, enforce user quotas, and treat retrieved text and tool requests as untrusted."
+      ],
+      "Secrets and compliance": [
+        "Secrets management limits who can read credentials and enables rotation. Privacy controls govern data collection, redaction, retention and access audits.",
+        "I keep secrets in managed server configuration, rotate them, and redact sensitive details from logs."
+      ]
+    },
+    "answers": {
+      "Sessions vs JWT: trade-offs?": "Server sessions simplify revocation and keep most state off the client, but require shared storage when scaled. JWTs can be verified locally, but expiration, revocation and key rotation require care.",
+      "How do you prevent a user from reading another user's conversation?": "Authorize by authenticated user or tenant on the server, query resources within that scope, and return only allowed fields. Test that another account cannot read or update a known ID.",
+      "What is CORS and what does it not protect against?": "CORS tells browsers which origins may read responses or perform particular cross-origin requests. It is not authorization and does not prevent direct API calls or all CSRF scenarios.",
+      "Explain XSS in the context of rendering AI markdown.": "Raw generated HTML can include markup or attributes that execute in the browser. Disable raw HTML in Markdown or use an allowlist sanitizer and validate links.",
+      "How would you rate-limit an expensive AI endpoint?": "Authenticate first, limit users and organizations by concurrency and token budget, and add a burst cap. Return 429 with retry guidance and monitor abuse and spend."
+    },
+    "example": {
+      "topic": "Authorization",
+      "language": "typescript",
+      "code": "async function getConversation(userId: string, conversationId: string) {\n  return db.conversation.findFirst({\n    where: { id: conversationId, ownerId: userId },\n  });\n}",
+      "note": "Take userId from the authenticated server context. A conversation belonging to someone else falls outside the query's ownership filter."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Real-time transport": [
+        "Real-time transports differ in direction and overhead. Polling repeats requests, SSE is a server-to-client stream, WebSockets communicate both ways, and WebRTC supports real-time media.",
+        "I choose the simplest transport that fits message direction and frequency."
+      ],
+      "Caching layers": [
+        "Caches store results closer to the requester. TTL and versioning control freshness, and cache keys must respect authorization and request context.",
+        "I cache only reusable responses and tie invalidation to the same version that identifies the source data."
+      ],
+      "Queues and async jobs": [
+        "Queues decouple request handling from slow jobs. Idempotent workers and bounded retries make repeated delivery safe.",
+        "I store job state, make the consumer retry-safe, and report progress by polling or SSE."
+      ],
+      "Serverless constraints": [
+        "Serverless instances can start cold, have limits on execution or streaming, and may open many database connections when scaled.",
+        "I verify platform constraints, keep interactive work bounded and move long jobs to durable workers."
+      ],
+      "Scaling web apps": [
+        "Scaling web applications often uses stateless replicas plus external shared data. Long-lived connections need fanout or explicit routing.",
+        "I scale horizontally and share connection or message state where work can land on multiple replicas."
+      ],
+      "Measuring performance": [
+        "Percentiles summarize the distribution of latency, with p95 exposing delays a mean can hide. Trace data associates slow requests with components.",
+        "I load-test realistic traffic and observe latency, errors, time to first token and resource usage together."
+      ]
+    },
+    "answers": {
+      "SSE vs WebSockets: compare.": "SSE streams text events from server to browser over HTTP. WebSockets support bidirectional messages on one connection and can suit frequent client and server events.",
+      "How would you process document ingestion that takes 3 minutes?": "Return a job ID promptly after storing the upload. Process it on a durable worker, persist progress and results, and make retries idempotent.",
+      "What problems do serverless functions cause for LLM apps?": "Cold starts and execution deadlines can delay or cut off responses. Some runtimes constrain streaming, dependencies or database connections, so choose deployment by workload.",
+      "How do you invalidate a cache when the source document changes?": "Update a document version or remove affected keys when the source changes. Propagate updates to derived embeddings and caches, and keep TTL as a fallback.",
+      "How would you load-test an AI chat endpoint?": "Simulate realistic token lengths, concurrency, cancellation and slow clients. Measure complete latency, time to first token, errors, throughput and downstream limits."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Framework": [
+        "Full-stack AI system design ties requirements to a data model, API, UI, AI pipeline and operational plan. Each boundary needs clear ownership and failure behavior.",
+        "I start with users and latency and quality goals and show a request from browser to storage and model."
+      ],
+      "Common prompts": [
+        "Different AI products need different state, evidence and actions. A document assistant uses retrieval; an editor assistant often needs local document context and undo.",
+        "I design the AI workflow around the user's task rather than assume every product is a chat box."
+      ],
+      "Data model": [
+        "The data model gives stable IDs to tenant, conversation, message, tool action and usage records. Large files can live outside relational metadata.",
+        "I persist roles, order, tool call IDs and ownership so a conversation can be replayed and audited consistently."
+      ],
+      "Multi-tenancy and billing": [
+        "Multi-tenancy isolates data and costs between organizations. Metering records trustworthy server-side usage and billing should reconcile retries run at least once.",
+        "I verify tenant ownership on reads and writes and accumulate billed usage by idempotent request ID."
+      ],
+      "Front-end architecture": [
+        "The client tracks optimistic messages, stream state, error recovery and feature versions. Stable request IDs prevent chunks from reaching the wrong conversation.",
+        "I separate draft, in-flight and persisted state and preserve partial work through errors."
+      ],
+      "Trade-offs": [
+        "Architecture trades off deployment independence, complexity and latency. Service boundaries and transports should follow measured needs.",
+        "I begin with a simple architecture and split only when scaling, ownership or runtime constraints justify it."
+      ]
+    },
+    "answers": {
+      "Design a ChatGPT-style web app for 100k users.": "Use authenticated stateless APIs, tenant-scoped conversation data, bounded streamed model requests and persisted usage. Add rate limits, caching, evaluation, tracing and a capacity plan by peak token volume.",
+      "Design the database schema for conversations with tool calls.": "Store conversations with tenant identity, ordered messages with role and content, and tool calls linked to an assistant message. Results reference the call ID and preserve status and audit details.",
+      "How do you meter and bill token usage per organization?": "Attach tenant and request IDs, record provider-reported usage in a durable idempotent ledger, and aggregate by billing period. Distinguish reserved quota from actual recorded use.",
+      "How do you ship a new model version safely?": "Test on held-out tasks and safety cases, route a small cohort to the new model behind a flag, compare quality, latency and spend, and preserve a quick rollback path.",
+      "Monolith or separate AI service? Defend your choice.": "Keep a monolith when one team and runtime can ship the feature simply. Split out AI processing when model libraries, scaling or operational isolation justify a separate contract."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Git workflow": [
+        "A Git workflow uses focused changes, review and tests to integrate code safely. Branches isolate work and commits record intent.",
+        "I keep diffs reviewable, rebase private branches carefully and keep secret configuration outside version control."
+      ],
+      "Deployment platforms": [
+        "Deploy platforms differ in supported runtimes, regions, scaling and storage. Frontend previews and backend data services may deploy independently.",
+        "I choose hosting by runtime and persistence needs and validate the complete deploy from a preview or staging environment."
+      ],
+      "Docker": [
+        "Containers package applications and dependencies into reproducible images. Compose can run a development stack while secrets and environment config remain runtime concerns.",
+        "I make the runtime image small and test the same application entry point in development and CI."
+      ],
+      "CI/CD": [
+        "CI runs checks and packages tested artifacts; CD moves them across environments with controls for approval and rollback.",
+        "I run code checks, critical journeys and AI evaluations before promoting an artifact."
+      ],
+      "Observability": [
+        "Observability links browser errors, backend traces and LLM telemetry. Together they reveal failures that a single log stream might miss.",
+        "I use correlation IDs and monitor latency, failures, quality signals and spending with redaction."
+      ],
+      "Release safety": [
+        "Release safety limits exposure through flags, canaries and backward-compatible schema changes. Rolling back should restore compatible application behavior.",
+        "I introduce changes so old and new code can coexist, and I keep rollback steps tested."
+      ],
+      "Testing pyramid": [
+        "The testing pyramid uses many focused unit tests, fewer service integration tests and a small set of critical browser journeys. Evals measure model-dependent quality.",
+        "I choose the smallest test that catches a given risk and leave end-to-end checks for real cross-layer flows."
+      ],
+      "Front-end tests": [
+        "Frontend tests use the accessible UI and simulated user events, with controlled network responses for deterministic behavior.",
+        "I query by role and name and verify rendered reactions instead of internal component state."
+      ],
+      "End-to-end": [
+        "End-to-end tests run through the actual browser and service stack for critical flows. A stubbed model can stabilize the generated text and timing.",
+        "I cover sign-in and streaming behavior with a real UI and a predictable upstream response."
+      ],
+      "Back-end tests": [
+        "Backend tests cover validation, database effects, retries and contracts. Integration tests combine the real route and store with controlled external dependencies.",
+        "I verify authorization and persistence through the real server entry point and stub the model boundary."
+      ]
+    },
+    "answers": {
+      "How do preview deployments help a team?": "A preview gives each change a shareable build for visual and integration review, without changing production. Keep its data and secrets isolated and expire stale previews.",
+      "How do you run a database migration with zero downtime?": "Use an expand-and-contract sequence: add compatible schema, deploy code that handles both, backfill data, switch reads and later remove the old fields after verification.",
+      "What would you alert on for an AI feature in production?": "Alert on error and timeout rates, tail latency and time to first token, quota and spend spikes, and quality or safety regressions on monitored traffic.",
+      "How do you test a component that streams data?": "Mock a stream with ordered deltas, completion and failure. Assert the UI progresses as expected, preserves partial output on failure, and can cancel the request.",
+      "What is the difference between a unit test, an integration test and an eval?": "A unit test checks isolated logic, an integration test checks components through real boundaries, and an eval scores model output against cases or rubrics.",
+      "Why query by role in React Testing Library?": "A role-and-name query matches the way users and assistive technologies identify controls. It catches accessibility regressions and avoids coupling to CSS classes or element structure."
+    },
+    "example": {
+      "topic": "End-to-end",
+      "language": "typescript"
+    }
+  }
+}

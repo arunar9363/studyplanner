@@ -171,7 +171,7 @@ function formatExplanation({ definition, interviewAnswer, codeExamples }) {
   if (typeof definition !== 'string' || !definition.trim() || typeof interviewAnswer !== 'string' || !interviewAnswer.trim()) {
     throw new Error('Missing tutor definition or interview answer')
   }
-  const parts = ['**Definition**', definition.trim(), '**What to say in an interview**', '*' + markdownLine(interviewAnswer) + '*']
+  const parts = ['**Definition**', definition.trim(), '**For interviews**', '*' + markdownLine(interviewAnswer) + '*']
   const example = Array.isArray(codeExamples) ? codeExamples[0] : null
   if (typeof example?.code === 'string' && example.code.trim()) {
     const code = example.code.replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd()

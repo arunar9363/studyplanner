@@ -1,3 +1,26 @@
+import aiEngineer from './handbook-ai-engineer.json' with { type: 'json' }
+import fullStack from './handbook-ai-full-stack-engineer.json' with { type: 'json' }
+import javaEngineer from './handbook-java-software-engineer.json' with { type: 'json' }
+import { TUTOR_CODE_EXAMPLE_META } from './handbookTutor.js'
+
+const handbookContent = new Map([
+  ['AI Engineer', aiEngineer],
+  ['AI Full Stack Engineer', {
+    ...fullStack,
+    s5: aiEngineer.s17,
+    s6: aiEngineer.s16,
+    s7: aiEngineer.s15,
+    s9: aiEngineer.s6,
+    s10: aiEngineer.s7,
+    s12: aiEngineer.s8,
+    s13: aiEngineer.s9,
+    s14: aiEngineer.s11,
+    s15: aiEngineer.s12,
+    s20: aiEngineer.s20,
+  }],
+  ['Java Software Engineer', javaEngineer],
+])
+
 const javascriptAnswers = new Map([
   ['Explain the event loop and microtask queue.', [
     '*JavaScript runs synchronous code on the call stack. After the current task finishes and the stack clears, the event loop drains the microtask queue before running the next task. Promise reactions are microtasks, while a timer callback runs in a later task.*',
@@ -134,8 +157,7 @@ const javascriptExplanations = new Map([
   ]],
 ])
 
-export function getBuiltInHandbookReply({ book, topics, questions }, action) {
-  if (book !== 'AI Full Stack Engineer') return null
+function getJavaScriptReply({ topics, questions }, action) {
   if (action === 'answers' && questions.length === javascriptAnswers.size && questions.every((question) => javascriptAnswers.has(question))) {
     return questions.map((question, index) => `## ${index + 1}. ${question}\n\n${javascriptAnswers.get(question)}`).join('\n\n')
   }
@@ -145,8 +167,45 @@ export function getBuiltInHandbookReply({ book, topics, questions }, action) {
     return titles.map((title) => {
       const [definition, interviewAnswer, language, code, note] = javascriptExplanations.get(title)
       const example = ['```' + language, code, '```'].join('\n')
-      return [`## ${title}`, '**Definition**', definition, '**What to say in an interview**', `*${interviewAnswer}*`, '**Code example**', example, note].join('\n\n')
+      return [`## ${title}`, '**Definition**', definition, '**For interviews**', `*${interviewAnswer}*`, '**Code example**', example, note].join('\n\n')
     }).join('\n\n')
   }
   return null
+}
+
+function markdownHeading(value) {
+  return value.replace(/[\\`*_[\]<>]/g, '\\$&')
+}
+
+function formatCodeExample(example, reference) {
+  const code = (example.code || reference)?.trimEnd()
+  if (!code?.trim()) return []
+  const fence = '`'.repeat(Math.max(3, ...Array.from(code.matchAll(/`{3,}/g), ([ticks]) => ticks.length + 1)))
+  return ['**Code example**', `${fence}${example.language} ${TUTOR_CODE_EXAMPLE_META}\n${code}\n${fence}`, ...(example.note ? [example.note] : [])]
+}
+
+export function getBuiltInHandbookReply(chapter, action) {
+  const { book, title, topics, questions, reference } = chapter
+  if (book === 'AI Full Stack Engineer') {
+    const javascriptReply = getJavaScriptReply(chapter, action)
+    if (javascriptReply) return javascriptReply
+  }
+
+  const chapterNumber = /^([0-9]{2})\s*·/.exec(title)?.[1]
+  const content = handbookContent.get(book)?.['s' + Number(chapterNumber)]
+  if (!content) return null
+  if (action === 'answers') {
+    if (!questions.every((question) => Object.hasOwn(content.answers, question))) return null
+    return questions.map((question, index) => `## ${index + 1}. ${markdownHeading(question)}\n\n${content.answers[question]}`).join('\n\n')
+  }
+  if (action !== 'explain') return null
+
+  const titles = topics.map((topic) => topic.split(' — ')[0])
+  if (!titles.every((name) => Object.hasOwn(content.topics, name))) return null
+  return titles.map((name) => {
+    const [definition, interviewAnswer] = content.topics[name]
+    const parts = [`## ${markdownHeading(name)}`, '**Definition**', definition, '**For interviews**', `*${interviewAnswer}*`]
+    if (content.example?.topic === name) parts.push(...formatCodeExample(content.example, reference))
+    return parts.join('\n\n')
+  }).join('\n\n')
 }

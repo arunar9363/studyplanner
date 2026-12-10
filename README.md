@@ -45,7 +45,7 @@ Restart the dev server. StudyDesk uses `openai/gpt-oss-20b` by default. Set `GRO
 
 Use Study tools for topic-specific quizzes, flashcards, explanations, and notes summaries tailored to your selected engineering track. You can also request feedback on a saved journal entry. Only submitted text is sent to Groq.
 
-In each numbered handbook chapter, **See explanations for these topics** and **See interview answers** open the same chapter tutor. You can ask follow-ups in its chat. Tutor requests send Groq the chapter material and recent messages.
+In each numbered handbook chapter, **See explanations for these topics** and **See interview answers** open prepared study material. **Ask a follow-up** sends the chapter material and recent messages to Groq.
 
 On Render or Vercel, set the primary and any backup keys in the service's server environment. Vercel serves the endpoint from `api/study.js`. Anyone with access to an enabled endpoint can consume its Groq quota. Static hosting can serve the planner and built-in practice from `dist`.
 

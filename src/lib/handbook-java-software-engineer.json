@@ -1,0 +1,762 @@
+{
+  "s1": {
+    "topics": {
+      "Language fundamentals": [
+        "The JDK supplies tools such as the compiler, while a JVM executes bytecode. Java passes copies of values, including copies of object references.",
+        "I compile to bytecode for a compatible JVM and distinguish mutating a shared object from reassigning a local reference."
+      ],
+      "Classes and keywords": [
+        "Classes define object state and behavior; constructors initialize it. Static members belong to the class and final restricts reassignment, overriding or inheritance depending on context.",
+        "I use constructors to enforce valid state and keep instance behavior separate from class-wide utilities."
+      ],
+      "Strings": [
+        "A Java String is immutable. The pool can share literals, equals compares content and StringBuilder accumulates edits without making a new String for each step.",
+        "I use equals for text equality and a builder for repeated concatenation."
+      ],
+      "Exceptions": [
+        "Exceptions signal failures through the call stack. Checked exceptions require handling or declaration, and try-with-resources closes resources automatically.",
+        "I handle expected exceptions at the right layer and preserve the cause when translating an error."
+      ],
+      "Collections": [
+        "Java collections provide different semantics for ordered sequences, sets, queues and key-value mappings. A Map maps keys to values and is separate from Collection.",
+        "I choose ArrayList for indexed traversal, HashSet for membership and a Map when entries need to be found by key."
+      ],
+      "Collection internals": [
+        "Collection behavior depends on representation. Hash tables use hashes and equality, dynamic arrays resize, and ordered containers need a natural or supplied comparator.",
+        "I choose by actual operations and explain expected rather than universal constant-time hashing."
+      ],
+      "JVM and memory": [
+        "Thread stacks hold call frames and the heap holds objects. Reachability controls garbage collection eligibility, while the JVM loads classes and JIT-compiles hot code.",
+        "I distinguish a heap retention issue from a deep call stack and use appropriate diagnostics."
+      ],
+      "Modern Java": [
+        "Lambdas implement single-method interfaces; streams create a pipeline of operations over sources. Records help express data carriers, and Optional makes potential absence explicit.",
+        "I keep stream operations free of side effects and choose loops when they communicate the intent more clearly."
+      ],
+      "Generics": [
+        "Generics enforce type relationships at compile time. Wildcards distinguish values a structure produces from values it can accept, and most type arguments are erased at runtime.",
+        "I use extends for a producer and super for a consumer so callers get safe and flexible APIs."
+      ],
+      "I/O": [
+        "Byte streams carry bytes, character readers and writers handle text encoding, and buffering reduces small I/O operations. Deserialize only trusted formats and data.",
+        "I choose an explicit charset for text and close file resources with try-with-resources."
+      ]
+    },
+    "answers": {
+      "Why is Java platform independent?": "The compiler produces JVM bytecode rather than platform-specific machine code. A compatible JVM on each platform runs that bytecode, subject to native dependencies and runtime compatibility.",
+      "How does HashMap handle collisions?": "Keys that share a bucket are compared using hash and equals. Common modern JVM implementations use a chain and can switch heavily populated buckets to trees under specified conditions.",
+      "Why must equal objects have equal hash codes?": "A hash-based collection looks in the bucket selected by the hash. Equal objects must have equal hashes so lookup can find the stored key; unequal objects may collide.",
+      "What is the difference between == and equals?": "For primitives, == compares values; for references, == compares identity. equals can compare logical content, as String does.",
+      "What is the difference between checked and unchecked exceptions?": "Checked exceptions must be caught or declared. Unchecked exceptions are RuntimeException subclasses and Error types and do not have that compiler requirement.",
+      "Can static methods be overridden?": "No. A subclass can hide a static method, and the selected method depends on the reference's declared type rather than runtime dispatch.",
+      "When would you use a StringBuilder?": "Use a StringBuilder for repeated concatenation, especially in a loop or while assembling variable-sized text. Convert the builder to a String when finished.",
+      "How does a stream differ from a collection?": "A collection stores elements. A stream represents a single-use processing pipeline whose intermediate operations are lazy and usually execute at a terminal operation."
+    },
+    "example": {
+      "topic": "Collections",
+      "language": "java"
+    }
+  },
+  "s2": {
+    "topics": {
+      "Four pillars": [
+        "Encapsulation protects invariants through a controlled interface; abstraction exposes essential operations. Inheritance and polymorphism support substitutable behavior.",
+        "I expose what callers need while guarding the internal state that implements it."
+      ],
+      "Method dispatch": [
+        "Overloading selects a method signature from compile-time types. Overriding dispatches an instance method according to the actual object at runtime.",
+        "I distinguish overload resolution from runtime polymorphism and remember static methods are hidden."
+      ],
+      "Relationships": [
+        "Association connects objects; composition means an object owns or uses another component to provide behavior. Inheritance models substitutability, not just code reuse.",
+        "I prefer composition when a capability can vary independently and use inheritance only when the subtype is genuinely substitutable."
+      ],
+      "SOLID": [
+        "SOLID principles organize responsibilities, stable contracts and dependencies. The aim is easier evolution and testing, not multiplying interfaces.",
+        "I isolate responsibilities that change independently and depend on contracts at boundaries with meaningful variation."
+      ],
+      "Patterns": [
+        "Design patterns describe reusable structures such as Strategy for interchangeable behavior, Factory for creation and Adapter for incompatible interfaces.",
+        "I explain the concrete problem first and use a pattern only when its structure makes the solution easier to maintain."
+      ],
+      "Object design practice": [
+        "Object design assigns responsibilities and invariants to objects and maps how they interact. Requirements and transactions matter more than a long class diagram.",
+        "I identify the state transitions and edge cases before adding extension points."
+      ]
+    },
+    "answers": {
+      "Explain abstraction versus encapsulation.": "Abstraction describes what a component exposes; encapsulation controls how its internals can be accessed and protects its invariants. A payment interface abstracts charging while a balance object protects its state.",
+      "Can an abstract class have a constructor?": "Yes. A constructor in an abstract class initializes shared state and runs when a concrete subclass is created, even though the abstract class cannot be instantiated directly.",
+      "Why does Java prohibit multiple class inheritance?": "Multiple class inheritance can create ambiguity around inherited state, constructors and conflicting methods. Java allows multiple interfaces and provides explicit rules for default-method conflicts.",
+      "How would you add a new payment method without changing existing payment logic?": "Define a Payment contract and implement each payment method as a strategy. Inject or select the implementation at the boundary so existing workflow logic uses the same contract.",
+      "What is loose coupling?": "Loose coupling means a component depends on a stable minimal contract instead of the implementation details of its collaborators. That makes replacement, testing and change easier."
+    },
+    "example": {
+      "topic": "Patterns",
+      "language": "java"
+    }
+  },
+  "s3": {
+    "topics": {
+      "Complexity": [
+        "Complexity bounds how running time and memory grow with input size. Big O is an upper bound, Theta a tight bound and Omega a lower bound.",
+        "I state the variable, assumptions and stack or auxiliary space."
+      ],
+      "Arrays and strings": [
+        "Arrays store indexed elements; strings encode text and have language-specific copying costs. Frequencies and traversal order often simplify array and string tasks.",
+        "I check index boundaries and choose linear scans or frequency maps for straightforward constraints."
+      ],
+      "Hashing and patterns": [
+        "Hashing makes key lookups efficient on average. Two pointers, windows and prefix sums reuse information instead of recomputing overlapping ranges.",
+        "I explain the maintained invariant and select a map when a fast membership or frequency test is essential."
+      ],
+      "Searching and sorting": [
+        "Binary search reduces a monotonic search interval; sorting establishes consistent order. Algorithms differ in stability, memory and input-dependent performance.",
+        "I use binary search only with a clear monotonic invariant and choose sorting by complexity and stability requirements."
+      ],
+      "Linked lists": [
+        "Linked lists use nodes and links, allowing local rewiring but requiring traversal for indexing. Dummy nodes can simplify head and empty-list cases.",
+        "I save the next pointer before changing links and test null, one-node and multi-node cases."
+      ],
+      "Stacks and queues": [
+        "Stacks process newest items first; queues process earliest items first; priority queues choose by key. A deque supports efficient operations at both ends.",
+        "I pick the structure based on removal order and use a monotonic stack for nearest-greater or nearest-smaller queries."
+      ],
+      "Trees and heaps": [
+        "Trees branch into hierarchical nodes and heaps maintain only a local priority order. Traversal choice depends on the output required.",
+        "I use level order for depth layers, in-order for sorted BST keys and a bounded heap for top-k items."
+      ],
+      "Recursion and backtracking": [
+        "Recursion solves a problem through smaller states; backtracking tries choices and undoes them when returning. A base case stops descent.",
+        "I explain the call state, termination and cost, and undo any mutable changes made before recursion."
+      ],
+      "Graphs": [
+        "Graphs represent vertices and edges. Adjacency lists store neighbors, and a visited set avoids revisiting nodes.",
+        "I choose BFS for unweighted shortest paths and DFS for exploring components or cycles."
+      ],
+      "Greedy and DP": [
+        "Greedy chooses a locally best action justified by a proof; dynamic programming stores answers for overlapping subproblems.",
+        "I prove a greedy choice or define DP state, transition and base cases before coding."
+      ],
+      "Bit and math basics": [
+        "Bit operations act on individual bits, while algorithms such as Euclid's GCD use arithmetic invariants. Numeric tasks can have overflow and sign concerns.",
+        "I check integer width and overflow, and use XOR or bit masks only when they preserve the required invariant."
+      ]
+    },
+    "answers": {
+      "Explain the complexity of binary search.": "Each comparison roughly halves the remaining range, giving O(log n) comparisons. An iterative version uses O(1) extra space; a recursive version uses O(log n) stack space.",
+      "When is a HashMap preferable to sorting?": "A HashMap is useful for membership, counts or matching lookups in expected linear time when order is irrelevant. Sorting can use less auxiliary space or provide ordering at O(n log n).",
+      "Reverse a linked list and explain the pointer changes.": "Walk with previous, current and next pointers. Save next, assign current.next to previous, advance previous to current and current to next. Return previous after the loop.\n\n```java\nstatic Node reverse(Node head) {\n    Node previous = null;\n    Node current = head;\n    while (current != null) {\n        Node next = current.next;\n        current.next = previous;\n        previous = current;\n        current = next;\n    }\n    return previous;\n}\n```\n\nFor a singly linked Node with a next field, this runs in O(n) time and O(1) extra space.",
+      "How do you detect a cycle?": "In a linked list, move one pointer one step and another two steps; meeting before the fast pointer reaches null proves a cycle. For graphs, use the appropriate visited or recursion-state rule.",
+      "Compare BFS and DFS.": "BFS visits by layers using a queue and gives shortest unweighted paths. DFS explores a branch using a stack or recursion and is useful for components and ordering.",
+      "Explain a sliding window invariant.": "State the property the active window always satisfies, such as no repeated values. Extend the right side and shrink the left until the property holds again."
+    },
+    "example": {
+      "topic": "Searching and sorting",
+      "language": "java",
+      "code": "static int binarySearch(int[] values, int target) {\n    int low = 0;\n    int high = values.length - 1;\n\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (values[mid] == target) return mid;\n        if (values[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+      "note": "The input must be sorted in ascending order. A result of -1 means the target was absent."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Relational fundamentals": [
+        "A relational database organizes related tables with constraints and query operations. Cardinality describes how many rows on each side can share a relationship.",
+        "I use keys to model relationships and pick storage based on consistency and access needs."
+      ],
+      "Keys and constraints": [
+        "Keys identify rows and foreign keys enforce references. UNIQUE, NOT NULL and CHECK express rules close to storage.",
+        "I enforce true invariants with database constraints rather than relying only on request validation."
+      ],
+      "SQL syntax": [
+        "SQL covers querying, data changes, schema changes, transactions and permissions. NULL has three-valued logic and needs explicit handling.",
+        "I parameterize values, define ordering before pagination and handle NULL intentionally."
+      ],
+      "Aggregation": [
+        "Aggregation summarizes rows at a specified grouping level. COUNT(*) includes every row, while COUNT(column) excludes NULL values in that column.",
+        "I decide the unit of aggregation before writing GROUP BY and check what counts when joined rows are missing."
+      ],
+      "Joins and sets": [
+        "Joins combine related records; set operations combine result sets with rules on duplicate rows. One-to-many joins can multiply rows.",
+        "I verify join cardinality and use UNION ALL when I want to keep duplicates."
+      ],
+      "Intermediate SQL": [
+        "Subqueries and CTEs can stage work, views expose reusable queries and window functions calculate over partitions without collapsing rows.",
+        "I use a window function when I need per-row ranks, neighboring values or running totals."
+      ],
+      "Normalization": [
+        "Normalization structures facts by their dependencies to reduce redundancy and write anomalies. Denormalization intentionally duplicates data to serve particular reads.",
+        "I start normalized and denormalize only for measured performance needs with a consistency plan."
+      ],
+      "Transactions": [
+        "Transactions coordinate related changes and isolate concurrent access. Locks or version checks deal with conflicts; isolation level controls which anomalies may be visible.",
+        "I keep transactions short, choose isolation for the invariant, and handle retriable conflicts and deadlocks carefully."
+      ],
+      "Performance": [
+        "Indexes speed eligible lookups but increase write work and storage. The query planner decides whether an index or scan is cheaper.",
+        "I review EXPLAIN, selectivity and actual timings before introducing an index."
+      ],
+      "JDBC": [
+        "JDBC exposes connections, prepared statements and results directly. ORMs build on database access but do not replace SQL understanding or transaction boundaries.",
+        "I bind parameters, close resources and inspect the queries even when the application uses an ORM."
+      ]
+    },
+    "answers": {
+      "Write a query to find the second-highest distinct salary.": "Select distinct salaries and rank them with DENSE_RANK ordered by salary descending, then keep rank 2. Exclude NULL salaries and define what to return when a second value does not exist.\n\n```sql\nWITH ranked AS (\n    SELECT salary,\n           DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank\n    FROM employees\n    WHERE salary IS NOT NULL\n)\nSELECT DISTINCT salary\nFROM ranked\nWHERE salary_rank = 2;\n```\n\nIf only one distinct non-null salary exists, the query returns no row.",
+      "Explain WHERE versus HAVING.": "WHERE filters input rows before grouping. HAVING filters aggregated results, such as departments with COUNT(*) greater than ten.",
+      "How can a join duplicate rows?": "If a row on one side matches several rows on the other, the result contains one row per match. Inspect the join key and aggregate at the intended grain before joining or reporting counts.",
+      "What are ACID properties?": "ACID means atomicity (all or nothing), consistency (valid state), isolation (controlled concurrent interaction) and durability (committed data survives expected failures).",
+      "When might an index make writes slower?": "Every affected index must be updated on insert, delete or changes to indexed columns, adding I/O and possible page splits. Measure the read benefit against that cost.",
+      "Explain normalization versus denormalization.": "Normalization stores each fact in the right relation to avoid anomalies. Denormalization deliberately duplicates or precomputes data to serve measured access patterns and adds synchronization work.",
+      "Why use PreparedStatement?": "PreparedStatement separates SQL syntax from bound values, reducing injection risk and improving typed handling. Use an allowlist for identifiers such as sort columns, which are not bind parameters."
+    },
+    "example": {
+      "topic": "Intermediate SQL",
+      "language": "sql"
+    }
+  },
+  "s5": {
+    "topics": {
+      "Runtime memory": [
+        "Thread stacks hold local frames; the heap holds objects and arrays. Garbage collection can reclaim objects unreachable from roots.",
+        "I inspect what retains objects instead of assuming that rising heap usage alone proves a leak."
+      ],
+      "Class loading and compilation": [
+        "Class loading and linking prepare bytecode for execution. A JVM can interpret bytecode and compile frequently used paths to native code with a JIT.",
+        "I distinguish the Java language target from the JVM that runs the compiled code."
+      ],
+      "Garbage collection": [
+        "Garbage collection trades memory, throughput and pause behavior. Eligibility depends on reachability rather than whether application code is logically done with an object.",
+        "I look at allocation rate, post-collection live heap and pause distribution before tuning."
+      ],
+      "Production diagnostics": [
+        "Thread dumps show call stacks and lock states at a moment, heap analysis shows retained objects, and JFR captures runtime events over time.",
+        "I start with the diagnostic that matches the symptom and correlate it with logs and metrics."
+      ]
+    },
+    "answers": {
+      "A service consumes more heap each hour. What would you measure first?": "Check live heap after collections, allocation rate and traffic. If retained heap keeps growing, compare heap snapshots and inspect dominators and reference paths.",
+      "What is the difference between StackOverflowError and OutOfMemoryError?": "StackOverflowError typically means a thread exhausted its stack through deep calls. OutOfMemoryError means the JVM could not allocate a needed resource, such as heap, native memory or thread capacity.",
+      "A request thread is blocked. How can a thread dump help?": "It shows the blocked thread's current stack and the monitor or lock it is waiting on, often with an owning thread. Compare repeated dumps to distinguish sustained blocking from a brief wait.",
+      "Why might a Java microbenchmark need a warm-up?": "The JVM may initially interpret code and later compile hot methods. A warm-up reduces the effect of startup and JIT compilation before measuring steady-state behavior."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Generics": [
+        "Generics describe safe relationships between types. Java generic types are invariant, and wildcards add flexibility for reading or writing within bounds.",
+        "I use a type parameter when inputs and outputs share a type, extends when reading and super when writing."
+      ],
+      "Stream pipelines": [
+        "A stream pipeline describes intermediate transformations and runs them when a terminal operation consumes the stream. Some terminals can stop early.",
+        "I keep map and filter free of side effects and use collect or reduce to produce the result."
+      ],
+      "Collections and ordering": [
+        "Collections differ in order, uniqueness and lookup cost, and those properties can influence stream behavior.",
+        "I choose the collection first for required semantics and make ordering in the result explicit."
+      ],
+      "Optional and immutability": [
+        "Optional models an absent result and immutable values reduce surprise when data is shared.",
+        "I return Optional when absence is expected and use immutable results where clients should not mutate shared state."
+      ]
+    },
+    "answers": {
+      "When would you choose a loop over a stream?": "Use a loop for complex control flow, mutation, early exits or cases where a stream hides the logic. Use a stream when a transformation is clear and side-effect-free.",
+      "What changes when a stream is made parallel?": "Parallel processing partitions the source and combines results, adding coordination overhead and concurrency requirements. Use associative reductions and measure with realistic data.",
+      "How does a List<? extends Number> differ from a List<Number>?": "List<? extends Number> can refer to a list of some Number subtype and permits reading as Number, but adding a specific Number is unsafe. A List<Number> permits adding any Number.",
+      "How would you count events by status without mutating shared state?": "Use events.stream().collect(Collectors.groupingBy(Event::status, Collectors.counting())). The collector builds the count map without manually mutating shared state in a lambda."
+    },
+    "example": {
+      "topic": "Stream pipelines",
+      "language": "java"
+    }
+  },
+  "s7": {
+    "topics": {
+      "Entity mappings": [
+        "A JPA entity maps identity and relationships to tables. The owning side controls relationship persistence, while API DTOs define what callers see.",
+        "I keep database mappings separate from API contracts and update the owning side of relationships."
+      ],
+      "Persistence context": [
+        "The persistence context is a set of managed objects associated with a session. Changes may be flushed through dirty checking, while detached objects no longer get tracked.",
+        "I reason about when the entity is managed and fetch data needed by an endpoint before leaving the transaction."
+      ],
+      "Transaction boundaries": [
+        "A transaction boundary defines which database effects commit or roll back together. Multiple repositories can participate in one service-level unit of work.",
+        "I put the transaction around the business operation and verify consistency under failures and concurrent writes."
+      ],
+      "Query performance": [
+        "N+1 appears when a result list triggers a query per related object. Projections, fetch joins and batching can reduce calls with different trade-offs.",
+        "I verify query counts and load only the relationships the endpoint needs."
+      ],
+      "Schema changes": [
+        "Versioned migrations define schema evolution and constraints enforce invariants. Database-specific integration tests catch differences that an in-memory substitute may hide.",
+        "I test migrations, rollback compatibility and data constraints on the target database engine."
+      ]
+    },
+    "answers": {
+      "Why put a transaction boundary around a service that calls multiple repositories?": "The service owns the whole business operation. One transaction lets writes through several repositories commit together or roll back if any required step fails.",
+      "How would you reproduce and confirm an N+1 query problem?": "Create multiple parents with related rows, call the normal endpoint, and inspect the SQL or trace. One list query followed by roughly one relation query per parent confirms it.",
+      "When should you use optimistic locking?": "Use an entity version when concurrent conflicts are infrequent and a failed write can be retried or reported. It avoids holding a lock throughout the operation.",
+      "When should a read endpoint use a DTO projection?": "Use a projection when the endpoint only needs selected fields or computed values. It reduces materialization and avoids exposing entity state or loading unused relationships."
+    },
+    "example": {
+      "topic": "Transaction boundaries",
+      "language": "java",
+      "code": "@Transactional\npublic void reserve(long itemId, int amount) {\n    if (amount <= 0) throw new IllegalArgumentException(\"Positive amount required\");\n\n    InventoryItem item = inventory.findById(itemId).orElseThrow();\n    item.reserve(amount);\n    audit.save(new StockMovement(itemId, amount));\n}",
+      "note": "The inventory change and audit write are one unit of work. The entity must enforce stock rules and handle concurrent changes, for example with optimistic locking."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Authentication and authorisation": [
+        "Authentication identifies a caller and authorization checks what that caller may do with a specific resource. A role alone may not establish ownership.",
+        "I authorize inside the server using both identity and resource scope and test that cross-account access is denied."
+      ],
+      "Validation and data access": [
+        "Validation enforces request shape and database constraints preserve storage invariants. Parameters keep SQL values separate from query syntax.",
+        "I validate early, bind query arguments and rely on constraints for integrity even under races."
+      ],
+      "Secrets and logging": [
+        "Secrets belong in protected runtime configuration. Logs should retain diagnostic context such as a request ID while removing credentials and sensitive payloads.",
+        "I return stable error messages and keep private diagnostics in redacted internal logs."
+      ],
+      "Observability": [
+        "Observability combines logs, metrics and traces to explain failures and latency. Correlation IDs link symptoms across dependencies.",
+        "I compare traffic, errors and downstream latency before and after a release, then trace a representative slow request."
+      ]
+    },
+    "answers": {
+      "What is the difference between authentication and authorisation?": "Authentication answers who the caller is. Authorization answers whether that caller can perform an action on the requested resource.",
+      "How would you test that one account cannot read another account’s records?": "Create records under two test accounts, call the normal endpoint as one account using the other's known ID, and verify denial plus absence from list results.",
+      "What error details should a client see after the database fails?": "Return a stable generic error and request ID, with an appropriate status. Keep internal connection details, SQL and exception stacks in protected logs.",
+      "Which measurements would you check when p95 latency increases?": "Compare p95 by endpoint, traffic and error rates, and inspect traces for query duration, connection pool wait, external calls and host resource pressure."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Web basics": [
+        "Network clients use DNS and transport connections to reach servers. HTTP describes the request and response, and HTTPS uses TLS to protect traffic in transit.",
+        "I can trace a request from URL resolution to headers, body and server response."
+      ],
+      "REST": [
+        "REST organizes interactions around resources and standardized HTTP semantics. Stateless requests include the information needed to handle them.",
+        "I choose resource-oriented URLs and define stable representations, filters and idempotent operations."
+      ],
+      "Methods": [
+        "HTTP methods express the purpose of a request. GET retrieves, PUT replaces, PATCH applies a change, and POST commonly submits or creates work.",
+        "I match the method to desired semantics and document whether retrying the operation is safe."
+      ],
+      "Status codes": [
+        "Status codes communicate outcomes, from successful creation to validation, permission, throttling and server failures.",
+        "I choose the most informative status and return consistent, actionable error bodies."
+      ],
+      "API design": [
+        "An API contract covers validation, authentication, pagination, versioning and compatibility. It should make edge cases predictable for clients.",
+        "I define how clients paginate, retry, authenticate and handle conflicts before implementation."
+      ]
+    },
+    "answers": {
+      "What makes an API RESTful?": "Model resources, use a uniform interface and standard HTTP semantics, and make requests stateless. Document representations and responses so clients can use them predictably.",
+      "PUT versus PATCH?": "PUT normally replaces the target representation and is idempotent. PATCH applies partial changes and can be idempotent or non-idempotent depending on the patch operation.",
+      "401 versus 403?": "401 means authentication is missing or invalid. 403 means the request is understood, but the caller is forbidden from using the resource or action.",
+      "What is idempotency?": "Idempotency means repeating the same request has the same intended effect as doing it once. Status or metadata may still differ across attempts.",
+      "How do you paginate a large dataset?": "Use a stable sort and a bounded page size. Cursor or keyset pagination works well for large changing datasets; offset is simpler for small datasets or jump-to-page needs.",
+      "How would you debug HTTP 500?": "Use a request ID to locate logs, identify the failing operation with stack traces and tracing, reproduce the inputs safely, and verify the fix through the affected endpoint."
+    },
+    "example": {
+      "topic": "Status codes",
+      "language": "http",
+      "code": "HTTP/1.1 201 Created\nLocation: /items/42\nContent-Type: application/json\n\n{\"id\":42,\"name\":\"Notebook\"}",
+      "note": "The Location header identifies the newly created resource."
+    }
+  },
+  "s10": {
+    "topics": {
+      "SOAP structure": [
+        "SOAP defines an XML message envelope with an optional Header and a Body. A structured Fault in the Body carries error details.",
+        "I read the envelope, namespace and contract to understand how to build inputs and decode results."
+      ],
+      "Service contracts": [
+        "WSDL describes service operations and messages, their bindings and where a service is exposed. XSD defines XML shapes and namespaces.",
+        "I use the contract to generate clients or validate payloads and compare binding and endpoint configuration."
+      ],
+      "REST comparison": [
+        "SOAP is an XML messaging protocol; REST is an architectural style that uses resource representations and a uniform interface. Contract and deployment requirements guide the choice.",
+        "I choose SOAP when a partner requires its formal XML contract and REST when a resource-oriented HTTP interface fits."
+      ],
+      "Practice": [
+        "Reading a service contract means finding the operation, message elements, namespaces, binding and endpoint. Request and fault tests verify interoperability.",
+        "I begin with a known request and validate both its success response and error shape against the published contract."
+      ]
+    },
+    "answers": {
+      "What is WSDL?": "WSDL is a machine-readable service description. It specifies operations, input and output messages, bindings and endpoint locations so clients can integrate consistently.",
+      "What is a SOAP Fault?": "A SOAP Fault is a structured error message in the SOAP Body. Its fields identify a fault code and reason and may include service-specific details.",
+      "How does SOAP differ from REST?": "SOAP specifies XML envelopes and faults and commonly uses WSDL. REST is an architectural style centered on resources and a uniform interface, often implemented with HTTP and JSON.",
+      "Why do enterprises use SOAP?": "Enterprises may use SOAP for established partner integrations, formal typed contracts and supported standards such as message-level security where needed.",
+      "Can SOAP use HTTP?": "Yes. SOAP is commonly transported using HTTP or HTTPS, but the messaging protocol can work with other bindings as well."
+    },
+    "example": {
+      "topic": "SOAP structure",
+      "language": "xml"
+    }
+  },
+  "s11": {
+    "topics": {
+      "Architecture": [
+        "Controller, service and repository layers separate transport, business rules and persistence. DTOs define external contracts and entities represent stored data.",
+        "I keep controllers thin, put business rules and transactions in services, and isolate database access in repositories."
+      ],
+      "Spring basics": [
+        "Spring manages dependencies through an application context. Spring Boot adds starters and auto-configuration to assemble typical apps from dependencies and configuration.",
+        "I use constructor injection for explicit dependencies and inspect configuration when auto-configuration needs adjustment."
+      ],
+      "Annotations": [
+        "Annotations declare component roles, HTTP mappings, parameter binding, entity mappings and transactions. The associated framework behavior still has lifecycle and proxy rules.",
+        "I choose annotations by the responsibility of each class and understand what the framework does at runtime."
+      ],
+      "Persistence and APIs": [
+        "Spring applications map DTOs, validate inputs, load data through repositories and translate failures into API responses. ORM loading choices can affect latency.",
+        "I validate at the boundary, map entities deliberately and test API behavior and database access together."
+      ]
+    },
+    "answers": {
+      "Explain dependency injection.": "A container or caller supplies a component's dependencies rather than the component constructing them. Constructor injection makes dependencies explicit and easy to substitute in tests.",
+      "What belongs in a service versus a controller?": "A controller handles HTTP binding, validation and response mapping. A service applies business rules and coordinates work such as transactions across repositories.",
+      "What is ORM?": "Object-relational mapping maps classes and relationships to relational rows and joins. It simplifies persistence while developers still manage queries, transactions and loading performance.",
+      "What does @Transactional do?": "It declares a transaction boundary, typically applied by Spring through a proxy. Behavior depends on propagation, isolation and rollback rules; internal self-calls may bypass the proxy.",
+      "How would you handle invalid API input?": "Validate a request DTO, return a consistent 400 or applicable validation status with safe field errors, and check deeper business invariants in the service and database."
+    },
+    "example": {
+      "topic": "Persistence and APIs",
+      "language": "java",
+      "code": "import jakarta.validation.Valid;\nimport jakarta.validation.constraints.NotBlank;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/items\")\nclass ItemController {\n    record NewItem(@NotBlank String name) {}\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    NewItem create(@Valid @RequestBody NewItem item) {\n        return item;\n    }\n}",
+      "note": "This illustrates request validation. A production controller delegates creation to a service and returns the persisted resource."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Testing fundamentals": [
+        "Testing checks whether behavior meets requirements under valid and invalid inputs, expected use and load. A suite can combine manual exploration and automation.",
+        "I select tests based on failure risk and cover boundaries, negative cases and important regressions."
+      ],
+      "Testing levels": [
+        "Unit tests isolate behavior, integration tests exercise component boundaries, and end-to-end tests cover complete user workflows.",
+        "I use focused tests for rules and run a smaller set of realistic cross-layer checks for critical paths."
+      ],
+      "JUnit": [
+        "JUnit runs test methods with setup, teardown, assertions and parameterization. Deterministic fixtures allow failures to be reproduced.",
+        "I use Arrange-Act-Assert and assert observable results and expected exceptions."
+      ],
+      "Mockito": [
+        "Mockito creates controlled substitutes for dependencies. Stubs supply results, mocks can verify interactions, and spies delegate to real behavior selectively.",
+        "I mock the external boundary and let the code under test execute its real behavior."
+      ],
+      "TDD": [
+        "TDD iterates through a failing test, minimal passing implementation and behavior-preserving refactoring.",
+        "I use a small failing case to clarify a requirement before adding or changing implementation."
+      ],
+      "Debugging": [
+        "Debugging involves reproducing a failure and inspecting runtime state with stacks, breakpoints, logs and watches.",
+        "I start from the failing input and verify each hypothesis with an observation."
+      ],
+      "Root cause analysis": [
+        "Root cause analysis identifies why the failure was possible and what removes the mechanism that caused it. Regression tests prevent recurrence.",
+        "I separate the symptom and root cause, reproduce both, then verify the fix through the original workflow."
+      ],
+      "Logging": [
+        "Logging records events at meaningful levels with identifiers and structured fields. It must protect credentials and private data.",
+        "I include a request ID and error category while omitting secrets or personal payloads."
+      ],
+      "Refactoring": [
+        "Refactoring improves internal structure while preserving externally visible behavior. Smaller changes make it easier to verify invariants.",
+        "I extract or rename in small steps and run tests to confirm the behavior stays intact."
+      ],
+      "Code review": [
+        "Code review examines correctness, readability, security, performance and tests. Constructive review identifies the underlying behavior and suggests a clear improvement.",
+        "I trace normal and failure paths and verify generated code against the actual project contracts."
+      ]
+    },
+    "answers": {
+      "What is unit versus integration testing?": "A unit test isolates a behavior quickly using controlled inputs. An integration test checks components such as an API and database working through real boundaries.",
+      "How do mocks help test external APIs?": "Mocks supply predictable responses and failures, so tests can cover timeouts and invalid data without network access. Keep separate contract or live integration coverage where needed.",
+      "How would you debug a NullPointerException?": "Read the first relevant stack frame, reproduce the failing input, and identify which reference is null. Fix the violated invariant and add a test for how it reached that state.",
+      "How do you fix a regression safely?": "Reproduce the regression through the normal entry point, compare previous behavior, make a focused change, add a regression test and verify related paths before release.",
+      "What is refactoring versus rewriting?": "Refactoring changes internal design while preserving behavior. A rewrite replaces a larger implementation and requires broader validation to ensure required behavior survives.",
+      "How would you review generated code?": "Read the diff, check actual caller contracts and concurrency or security assumptions, run tests, and add a failing case for uncovered behavior before merging."
+    },
+    "example": {
+      "topic": "JUnit",
+      "language": "java"
+    }
+  },
+  "s13": {
+    "topics": {
+      "OS processes": [
+        "A process owns an address space and resources; a thread is an execution path that often shares process state. The scheduler switches among runnable threads.",
+        "I distinguish communication across processes from synchronization among threads sharing memory."
+      ],
+      "Scheduling and memory": [
+        "Scheduling allocates CPU, balancing responsiveness and throughput. Virtual memory maps per-process addresses to physical memory and may need to handle page faults.",
+        "I use timing and resource metrics to distinguish CPU scheduling pressure from memory or I/O waits."
+      ],
+      "Synchronization": [
+        "Synchronization protects a critical section and coordinates shared state. Locks and semaphores bound concurrent access, and opposing lock acquisitions can deadlock.",
+        "I keep shared state small, lock in a consistent order and account for contention."
+      ],
+      "Java threads": [
+        "Java represents work with Runnable or Callable and manages execution through threads or executors. Calling start schedules a new thread, while calling run directly does not.",
+        "I manage interruption and shutdown and prefer explicit execution policies to ad hoc thread creation."
+      ],
+      "Java thread safety": [
+        "Thread safety requires both atomic operations and visibility rules. Volatile gives visibility and ordering guarantees but does not make compound increments atomic.",
+        "I use atomics or synchronization for read-modify-write and design clear happens-before relationships."
+      ],
+      "Concurrency APIs": [
+        "Executors schedule work, futures represent pending results, and concurrent collections or queues aid coordination. Bounded capacity keeps work from growing without limit.",
+        "I size resources for I/O or CPU characteristics and handle cancellation, backpressure and queue saturation."
+      ]
+    },
+    "answers": {
+      "What is a race condition?": "A race occurs when a result depends on timing between concurrent operations sharing state. For example, two read-modify-write operations can overwrite one another's progress.",
+      "Why is volatile not enough for count++?": "count++ reads, increments and writes. Volatile exposes writes across threads but permits the two reads to interleave. Use AtomicInteger.incrementAndGet() or synchronization.",
+      "Explain deadlock conditions.": "The four conditions are mutual exclusion, hold-and-wait, no preemption and circular wait. A consistent lock order prevents circular wait.",
+      "How do thread pools improve resource management?": "Pools reuse workers and limit resource use and concurrent tasks. Combine deliberate pool sizes with bounded queues and a rejection or backpressure policy.",
+      "Is HashMap thread safe?": "HashMap does not support unsynchronized concurrent writes. Use external synchronization or a concurrent map such as ConcurrentHashMap where its semantics match the task.",
+      "What is a context switch?": "The scheduler saves one execution context and restores another so the CPU can run a different thread or process. This costs time and may affect cache locality."
+    },
+    "example": {
+      "topic": "Java thread safety",
+      "language": "java"
+    }
+  },
+  "s14": {
+    "topics": {
+      "Networking": [
+        "Networking connects hosts through address, routing and transport layers. DNS resolves names, TCP delivers an ordered stream and TLS protects many HTTP connections.",
+        "I can trace a request across DNS, connection setup, TLS and application handling."
+      ],
+      "Network performance": [
+        "Bandwidth is potential transfer capacity; throughput is actual delivered rate and latency is time spent. Timeouts and pools affect observed request behavior.",
+        "I separate connect time, waiting for a connection, downstream time and transfer time when tracing delays."
+      ],
+      "System design": [
+        "System design balances functional needs with scale, availability and maintainability. Replicas, partitions and caches address different constraints.",
+        "I choose a scaling change based on the bottleneck and explain consistency and failure trade-offs."
+      ],
+      "Performance": [
+        "Performance work starts by measuring CPU, memory, queries, network and wait time at realistic load. Batching can remove avoidable repeated requests.",
+        "I profile before optimizing and verify a change against throughput, p95 latency and errors."
+      ],
+      "Security": [
+        "Backend security protects identity, authorization, data and transport. Least privilege, parameterized queries and safe output reduce exposure.",
+        "I enforce permissions on the server, validate input and keep credentials off clients and logs."
+      ]
+    },
+    "answers": {
+      "What happens when you enter a URL?": "The browser resolves the hostname, creates or reuses a connection, negotiates TLS for HTTPS, sends an HTTP request and parses and renders the response and its resources.",
+      "TCP versus UDP?": "TCP provides ordered, reliable byte delivery with connection and retransmission semantics. UDP sends independent datagrams with less protocol overhead and no built-in ordering or delivery guarantee.",
+      "How do you scale a backend?": "Measure the bottleneck, make request processing stateless where practical, add replicas, and address shared database or queue capacity. Verify improvements with load tests.",
+      "How would you diagnose a slow dashboard?": "Trace page load from browser network and render work to APIs and SQL. Check N+1 queries, slow dependencies, payload size and cache misses before changing code.",
+      "What is a reverse proxy?": "A reverse proxy sits in front of backend servers and forwards client requests. It can centralize TLS, routing, load balancing, caching or timeout policy.",
+      "How do you store passwords securely?": "Use a slow, salted password hashing algorithm such as Argon2id or bcrypt with appropriate settings. Limit login attempts and avoid logging or reversibly encoding passwords."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Build lifecycle": [
+        "Build lifecycles compile code, run checks and package a reproducible artifact. Maven phases and Gradle tasks describe when actions execute.",
+        "I use the build's verification command in CI and deploy the artifact produced by that run."
+      ],
+      "Dependency resolution": [
+        "Dependencies can be declared directly or introduced transitively. Scope, constraints and dependency mediation affect compile, test and runtime classpaths.",
+        "I inspect dependency trees and enforce consistent versions instead of guessing which jar was loaded."
+      ],
+      "Reproducible builds": [
+        "Reproducibility requires fixed build tools, declared JDKs and consistent configuration. Wrappers standardize the build tool version across environments.",
+        "I run the checked-in wrapper with the declared JDK both locally and in CI."
+      ],
+      "Module boundaries": [
+        "Module boundaries define dependency direction and keep reusable business logic independent of transportation or framework layers.",
+        "I split modules where they communicate meaningful ownership or prevent unwanted coupling."
+      ]
+    },
+    "answers": {
+      "What is the difference between Maven clean and verify?": "clean removes previous build output. verify runs the default lifecycle through verification checks after compiling, testing and packaging. Use clean verify when you also need a fresh build.",
+      "Why should the repo include a build wrapper?": "A wrapper downloads or selects a pinned build-tool version so developers and CI execute the same tool without relying on locally installed versions.",
+      "How would you diagnose a classpath issue that occurs only in CI?": "Compare JDK, wrapper, environment profiles and resolved dependency trees between CI and local. Inspect phase-specific classpaths and reproduce the failing command with a clean cache if needed.",
+      "How can a transitive dependency change the version selected at runtime?": "Libraries can request different versions of a shared dependency. Maven mediation or Gradle resolution and constraints choose a winner, so check dependency trees and pin compatible versions when necessary."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Service boundaries": [
+        "Service boundaries separate how requests arrive, how business rules run and how data is persisted. Storage constraints can backstop critical invariants.",
+        "I keep transport details outside business logic and enforce inventory constraints in the transaction and database."
+      ],
+      "Retries and idempotency": [
+        "Retries repeat operations after certain failures. An idempotency key ties repeated writes to one outcome, including success when the original response is lost.",
+        "I set deadlines, retry only appropriate failures and record the key and business result together."
+      ],
+      "Caching and consistency": [
+        "A cache trades freshness for faster reads or lower load. Invalidation, versioned keys and TTL govern how quickly changes become visible.",
+        "I choose staleness limits per operation and validate inherently fresh writes against authoritative data."
+      ],
+      "Messaging and background work": [
+        "Messages work across unreliable deliveries. A consumer may see the same event more than once and needs durable progress or deduplication.",
+        "I process messages idempotently and track delivery outcomes with the same consistency guarantees as the write."
+      ],
+      "Capacity trade-offs": [
+        "Capacity planning estimates request rate, resource mix, storage and failure headroom. Indexes and pools solve specific bottlenecks with different costs.",
+        "I size from realistic load and choose an optimization only when it improves the relevant constraint."
+      ]
+    },
+    "answers": {
+      "An inventory adjustment succeeds but the client times out. How can a retry avoid applying it twice?": "Send the same idempotency key. Store the key, request fingerprint and successful outcome in the same transaction as the adjustment, and return that outcome on retry.",
+      "How would you avoid lost updates to inventory?": "Use an atomic conditional update, a version check, or a suitable row lock in a transaction. Check affected rows and handle conflicts without silently overwriting stock.",
+      "When should a request hand work off to a queue?": "Use a queue when work is slow, bursty or needs independent retries and the caller can accept a job ID. Keep the operation idempotent and show progress.",
+      "What is the trade-off between caching stock counts and showing the latest value?": "Caching speeds browsing but can show stale stock. Validate purchases or adjustments against the current authoritative database and invalidate display caches after writes."
+    },
+    "example": {
+      "topic": "Retries and idempotency",
+      "language": "sql",
+      "code": "UPDATE inventory\nSET available = available - :quantity\nWHERE item_id = :item_id\n  AND available >= :quantity;",
+      "note": "Validate that quantity is positive first. Check the affected row count and record the idempotency result in the same transaction as the stock change."
+    }
+  },
+  "s17": {
+    "topics": {
+      "HTML": [
+        "HTML structures a document with semantic elements, forms and controls. The browser exposes its structure through the DOM.",
+        "I use native accessible components and label form fields before adding custom behavior."
+      ],
+      "CSS": [
+        "CSS rules cascade to determine computed styles. The box model controls layout space, and Grid or Flexbox adapts the arrangement to device widths.",
+        "I use responsive layout based on the content and debug specificity and sizing with computed styles."
+      ],
+      "JavaScript": [
+        "JavaScript updates application data through variables, functions, arrays and objects. let and const use block scope; closures retain access to lexical variables.",
+        "I use block-scoped variables, prefer strict comparisons and select clear array operations."
+      ],
+      "DOM and events": [
+        "DOM events notify handlers about user actions and changes. Events can travel through ancestors before and after reaching the target.",
+        "I use delegated events on dynamic lists and stop propagation only when the UI has a clear reason."
+      ],
+      "Async JavaScript": [
+        "Promises represent eventual completion or failure. Async functions return promises, and await pauses a function without blocking the browser's main thread.",
+        "I handle successful responses, failures and cancellation explicitly when I call an API."
+      ],
+      "Framework awareness": [
+        "Frontend frameworks organize UI into components and connect rendering to application state. Different frameworks make different trade-offs around routing and templates.",
+        "I explain props, state and data flow before reaching for a specific framework tool."
+      ]
+    },
+    "answers": {
+      "What is the CSS box model?": "The CSS box includes content, padding, border and margin. With border-box, the declared width or height includes padding and border, while margin adds external space.",
+      "let versus var?": "let is block-scoped and has a temporal dead zone before initialization. var is function-scoped and is initialized to undefined before its assignment.",
+      "How does async/await work?": "An async function returns a promise. Await suspends that function until the promise settles, then continues with the value or throws the rejection.",
+      "How do you call a REST API from JavaScript?": "Use fetch with the URL and method, check response.ok, and parse the body with the appropriate method such as json. Handle network and HTTP errors separately.",
+      "What is event bubbling?": "Bubbling is the propagation of an event from its target through its ancestors after the target phase. It lets one parent listen for actions in dynamic child elements."
+    },
+    "example": {
+      "topic": "Async JavaScript",
+      "language": "javascript",
+      "code": "async function loadItems(signal) {\n  const response = await fetch(\"/api/items\", { signal });\n  if (!response.ok) {\n    throw new Error(\"Items could not be loaded\");\n  }\n  return response.json();\n}",
+      "note": "Checking response.ok catches HTTP errors, while AbortSignal lets the caller cancel a request."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Git": [
+        "Git tracks a working tree, staged changes and commits. Branches and remotes let teams review and combine work without sharing uncommitted state.",
+        "I check the diff and branch before merging, preserve shared history and use revert to undo published changes safely."
+      ],
+      "Cloud": [
+        "Cloud platforms provide elastic computing, networking and storage. The service model determines which operations the provider manages versus the application team.",
+        "I choose services by workload and verify access boundaries, backups and regional availability."
+      ],
+      "AWS examples": [
+        "AWS service examples include EC2 for virtual machines, S3 for objects, RDS for relational databases and Lambda for managed functions. IAM and VPCs control identity and network boundaries.",
+        "I explain which service solves each need and grant workloads only the permissions they require."
+      ],
+      "CI/CD": [
+        "CI integrates changes with automated feedback. CD makes tested artifacts deployable or automatically promotes them with checks and rollback plans.",
+        "I keep the same artifact across environments and include release health checks and rollback criteria."
+      ],
+      "Java build tools": [
+        "Java build tools resolve dependencies, compile source, run tests and package artifacts such as JARs. Wrappers help keep execution consistent.",
+        "I check the lifecycle output and dependency tree and run the same pinned build in CI."
+      ],
+      "Docker": [
+        "Images package application files and dependencies; containers execute them as isolated processes. Volumes and network configuration handle persistent data and service communication.",
+        "I build small immutable images and inject credentials at runtime instead of embedding them."
+      ],
+      "Automation": [
+        "Automation runs repeatable jobs such as builds, tests and scheduled maintenance. Workflows should expose results, failure reasons and recovery steps.",
+        "I automate repeatable steps with bounded retries, useful logs and clear ownership."
+      ]
+    },
+    "answers": {
+      "What is CI versus CD?": "CI frequently integrates changes and validates builds and tests. Continuous delivery keeps artifacts ready to release; continuous deployment automatically promotes changes that pass the gates.",
+      "What is an image versus a container?": "An image is a reusable snapshot of application files and configuration. A container is a running or stopped instance with its own runtime state.",
+      "How do you resolve a merge conflict?": "Inspect the conflicting changes and intended behavior from both branches. Resolve files, run tests, then finish the merge or rebase and explain any significant decision.",
+      "What does Maven do?": "Maven reads pom.xml, resolves dependencies and runs lifecycle phases and plugins to compile, test and package the project.",
+      "How would you roll back a failed deployment?": "Stop or pause the rollout, promote the last healthy artifact with compatible configuration and schema, and verify traffic and metrics. Investigate the failed release afterward."
+    }
+  },
+  "s19": {
+    "topics": {
+      "SDLC": [
+        "The software development lifecycle covers discovering a need, designing, building, testing, deploying and maintaining the solution. Acceptance criteria translate needs into observable results.",
+        "I clarify constraints and acceptance before coding and make the results reviewable."
+      ],
+      "Agile and Scrum": [
+        "Agile uses incremental feedback and adaptation. Scrum organizes work through sprints, roles, backlog and inspection; Kanban emphasizes flow and limiting work in progress.",
+        "I use the team's process to surface progress, validate increments and adapt when new evidence appears."
+      ],
+      "Teamwork": [
+        "Good teamwork makes decisions, dependencies and blockers visible early. Clear communication and constructive reviews reduce unnecessary rework.",
+        "I raise blockers with context and options, ask for clarification, and close the loop after a decision."
+      ]
+    },
+    "answers": {
+      "Agile versus waterfall?": "Waterfall typically organizes work in planned sequential phases. Agile emphasizes small usable increments and feedback so a team can adapt to changing understanding.",
+      "What is a user story?": "A user story describes a goal from a user's perspective, often as role, need and benefit. Acceptance criteria specify observable conditions for success.",
+      "What is Definition of Done?": "It is a shared standard for work to be considered complete, often including review, tests, documentation and deployment readiness. It differs from a feature's individual acceptance criteria.",
+      "How do you handle unclear requirements?": "Ask for examples, constraints and edge cases, then summarize the understood goal and propose testable criteria. Confirm assumptions with product and QA before committing to a solution.",
+      "How would you communicate a blocker?": "Share the impact, current evidence, what you tried and what decision or help is needed. Give a next step or workaround and update the team when the blocker clears."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Project explanation": [
+        "A project walkthrough connects a real user need to architecture, decisions, implementation and verification. Be clear about your individual contribution.",
+        "I describe the workflow and one trade-off, then show how I verified the part I built."
+      ],
+      "Engineering depth": [
+        "Engineering depth means tracing a bug or design decision through evidence, alternatives, tests and operational results.",
+        "I choose a concrete example and explain what changed and which result convinced me it worked."
+      ],
+      "Behavioral questions": [
+        "Behavioral questions evaluate teamwork, ownership, feedback and problem solving. Real examples show actions more clearly than broad claims.",
+        "I give a specific situation, what I did, and what I learned, without inventing a result."
+      ],
+      "STAR": [
+        "STAR organizes an answer around situation, task, action and result. Useful answers separate your role from the team's and quantify outcomes only when known.",
+        "I keep the setup concise, focus on my decisions and close with a real result or learning."
+      ],
+      "Logistics": [
+        "Interview logistics cover availability, preferred working arrangements and role expectations. Clear answers let both sides assess fit.",
+        "I state my actual availability and ask about responsibilities, onboarding and team practices."
+      ]
+    },
+    "answers": {
+      "Walk me through your strongest project.": "Describe the problem, users, architecture and your contribution. Trace one request, explain a trade-off and show tests or measured results that support your decisions.",
+      "Describe a challenging bug and how you solved it.": "Describe symptoms, a reliable reproduction and the investigation that isolated the cause. Explain the fix, verification and any regression test that prevents recurrence.",
+      "Tell me about a disagreement in a team.": "Explain the disagreement and shared goal, how you listened and used evidence, what decision the team made and what you learned.",
+      "Why should we hire you?": "Match two requirements from the role to real examples of your work. State your contribution, outcomes and how you would apply the same skills in this team.",
+      "Are you comfortable with the stated work arrangements?": "Confirm the specific expectations first, then answer honestly about your availability and constraints. Ask for clarification where details such as hours or office attendance are unclear."
+    }
+  }
+}

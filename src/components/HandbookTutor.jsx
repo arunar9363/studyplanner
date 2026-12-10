@@ -42,10 +42,6 @@ export default function HandbookTutor({ chapter, track }) {
   const panelId = 'chapter-tutor-' + chapter.id
   const retryAt = error?.retryAt
   const isCoolingDown = retrySeconds > 0
-  const builtIn = {
-    explain: getBuiltInHandbookReply(chapter.context, 'explain'),
-    answers: getBuiltInHandbookReply(chapter.context, 'answers'),
-  }
 
   useEffect(() => () => request.current?.abort(), [])
   useEffect(() => {
@@ -99,12 +95,16 @@ export default function HandbookTutor({ chapter, track }) {
     if (previous >= 0) {
       setSelectedTurn(previous)
       if (previous > 0) scrollToTurn(thread.current, previous)
-    } else if (builtIn[action]) {
-      setSelectedTurn(turns.length)
-      setTurns((current) => [...current, { action, text: '', reply: builtIn[action] }])
-    } else {
-      void ask({ action, text: '' })
+      return
     }
+    const reply = getBuiltInHandbookReply(chapter.context, action)
+    if (!reply) {
+      setError({ description: 'Study material for this chapter is unavailable.' })
+      setRetrySeconds(0)
+      return
+    }
+    setSelectedTurn(turns.length)
+    setTurns((current) => [...current, { action, text: '', reply }])
   }
 
   function closeChat() {
@@ -116,8 +116,6 @@ export default function HandbookTutor({ chapter, track }) {
     <>
       {Object.entries(actions).map(([action, { button, icon: Icon }]) => createPortal(
         <button type="button" data-tutor-action={action} aria-controls={panelId} aria-expanded={open}
-          disabled={!builtIn[action] && !turns.some((turn) => turn.action === action)
-            && (isCoolingDown || Boolean(pending && pending.action !== action))}
           onClick={(event) => openAction(action, event.currentTarget)}>
           <Icon size={16} aria-hidden="true" /> {button}
         </button>,
@@ -158,9 +156,9 @@ export default function HandbookTutor({ chapter, track }) {
               {error && (
                 <div className="chapter-tutor-error">
                   <p role="alert">{isCoolingDown ? 'The chapter tutor is busy. Retry when the timer ends.' : retryAt ? 'You can retry your request.' : error.description}</p>
-                  <button type="button" disabled={isCoolingDown} onClick={() => ask(error.message)}>
+                  {error.message && <button type="button" disabled={isCoolingDown} onClick={() => ask(error.message)}>
                     {isCoolingDown ? `Retry in ${retrySeconds}s` : 'Retry'}
-                  </button>
+                  </button>}
                 </div>
               )}
               <form className="chapter-tutor-form" onSubmit={(event) => {

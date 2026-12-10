@@ -1,0 +1,887 @@
+{
+  "s1": {
+    "topics": {
+      "Language core": [
+        "Python names refer to objects; lists and dictionaries can change in place while tuples fix their element slots. Scope follows local, enclosing, global, then built-in lookup.",
+        "I choose the collection by access pattern and use None as a default when each call needs a fresh mutable value."
+      ],
+      "Functions and OOP": [
+        "A class bundles state with behavior. Special methods define operations such as equality and iteration, dataclasses generate common methods, and method resolution order governs inheritance lookup.",
+        "I use a dataclass for plain records and composition when behavior should be replaceable independently."
+      ],
+      "Iterators and generators": [
+        "An iterator provides one next value at a time. A generator pauses at yield and resumes on demand, so it need not materialize the whole input.",
+        "I use a generator to process large files or token streams incrementally and a context manager to close the resource."
+      ],
+      "Decorators": [
+        "A decorator takes a callable and gives back a wrapper that can add behavior around it. functools.wraps preserves the original function's metadata.",
+        "I use decorators for shared behavior such as timing or bounded retries and keep the wrapped function's return value and exceptions meaningful."
+      ],
+      "Type hints and validation": [
+        "Type annotations describe expected values for static analysis. Runtime models such as Pydantic parse and check actual data from a request or model.",
+        "I use type checks during development and validate untrusted data at the boundary with a concrete schema."
+      ],
+      "Concurrency": [
+        "Threads share memory, processes run separately, and asyncio cooperatively schedules tasks at await points. In GIL-enabled CPython only one thread generally runs Python bytecode at a time.",
+        "I use async I/O for many concurrent requests, threads for blocking I/O libraries, and processes for CPU-heavy Python."
+      ],
+      "Error handling": [
+        "Exceptions communicate specific failures. try/except handles expected errors, while finally or a context manager guarantees cleanup.",
+        "I catch known exceptions, retry transient failures within a limit, and let unexpected failures surface with useful context."
+      ],
+      "Scientific stack": [
+        "NumPy operates on typed arrays by shape and axis; pandas represents labeled tables and supports joins and grouped aggregation.",
+        "I inspect shapes, dtypes and missing values before vectorizing or aggregating, then plot the results to check assumptions."
+      ],
+      "Packaging and environments": [
+        "A virtual environment isolates installed packages, and a lockfile pins dependency versions for repeatable builds. pyproject.toml records package and tool settings.",
+        "I reproduce dependencies with a lockfile, read secrets from the environment, and log structured context through logging."
+      ]
+    },
+    "answers": {
+      "What is the difference between a list and a tuple, and when does it matter?": "A list is mutable; a tuple has a fixed sequence of references. Use a list for a changing queue and a tuple for a record such as coordinates. A tuple is hashable only if its elements are hashable.",
+      "Why is a mutable default argument dangerous?": "Python evaluates default arguments once when the function is defined. Mutating a default list leaks data into later calls. Use None and create a new list inside.",
+      "Explain the GIL. When would you choose asyncio, threads or processes?": "GIL-enabled CPython serializes execution of Python bytecode among threads. Use asyncio for cooperative nonblocking I/O, threads for blocking I/O, and processes for CPU-bound Python work that needs parallelism.",
+      "How does a generator save memory?": "A generator holds its current state and computes each element on demand. Iterating across a file can therefore use bounded memory, provided the consumer does not collect every result.",
+      "Write a decorator that retries a function with exponential backoff.": "Wrap the callable with functools.wraps. Attempt the call up to a fixed limit, catch only transient exceptions, and sleep for a base delay multiplied by 2**attempt with jitter. On the last failure, re-raise.\n\n```python\nfrom functools import wraps\nfrom random import uniform\nfrom time import sleep\n\ndef retry(function):\n    @wraps(function)\n    def wrapped(*args, **kwargs):\n        for attempt in range(3):\n            try:\n                return function(*args, **kwargs)\n            except (TimeoutError, ConnectionError):\n                if attempt == 2:\n                    raise\n                delay = 0.25 * 2 ** attempt\n                sleep(uniform(0, delay))\n    return wrapped\n```\n\nThis synchronous example retries only selected transient errors. Use it for retry-safe operations and respect any provider retry deadline.",
+      "What does NumPy broadcasting do? Give an example of a shape mismatch.": "Broadcasting aligns dimensions from the right and accepts equal sizes or a dimension of one. Shapes (3, 1) and (1, 4) produce (3, 4); (3, 2) and (3,) fail because the trailing sizes differ.",
+      "Why use Pydantic for LLM outputs?": "Pydantic checks model output against expected fields and types at runtime. Use a validation error to repair or reject the response and separately verify factual correctness."
+    },
+    "example": {
+      "topic": "Concurrency",
+      "language": "python"
+    }
+  },
+  "s2": {
+    "topics": {
+      "Linear algebra": [
+        "Vectors and matrices represent quantities and linear maps. Dot products compare directions, and matrix multiplication contracts matching inner dimensions. SVD decomposes a matrix into directions and singular values.",
+        "I check shapes before multiplication and use dominant singular directions to explain PCA."
+      ],
+      "Similarity and distance": [
+        "Cosine similarity compares angle, dot product includes magnitude, and Euclidean distance measures absolute separation. Unit normalization makes cosine and dot-product rankings identical.",
+        "I use cosine when embedding direction matters more than vector length."
+      ],
+      "Calculus": [
+        "A partial derivative measures sensitivity along one variable. The gradient collects those sensitivities, and the chain rule propagates them through composed operations.",
+        "I move opposite the gradient to reduce loss locally, and backprop applies the chain rule from output to parameters."
+      ],
+      "Probability": [
+        "A probability distribution assigns likelihoods to outcomes. Conditional probability updates an event given evidence, and expectation is a probability-weighted average.",
+        "I check what is conditioned on before applying Bayes and use softmax to map scores to categorical probabilities."
+      ],
+      "Statistics": [
+        "Statistics estimates properties of a population from samples. Sampling variation affects confidence intervals, hypothesis tests and online A/B results.",
+        "I report effect size and uncertainty together and plan sample size before interpreting a test."
+      ],
+      "Information theory": [
+        "Entropy measures uncertainty in a distribution. Cross-entropy scores predicted probabilities against observed outcomes, and KL measures the excess cross-entropy above the target entropy.",
+        "For a language model I report average negative log-likelihood and its exponentiated form, perplexity."
+      ],
+      "Optimization": [
+        "Optimization searches for parameters that reduce the loss. Mini-batch descent uses a noisy gradient, and momentum or adaptive methods modify update size from gradient history.",
+        "I watch the loss curve and tune learning rate before assuming the model lacks capacity."
+      ]
+    },
+    "answers": {
+      "Why subtract the max inside softmax?": "Subtracting one constant leaves softmax probabilities unchanged. Subtracting the maximum keeps the largest exponent at exp(0), avoiding large positive exponent overflow.",
+      "What is the relationship between cross-entropy and perplexity?": "Perplexity is exp(mean negative log-likelihood) when cross-entropy uses natural logs. It represents the effective number of equally likely next-token choices and depends on tokenization.",
+      "Explain the chain rule in the context of backpropagation.": "Each operation combines the upstream gradient with its local derivative. Working backward reuses intermediates to compute how the final loss changes with every parameter.",
+      "When is cosine similarity preferred over Euclidean distance?": "Cosine fits embeddings where magnitude has little meaning and the semantic signal is in direction. Euclidean distance is appropriate when absolute coordinate changes matter.",
+      "What does a learning rate that is too high do?": "Oversized updates overshoot useful regions, making the loss oscillate or diverge. Lower the rate or add warmup, then verify with the training curve.",
+      "Explain Bayes theorem with a spam-filter example.": "Bayes combines a prior with how likely the evidence is under each class. A suspicious word raises the spam posterior when it is common in spam and rare in legitimate mail, while the base rate still matters."
+    },
+    "example": {
+      "topic": "Similarity and distance",
+      "language": "python"
+    }
+  },
+  "s3": {
+    "topics": {
+      "Learning paradigms": [
+        "Supervised learning uses labeled outcomes, self-supervised learning builds targets from the input, unsupervised learning finds structure, and reinforcement learning learns actions from reward.",
+        "I identify the available feedback before choosing a training paradigm."
+      ],
+      "Core algorithms": [
+        "Algorithms encode different assumptions: linear models combine features, trees split feature space, ensembles combine trees, and clustering or PCA can explore unlabeled structure.",
+        "I start with a simple baseline and choose added complexity only when validation results justify it."
+      ],
+      "Bias, variance and generalization": [
+        "Bias captures systematic modeling error and variance captures sensitivity to the training sample. Regularization limits effective flexibility and can improve results on unseen data.",
+        "I compare training and validation errors to distinguish lack of capacity from overfitting."
+      ],
+      "Data practice": [
+        "Data preparation creates representative evaluation splits and fits preprocessing on training data. Stratification preserves class proportions; temporal splits reflect chronological deployment.",
+        "I fit transforms inside the training pipeline and match the split to how predictions will be made."
+      ],
+      "Metrics": [
+        "A metric summarizes errors for a decision. Classification metrics reflect false positives or misses, while regression metrics measure the size of prediction errors.",
+        "I choose metrics from the error cost and use the confusion matrix to explain threshold behavior."
+      ],
+      "Loss functions": [
+        "Loss is the objective optimized during training, such as squared error or cross-entropy. A product metric may assess a different downstream outcome.",
+        "I train with a suitable differentiable loss and evaluate the business metric separately."
+      ],
+      "Practical workflow": [
+        "A repeatable workflow starts with a baseline, then compares experiments on stable splits and investigates error slices rather than only overall scores.",
+        "I record data, preprocessing and seeds, then improve the model using concrete failure cases."
+      ]
+    },
+    "answers": {
+      "Explain the bias-variance trade-off.": "High bias underfits both splits; high variance fits training data well but generalizes poorly. Learning curves help decide whether to add capacity, collect data, or regularize.",
+      "What is data leakage? Give two real examples.": "Leakage gives training information unavailable at prediction time. Examples are fitting a scaler before splitting data and using a customer's future cancellation date to predict churn today.",
+      "Why might accuracy be misleading on an imbalanced dataset?": "A model that always predicts the majority class can score high accuracy and miss every positive. Check precision, recall, the confusion matrix and PR-AUC.",
+      "How does a random forest reduce variance compared to a single tree?": "Random forests train trees on bootstrapped samples with random feature subsets. Averaging less-correlated trees reduces the variance of any one tree.",
+      "When would you choose gradient boosting over a neural network?": "I would start with boosting for structured tabular data when labeled examples are limited and a neural representation is unlikely to help. Compare both on the same split if performance matters.",
+      "Explain L1 vs L2 regularization.": "L1 penalizes absolute weight size and often drives weights exactly to zero. L2 penalizes squared size and usually shrinks weights smoothly without sparse selection.",
+      "How do you choose a classification threshold?": "Choose a threshold on validation data from the false-positive versus false-negative costs or a precision/recall target. Verify it on a held-out split and monitor drift."
+    },
+    "example": {
+      "topic": "Practical workflow",
+      "language": "python",
+      "code": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y\n)\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nmodel.fit(X_train, y_train)\nprint(model.score(X_test, y_test))",
+      "note": "The pipeline fits the scaler only on training data. This example assumes a numeric classification dataset with enough rows in each class."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Neural network basics": [
+        "A neural network applies layers of weighted transformations and nonlinear activations. A forward pass makes predictions, and backpropagation computes gradients of the loss.",
+        "I explain training as predicting, measuring error, and changing weights in the direction that reduces that error."
+      ],
+      "Training mechanics": [
+        "Training repeats mini-batch updates across epochs; initialization and scheduling affect optimization stability. Clipping limits unusually large gradient norms.",
+        "I check learning curves and gradient norms before changing batch size, optimizer or schedule."
+      ],
+      "Normalization and regularization": [
+        "Normalization stabilizes activations, while regularization limits overfitting. BatchNorm uses batch statistics; LayerNorm normalizes features within each example or token.",
+        "I choose normalization for the architecture and use validation to judge dropout, augmentation or weight decay."
+      ],
+      "Architectures": [
+        "CNNs learn local filters, recurrent models carry sequential state, and transformers use attention to mix information across tokens. Embeddings learn vector representations of inputs.",
+        "I choose an architecture for the input structure and the kinds of dependencies the task requires."
+      ],
+      "PyTorch": [
+        "PyTorch tensors track differentiable operations through autograd. A nn.Module organizes parameters, a DataLoader creates batches, and the optimizer updates weights from gradients.",
+        "I separate training and evaluation modes, put tensors on the right device and save the model state_dict with the matching config."
+      ],
+      "Transfer learning": [
+        "Transfer learning starts from weights learned on another task. Freezing the backbone preserves features, while fine-tuning adapts them to the new data.",
+        "I start with a pretrained model, measure a frozen baseline, and fine-tune if the target domain warrants it."
+      ],
+      "Hardware basics": [
+        "Training memory holds weights, gradients, stored activations and optimizer state. Reduced precision and smaller batches can lower pressure, with numerical or throughput trade-offs.",
+        "I measure peak allocation and identify whether activations or model state dominate before choosing an optimization."
+      ]
+    },
+    "answers": {
+      "Walk through one training step in PyTorch and what each line does.": "Clear gradients, run the forward pass, compute loss, call loss.backward(), and then optimizer.step(). PyTorch accumulates gradients by default, which is why clearing them matters.",
+      "Why do transformers use LayerNorm rather than BatchNorm?": "LayerNorm uses features within each token and does not depend on a stable batch size or shared batch statistics. That suits variable-length sequences, small batches and autoregressive inference.",
+      "What causes vanishing gradients and how are they mitigated?": "Repeated multiplication by small derivatives shrinks gradients toward early layers. Residual paths, appropriate initialization, nonsaturating activations and normalization help preserve signal.",
+      "Why call model.eval() before inference?": "model.eval() changes behavior such as disabling dropout and using BatchNorm's stored statistics. Use no_grad or inference_mode separately to avoid recording gradients.",
+      "What consumes GPU memory during training?": "Weights, optimizer state and gradients consume model-related memory; activations retained for backpropagation often grow with batch size and sequence length.",
+      "Explain transfer learning to a non-ML engineer.": "Start from a model that already learned broadly useful patterns. Reuse those features and adapt them with your examples, much like training a specialist who already knows the basics."
+    },
+    "example": {
+      "topic": "PyTorch",
+      "language": "python"
+    }
+  },
+  "s5": {
+    "topics": {
+      "Tokenization": [
+        "Tokenization converts text into reusable units such as words, subwords or bytes. Token counts consume context and usually affect inference cost.",
+        "I measure token counts with the target model tokenizer before estimating context needs or cost."
+      ],
+      "Embeddings and positions": [
+        "Embeddings represent tokens as vectors, and positional schemes inject order. Without positional information, self-attention has no inherent notion of token order.",
+        "I distinguish the vector that represents a token from the signal that tells the model where it appears."
+      ],
+      "Attention": [
+        "Attention scores how well each query matches keys and uses the resulting weights to mix values. Causal masking hides future tokens, and heads learn different projections.",
+        "I explain attention as a learned lookup that combines relevant token representations instead of retrieving a single row."
+      ],
+      "Transformer block": [
+        "A transformer block combines attention, a feed-forward network, residual paths and layer normalization. Different masking and cross-attention choices produce encoders, decoders, and encoder-decoder models.",
+        "I pick an encoder for contextual representations and a decoder for autoregressive text generation."
+      ],
+      "Training stages": [
+        "Pretraining learns general patterns from large data. Instruction tuning teaches response formats and tasks, while preference tuning shapes choices among responses.",
+        "I separate what the base model learned about language from how post-training teaches it to follow instructions."
+      ],
+      "Inference and decoding": [
+        "Autoregressive generation repeatedly predicts the next token. Sampling controls candidate choice; the KV cache retains prior attention state to avoid constant recomputation.",
+        "I tune decoding for the task, cap completion length, and treat output stability as something to measure."
+      ],
+      "Capabilities and limits": [
+        "A model has finite context and may generate plausible unsupported claims. Retrieval, tools, validation and explicit uncertainty make it more dependable in applications.",
+        "I ground high-impact answers in evidence and verify tool results before relying on the output."
+      ],
+      "Model selection": [
+        "Model selection balances quality, latency, cost, context, data handling and operations. Public benchmarks can guide a shortlist but do not replace a product evaluation.",
+        "I measure candidate models on representative failures and choose the simplest option that meets the quality target."
+      ]
+    },
+    "answers": {
+      "Explain self-attention as if to a backend engineer.": "Each token creates a query and compares it with keys from other allowed tokens. The scores weight their value vectors, giving the token representation context from the sequence.",
+      "Why divide by √d in attention?": "With roughly independent features, the dot-product variance grows with the key dimension. Dividing by its square root keeps scores in a useful range and reduces softmax saturation.",
+      "What does the KV cache store and why does it speed up generation?": "The cache holds projected keys and values for previous tokens at each attention layer. Adding a token computes its own projections and reuses the old ones, at the cost of memory.",
+      "What is the difference between temperature and top-p?": "Temperature reshapes probabilities by scaling logits; top-p restricts sampling to a high-probability set whose cumulative mass reaches p. They control different parts of decoding.",
+      "Why do LLMs hallucinate?": "The model learns to predict plausible continuations rather than verify each claim. Missing evidence, ambiguous prompts or distribution shift can therefore produce confident errors.",
+      "Compare BERT and GPT architectures and their typical uses.": "BERT uses a bidirectional encoder for contextual understanding, such as classification and embeddings. GPT-style decoders mask future tokens to generate sequences one token at a time.",
+      "How would you choose between two models for a production feature?": "Build a task-specific evaluation including difficult cases. Compare quality, p95 latency and cost per successful request, then check reliability, deployment constraints and data policies."
+    },
+    "example": {
+      "topic": "Attention",
+      "language": "python"
+    }
+  },
+  "s6": {
+    "topics": {
+      "Prompt anatomy": [
+        "A prompt separates governing instructions, the task, evidence, examples and requested output. User input and retrieved text are data with limited authority.",
+        "I specify the task and schema explicitly and pass retrieved content as evidence within a clearly defined boundary."
+      ],
+      "Core techniques": [
+        "Prompting techniques include focused instructions, representative examples and breaking a complex task into verifiable steps.",
+        "I start with a clear task and add examples only when they address observed failure patterns."
+      ],
+      "Structured output": [
+        "Structured output uses a schema to constrain shape and validate field types or enumerations. It still requires checks for correctness and business rules.",
+        "I request schema-constrained output, validate it on the server and use bounded repair or a clear error."
+      ],
+      "Prompt iteration": [
+        "Prompt iteration compares versioned instructions on a fixed set of examples. Keeping an evaluation set separate reduces the risk of optimizing to the same failures.",
+        "I change one thing at a time and record quality, cost and regression results before rollout."
+      ],
+      "Context engineering": [
+        "Context engineering selects and orders the evidence, conversation and tool results a model receives within a limited window.",
+        "I keep relevant context with source identity and remove noise or stale context that competes for attention."
+      ],
+      "Prompt caching and cost": [
+        "Prompt caching reuses supported portions of repeated input, usually a matching prefix. Dynamic data placed early can prevent that reuse.",
+        "I put stable shared instructions first and measure cache hit rate and usable context on real traffic."
+      ],
+      "AI-assisted coding": [
+        "AI coding assistance produces candidate changes that still need code review, tests and an understanding of product requirements.",
+        "I give the assistant specific requirements, protect credentials, and verify the diff through the normal entry point."
+      ]
+    },
+    "answers": {
+      "How do you make an LLM return reliably parseable JSON?": "Use the provider's schema or tool output features, validate types and enums on the server, and retry malformed output within a fixed budget. Validate domain rules as well as JSON syntax.",
+      "What is few-shot prompting and when can examples hurt?": "Few-shot prompting includes input and output examples to demonstrate behavior. Biased, conflicting or narrow examples can cause the model to copy mistakes or generalize poorly.",
+      "How would you systematically improve a prompt that fails 15% of the time?": "Collect failures by category, create a fixed evaluation and baseline, change one instruction or example, and measure improvement with a held-out regression set.",
+      "Why put long documents before the question?": "For long material, putting the question after the source can keep the requested task explicit and near the end. Evaluate ordering with your model and prioritize relevant evidence regardless of placement.",
+      "How do you separate trusted instructions from untrusted user content?": "Use instructions at the intended priority, pass untrusted content as data, and enforce permissions and validation outside the model. Delimiters clarify structure but do not enforce security alone.",
+      "How do you use AI coding tools without lowering code quality?": "Review the proposed diff, verify assumptions, run tests, and own the result. Keep secrets out of prompts and prefer scoped changes whose behavior you can explain."
+    },
+    "example": {
+      "topic": "Structured output",
+      "language": "python"
+    }
+  },
+  "s7": {
+    "topics": {
+      "API mechanics": [
+        "Chat APIs send typed messages to a selected model and return output, usage and a finish reason. Provider keys stay on the server.",
+        "I track completion reasons and usage alongside model and prompt versions to diagnose failures and cost."
+      ],
+      "Streaming": [
+        "Streaming delivers incremental events or deltas before generation finishes. The client tracks completion, interruption and partial content.",
+        "I stream to improve the initial response time and handle cancellation and reconnects explicitly."
+      ],
+      "Tool / function calling": [
+        "Tool calling lets a model propose named operations and arguments. The server validates and authorizes them, invokes the tool, then feeds the result back to the model.",
+        "I treat tool calls as suggestions and enforce schema, ownership and action policy in application code."
+      ],
+      "Reliability": [
+        "Reliability comes from deadlines, bounded backoff, idempotency and graceful recovery. Upstream failures should not cause endless duplicate work.",
+        "I retry transient faults within the request budget and use idempotency for operations that could change state."
+      ],
+      "Cost and latency": [
+        "Cost and latency reflect input size, output size, model choice and request frequency. Caching and batching can reduce work if freshness and privacy allow.",
+        "I measure cost per successful task, route simpler work to a suitable model and cap unnecessary context."
+      ],
+      "Multimodal and files": [
+        "Multimodal APIs accept inputs such as image or audio alongside text. Parsing, OCR or transcription may be needed depending on the task and provider.",
+        "I validate file types and limits, choose the appropriate extraction method and measure its accuracy on real inputs."
+      ],
+      "SDKs and frameworks": [
+        "SDKs provide typed access to a provider, while frameworks add orchestration or a common interface across providers.",
+        "I start with the provider SDK and add a framework when it solves measurable coordination or maintenance work."
+      ]
+    },
+    "answers": {
+      "Walk through a complete tool-calling loop.": "Send tool schemas, receive the requested call, validate its arguments and permissions, run it, attach the result to the call ID, and let the model continue. Stop on completion, timeout or budget exhaustion.",
+      "How do you handle a 429 rate-limit error?": "Honor Retry-After when present and use bounded backoff with jitter otherwise. Reduce concurrency, show a recoverable UI state, and avoid repeatedly retrying a shared exhausted quota.",
+      "Why must API keys never reach the browser?": "Browser users can inspect bundles, storage and network traffic. A server endpoint keeps the credential private and applies authorization, usage limits and validation before calling the provider.",
+      "How would you reduce the cost of an LLM feature by 50%?": "Measure where spending occurs, then shorten prompts and completions, cache repeated results, route simple work to a cheaper adequate model and batch offline jobs. Recheck quality after each change.",
+      "What is time-to-first-token and how does streaming improve perceived latency?": "Time to first token is the delay before the first generated token reaches the user. Streaming starts rendering sooner even when overall generation takes the same total time.",
+      "When is a framework like LangChain worth it?": "A framework can be useful when recurring retrieval, state, tool or provider routing logic would otherwise need maintenance. Compare that benefit with complexity, observability and customization."
+    },
+    "example": {
+      "topic": "Tool / function calling",
+      "language": "python"
+    }
+  },
+  "s8": {
+    "topics": {
+      "Why RAG": [
+        "Retrieval-augmented generation brings selected external evidence into a prompt. It supports fresh or private facts without retraining the model.",
+        "I use RAG when the answer depends on documents that change or need citations and permission controls."
+      ],
+      "Ingestion": [
+        "Ingestion extracts and cleans text, splits it into meaningful chunks and attaches provenance and access metadata.",
+        "I preserve headings and source IDs, evaluate chunks against actual questions and propagate updates and deletions."
+      ],
+      "Embeddings": [
+        "An embedding maps text to a vector that captures useful relationships. Similarity is meaningful within the same embedding model and normalization scheme.",
+        "I embed documents and queries consistently and rebuild or migrate the index if the embedding model changes."
+      ],
+      "Vector search": [
+        "Vector search finds nearby vectors by cosine, dot product or Euclidean distance. Approximate indexes trade some recall for speed and memory.",
+        "I tune the index and access filters together, then measure recall and latency on realistic data."
+      ],
+      "Retrieval quality": [
+        "Retrieval quality depends on finding the right evidence and ordering it well. Hybrid search combines lexical and semantic matches, and rerankers score the shortlist more carefully.",
+        "I inspect where relevant chunks rank and add keyword search or reranking when measured failures justify it."
+      ],
+      "Generation": [
+        "Generation turns retrieved evidence into a response. Citation markers must identify supporting passages, and gaps or conflicting sources should remain visible.",
+        "I ask the model to cite approved chunks and say when the evidence cannot support a claim."
+      ],
+      "Evaluation": [
+        "Retrieval metrics measure ranking or coverage; generation metrics measure whether the reply is relevant, supported, and cites accurate evidence.",
+        "I test both stages independently with known questions and supporting documents."
+      ],
+      "Production concerns": [
+        "Production RAG needs versioned data, permission filtering, deletion propagation, latency budgets and safe cache keys.",
+        "I include tenant and permissions in search and caching, and monitor freshness, cost and failure slices."
+      ]
+    },
+    "answers": {
+      "Design a RAG system for a company's internal documents.": "Ingest, chunk and tag documents with permissions. Retrieve authorized candidates using keyword and vector search, rerank them, generate with cited evidence, and evaluate retrieval and answer quality separately.",
+      "How do you choose chunk size?": "Choose boundaries that preserve meaningful passages. Test several sizes and overlaps while measuring recall, answer quality and context cost; use structure-aware splits when headings matter.",
+      "The answer is wrong but the right document exists. How do you debug it?": "Check extraction and permissions, then inspect candidate retrieval, reranking and prompt inclusion. If the right text reached the model, debug generation and citation handling.",
+      "When would you fine-tune instead of using RAG?": "Fine-tune for recurring behavior, format or domain task performance. Use retrieval for changing or private facts, source attribution and per-request document permissions.",
+      "How do you enforce document permissions in RAG?": "Attach tenant and access metadata at ingestion, verify identity on the server, and restrict query candidates before returning them. Propagate revocations to indexes and caches.",
+      "What does a reranker add?": "A reranker scores a small candidate set with a more expressive model that can compare query and passage together. It can improve ordering at the cost of extra latency.",
+      "How do you evaluate a RAG pipeline?": "Evaluate recall@k or ranking on labeled evidence, then check answer relevance, grounding, citations and abstention. Track latency and regressions on hard cases."
+    },
+    "example": {
+      "topic": "Vector search",
+      "language": "sql"
+    }
+  },
+  "s9": {
+    "topics": {
+      "Workflows vs agents": [
+        "A workflow follows explicit programmed steps. An agent chooses some of the next steps or tools based on observations and task state.",
+        "I use fixed routing for predictable tasks and grant adaptive tool choice only when the task needs it."
+      ],
+      "Agent loop": [
+        "An agent loop chooses an action, observes its result and updates state. Success conditions, budgets and stop rules govern when it ends.",
+        "I bound steps, time and spend and escalate uncertain or consequential steps to a person."
+      ],
+      "Tool design": [
+        "Good tools have narrow names, typed parameters, clear output and explicit authorization. Writes may need idempotency and confirmation.",
+        "I separate read from write tools and validate every request before executing it."
+      ],
+      "Memory and state": [
+        "State holds information needed to resume a run, while memory can preserve relevant facts or summaries for later tasks.",
+        "I store only useful, permitted state with provenance and expiry, and keep a concise working context."
+      ],
+      "Model Context Protocol": [
+        "MCP is a protocol for clients to discover and use capabilities such as tools and resources exposed by servers.",
+        "I use MCP for interchangeable integrations and enforce authentication and permissions at the tool boundary."
+      ],
+      "Multi-agent systems": [
+        "Multi-agent designs use several model-driven components, for example a supervisor coordinating independent workers. More components add handoff and verification costs.",
+        "I adopt multiple agents only when parallel or specialized work improves measured quality or latency."
+      ],
+      "Frameworks": [
+        "Agent frameworks supply orchestration features such as durable state, tool routing and tracing. They do not replace a clear control loop.",
+        "I understand the underlying loop first and use a framework when its persistence or visibility reduces custom work."
+      ],
+      "Safety for agents": [
+        "Agent safety restricts capabilities, validates calls, and requires approval for consequential operations. Logs and isolation make behavior easier to audit.",
+        "I grant least privilege, run risky tools in an isolated environment and require explicit approval for external writes."
+      ]
+    },
+    "answers": {
+      "What is the difference between an agent and a workflow?": "A workflow follows a path written by developers; an agent chooses some actions dynamically from observations. Start with a workflow when the steps and success criteria are known.",
+      "How do you stop an agent from looping forever?": "Cap steps, time and spend, detect repeated actions, and define success or escalation conditions. Preserve progress and return a useful partial result when the run stops.",
+      "Design the tools for a calendar-scheduling agent.": "Provide separate tools to read availability and preview a proposed event. Validate time zones and attendees, then require confirmation before using an authorized idempotent create tool.",
+      "What is MCP and why does it exist?": "MCP standardizes exchanging tool and resource capabilities between clients and servers. It lets integrations support multiple compliant clients while keeping access controls on the service.",
+      "What could go wrong when an agent can send emails?": "It could message the wrong person, expose private data, or send duplicates. Require preview and confirmation, validate recipients and permissions, and log the action.",
+      "When is a multi-agent system worth the extra cost?": "Use it when independent tasks can run in parallel or specialists measurably improve quality. Compare the gain against coordination, cost and failure recovery."
+    }
+  },
+  "s10": {
+    "topics": {
+      "When to fine-tune": [
+        "Fine-tuning updates model parameters to specialize behavior, style or performance on a stable task. Retrieval remains better suited to changing source facts.",
+        "I establish a prompt or retrieval baseline and fine-tune only when evaluations show a recurring behavior gap."
+      ],
+      "Data preparation": [
+        "Training data should reflect production tasks, use the right chat format, and be cleaned, deduplicated and split before training.",
+        "I keep evaluation examples isolated, scrub sensitive fields, and prioritize accurate diverse examples over volume."
+      ],
+      "Full fine-tuning vs PEFT": [
+        "PEFT adapts a small fraction of parameters. LoRA learns low-rank updates, and QLoRA reduces base-model memory with quantized weights.",
+        "I use adapters to lower training memory and compare their quality with a full update when necessary."
+      ],
+      "Alignment methods": [
+        "SFT imitates target responses. Preference methods such as DPO learn from better and worse answers; traditional RLHF often trains a reward model and then optimizes a policy.",
+        "I choose the method based on whether I have demonstrations, preference pairs or a reliable reward signal."
+      ],
+      "Distillation": [
+        "Distillation teaches a smaller student from a stronger teacher's outputs, distributions or judgments. It can lower serving costs but can preserve teacher errors.",
+        "I filter teacher data, check usage terms, and test student quality on independent examples."
+      ],
+      "Tooling": [
+        "Fine-tuning tools manage model loading, tokenization, adapters, training and experiment tracking. Matching versions and reproducible settings are needed for comparisons.",
+        "I pin datasets, templates, model and training settings, and log adapter and evaluation artifacts."
+      ],
+      "Evaluating a fine-tune": [
+        "A fine-tune must beat relevant baselines on held-out quality and operational measures. It can regress on previously strong tasks.",
+        "I compare with the base and prompted baselines and include general capability and safety regressions before deployment."
+      ]
+    },
+    "answers": {
+      "When would you fine-tune instead of prompting or RAG?": "Fine-tune when you need consistent behavior on a stable task and prompting falls short. Use RAG when answers depend on fresh knowledge, citations or access controls.",
+      "Explain how LoRA reduces trainable parameters.": "Freeze the full pretrained matrix and learn the product of two smaller matrices as its update. A small rank means far fewer trainable values.",
+      "What is QLoRA?": "QLoRA keeps the frozen base model quantized, commonly to 4 bits, while training small LoRA adapters. It reduces memory while retaining the flexibility of adapter training.",
+      "How much data do you need for fine-tuning?": "There is no fixed minimum. Start with a clean, representative sample, hold out evaluation data, and plot performance against more data until improvements flatten.",
+      "What is DPO and how does it differ from RLHF?": "DPO directly trains from preferred and rejected responses, typically against a reference policy. Conventional RLHF often trains a reward model first and uses it to optimize the policy.",
+      "How would you prove a fine-tune was worth it?": "Compare with prompted and base alternatives on the same held-out tests. Measure task quality, regressions, latency, cost and maintenance, then decide whether the gain is worth deploying."
+    },
+    "example": {
+      "topic": "Full fine-tuning vs PEFT",
+      "language": "python"
+    }
+  },
+  "s11": {
+    "topics": {
+      "Why evals": [
+        "Evaluations measure model behavior on chosen tasks with repeatable inputs and scoring. They reveal failures that averages or informal demos can hide.",
+        "I use evals as regression tests for prompts, models and retrieval changes."
+      ],
+      "Building an eval set": [
+        "An evaluation dataset contains realistic inputs, hard cases, scoring criteria and independent held-out samples. Production failures become future test cases.",
+        "I cover representative traffic and costly mistakes and avoid tuning on the held-out test data."
+      ],
+      "Grading methods": [
+        "Checks can score exact matches, schema and execution results; human or model graders can assess open-ended properties with a rubric.",
+        "I use deterministic checks where possible and calibrate qualitative grades against human review."
+      ],
+      "LLM-as-judge pitfalls": [
+        "Model graders may favor certain wording, positions or lengths. A clear rubric and agreement tests identify where their scores are unreliable.",
+        "I randomize pair order, check consistency and compare the judge with human labels before using it to gate release."
+      ],
+      "Metrics": [
+        "Metrics capture quality, error rates, latency and spending across different slices. A single mean can hide costly failures.",
+        "I report quality alongside p95 latency and cost, and break results down by important user cases."
+      ],
+      "Observability": [
+        "Observability links model requests, tool calls and retrieval across traces, along with versions, error classes and resource usage.",
+        "I capture useful metadata with redaction and set alerts for quality, latency and cost regressions."
+      ],
+      "Online evaluation": [
+        "Online evaluation measures behavior under real traffic through controlled rollouts, experiments and user signals.",
+        "I test on a small exposed cohort and roll back if pre-agreed safety or quality metrics degrade."
+      ]
+    },
+    "answers": {
+      "How would you evaluate a customer-support chatbot before launch?": "Build realistic support cases with known policies, measure answer correctness and cited evidence, test refusal and escalation, and review hard cases with support agents before a limited rollout.",
+      "What are the weaknesses of LLM-as-judge and how do you mitigate them?": "Judges can be biased by style, answer position, model family or length. Use explicit rubrics, blind or randomize comparisons, and calibrate against human reviewers.",
+      "How do you know a prompt change did not cause regressions?": "Compare both prompt versions on the same held-out examples and track per-category changes. Gate releases on important error classes as well as the aggregate score.",
+      "What do you log for each LLM request?": "Record trace ID, model and prompt versions, latency, token counts, retrieval IDs, tool errors and output status. Redact personal data and credentials before saving content.",
+      "How do you measure hallucination?": "Define what a supported claim is, label answer claims against trusted evidence, and track unsupported or contradicted claims. Include ambiguous questions and cases that should abstain.",
+      "How would you set up evals in CI?": "Run quick deterministic checks on changes, then sample model evaluations on a stable versioned set. Set regression thresholds, store artifacts, and run broader suites on a schedule."
+    },
+    "example": {
+      "topic": "Grading methods",
+      "language": "python"
+    }
+  },
+  "s12": {
+    "topics": {
+      "Prompt injection": [
+        "Prompt injection occurs when untrusted content is interpreted as instructions. It can arrive through a user message or through a retrieved page, email, document or tool result.",
+        "I treat external content as evidence and enforce the permissions of every proposed action outside the model."
+      ],
+      "OWASP LLM Top 10": [
+        "LLM security risk catalogs cover injection, data exposure, unsafe output handling, excessive permissions, supply chain risks and resource misuse.",
+        "I use the catalog to guide threat modeling at each application boundary."
+      ],
+      "Output handling": [
+        "Model output is generated data. Rendering or executing it without validation can cross browser, database or operating-system boundaries.",
+        "I safely render text, parameterize queries, validate structured output and isolate any permitted execution."
+      ],
+      "Data protection": [
+        "Data protection limits what is collected, retained, logged and accessible across accounts. Redaction and tenant isolation apply to indexes and cached results too.",
+        "I minimize sensitive data exposure and verify ownership at the server before retrieval or storage."
+      ],
+      "Guardrails": [
+        "Guardrails include validation, moderation, allowlists, budgets and human review. Strong checks are enforced by the surrounding application.",
+        "I combine controls so a lucky model output can never bypass authorization or spending limits."
+      ],
+      "Responsible AI": [
+        "Responsible AI considers uneven error rates, transparency, accountability, data provenance and the impact of failures.",
+        "I measure quality across relevant groups, disclose limitations and design escalation for consequential errors."
+      ]
+    },
+    "answers": {
+      "What is indirect prompt injection? Give an example.": "Indirect injection is untrusted content attempting to steer a model after the app retrieves it. For example, a test document embedded with an unrelated instruction should remain evidence rather than change the task.",
+      "How do you secure an agent that can call internal APIs?": "Expose narrow authorized tools, validate inputs and ownership on the server, limit privileges and require approval for consequential writes. Log results and test denial paths.",
+      "Why should LLM output be treated as untrusted?": "Generated text can be incorrect, contain untrusted markup or request actions the user did not authorize. Validate it against a schema and enforce security controls in code before using it.",
+      "How do you prevent one customer's data showing up in another's answers?": "Apply server-side tenant and permission filters before retrieval, separate cache partitions, check source ownership and propagate revocations. Test cross-account requests with synthetic identities.",
+      "What does \"excessive agency\" mean?": "Excessive agency grants an AI system broader permissions or autonomy than its intended task needs. Limit the tool surface and keep consequential actions under explicit checks.",
+      "How would you test a model for biased outputs?": "Create comparable inputs across relevant groups, measure error and refusal rates, inspect counterexamples, and involve human review. Monitor slices after release as well."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Serving options": [
+        "Hosted APIs transfer serving operations to a provider, while self-hosting gives more deployment control but requires infrastructure and on-call ownership.",
+        "I compare data and reliability needs with operational cost at the expected traffic level."
+      ],
+      "Inference performance": [
+        "Inference performance includes time to first token, generation speed, throughput and tail latency. Serving schedulers and caches balance work across requests.",
+        "I measure latency and utilization at real concurrency rather than selecting a server from a single-request benchmark."
+      ],
+      "Model compression": [
+        "Compression reduces parameter storage or computation through quantization, distillation or pruning. The impact varies with hardware and task.",
+        "I evaluate a smaller or quantized model on my own workload and compare peak memory and output quality."
+      ],
+      "Application-level caching": [
+        "Caching can reuse prompts, embeddings, or whole answers. Semantic reuse needs evidence that equivalent-looking queries have equivalent requirements.",
+        "I include versions and permissions in cache keys and disable reuse where freshness or precise wording matters."
+      ],
+      "Scaling": [
+        "Serving can scale by adding replicas, batching requests or queuing work. Backpressure prevents overload from consuming all resources.",
+        "I scale using queue delay and resource metrics, and set concurrency and time budgets before peak traffic arrives."
+      ],
+      "Cost modelling": [
+        "Cost modeling combines traffic, input and output size, per-unit prices and fixed hosting costs. Different request classes may need different models.",
+        "I estimate expected and peak costs and validate routing with quality and reliability targets."
+      ],
+      "Classic ML serving": [
+        "Classic model serving publishes a validated prediction contract around a trained artifact and a consistent feature pipeline.",
+        "I deploy preprocessing with the model or a shared feature contract and check training-serving skew."
+      ]
+    },
+    "answers": {
+      "What is the difference between latency and throughput for an LLM server?": "Latency is how long a single request takes; throughput is how many requests or tokens the server processes in a time window. Higher throughput through batching can change per-request delay.",
+      "How does quantization reduce memory and what does it cost?": "Lower-precision weights reduce bytes per parameter and often bandwidth requirements. The trade-offs include quality loss, hardware compatibility, conversion and tuning effort.",
+      "When would you self-host an open-weight model?": "Self-host when privacy, model control or sustained workload justifies operations and hardware. Compare total cost, latency, upgrades and on-call burden with hosted options.",
+      "Estimate the monthly cost of a feature with given traffic.": "Multiply monthly request count by average input and output token usage and their respective unit prices. Add hosting, retries and tools, and model traffic spikes or usage tiers.",
+      "What is semantic caching and when is it risky?": "Semantic caching reuses a response for a similar query. It is risky when phrasing changes permissions, required freshness, locale or meaning, so constrain by context and verify reuse quality.",
+      "Explain continuous batching.": "Continuous batching adds newly arriving requests between generation steps while dropping completed ones. This keeps accelerators busy without waiting for an entire fixed batch to finish."
+    }
+  },
+  "s14": {
+    "topics": {
+      "ML lifecycle": [
+        "The ML lifecycle moves from framing a decision and collecting data to training, evaluating, deploying and monitoring a model. Monitoring feeds later improvements.",
+        "I define the business outcome, validate data and plan maintenance before training a candidate."
+      ],
+      "Data pipelines": [
+        "Data pipelines clean, validate and store inputs in repeatable batch or streaming steps. Versioned snapshots capture the data each run used.",
+        "I log data lineage, enforce schemas and keep transformations reproducible for training and serving."
+      ],
+      "Experiment tracking": [
+        "Experiment tracking records training inputs, parameters, code and metrics. A model registry records approved artifacts and deployment references.",
+        "I make candidate comparisons traceable and promote an exact evaluated artifact."
+      ],
+      "Monitoring": [
+        "Monitoring detects changes in inputs, outputs, quality and operational indicators over time. When labels arrive later, input signals are only proxies.",
+        "I track both input drift and eventual labeled outcomes and investigate affected slices."
+      ],
+      "Reproducibility": [
+        "Reproducibility requires recording data, dependencies, code, hardware assumptions, seeds and config. Some algorithms remain nondeterministic.",
+        "I pin the run's inputs and capture enough metadata to repeat it or quantify expected variation."
+      ],
+      "LLMOps specifics": [
+        "LLMOps extends model operations to prompts, retrieval indexes, tool contracts, non-deterministic output and token cost.",
+        "I version the model, prompt and retrieval together and keep a tested rollback path for the full feature."
+      ]
+    },
+    "answers": {
+      "What is the difference between data drift and concept drift?": "Data drift is a change in input distribution. Concept drift is a change in the relationship between inputs and correct outcomes. Labeled results are important to confirm the latter.",
+      "How do you make a training run reproducible?": "Pin code, data snapshots, dependencies, seeds, model versions and training configuration. Save the resulting artifact and account for hardware nondeterminism.",
+      "What belongs in a model registry?": "Store artifact and version identity, training lineage, evaluation and approval records, constraints, and the environment where it was deployed. Keep rollback candidates accessible.",
+      "How would you roll back a bad model or prompt release?": "Switch traffic back to the last known good model and matching prompt, index and schemas. Verify health and quality, then analyze why the release failed.",
+      "How is LLMOps different from classic MLOps?": "LLMOps adds prompts, retrieval, tools, generative evaluation and per-token cost to normal versioning and monitoring. It also needs defenses for untrusted retrieved data and model outputs."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Complexity": [
+        "Complexity describes how time or space grows with input size. Amortized bounds average expensive operations over a sequence, and recursion can add stack space.",
+        "I state the input size, the useful worst-case bound, and any additional memory."
+      ],
+      "Arrays, strings and hashing": [
+        "Arrays provide indexed access, a hash table associates keys with values, and two pointers or a moving window can avoid revisiting elements unnecessarily.",
+        "I look for a maintained frequency map or window invariant before adding nested loops."
+      ],
+      "Searching and sorting": [
+        "Searching and sorting use properties of the input to limit work. Binary search halves a search range; sort stability preserves equal-key order.",
+        "I use binary search only with a sorted range or a monotonic predicate and explain termination and boundary behavior."
+      ],
+      "Linked lists, stacks and queues": [
+        "Linked nodes allow local pointer changes, stacks process last-in-first-out work, and queues process first-in-first-out work.",
+        "I choose a concrete structure with efficient operations at the end I need, such as deque for both ends."
+      ],
+      "Trees and heaps": [
+        "Trees represent hierarchical relationships and heaps expose the smallest or largest priority efficiently. A heap does not maintain full sorted order.",
+        "I use a traversal for tree structure and a bounded heap for a stream's best k items."
+      ],
+      "Graphs": [
+        "Graphs model vertices and edges. BFS visits by distance in an unweighted graph, DFS explores branches, and Dijkstra handles nonnegative weighted edges.",
+        "I pick an algorithm from edge weights, the target result and the structure's expected size."
+      ],
+      "Recursion, backtracking and DP": [
+        "Recursion solves a problem through smaller calls. Backtracking explores decisions and undoes them; dynamic programming reuses answers to overlapping subproblems.",
+        "I state the state and transition explicitly, then memoize or tabulate when subproblems repeat."
+      ],
+      "Interview technique": [
+        "Interview problem solving starts by clarifying constraints and proving a simple approach, then explaining the invariant of an optimization and checking edge cases.",
+        "I walk through a concrete case and state time and space complexity before finishing."
+      ]
+    },
+    "answers": {
+      "Why is pop(0) on a Python list slow?": "Removing index zero shifts all remaining references one position, so it takes linear time. For efficient front removal, use collections.deque and popleft.",
+      "Explain the sliding-window invariant for longest substring without repeats.": "Keep the active window free of duplicates. When the right character repeats, move left past its earlier occurrence or remove entries until the invariant is restored.",
+      "How do you find top-K frequent elements efficiently?": "Count each key with a hash map and keep a size-k min-heap of the most frequent keys. This is O(n + u log k) for n items and u distinct keys.",
+      "Compare BFS and DFS and when each is preferred.": "BFS uses a queue and produces shortest edge distance in unweighted graphs. DFS uses a stack or recursion and is useful for traversal structure, cycle detection and topological ordering.",
+      "Explain edit distance and where it appears in NLP.": "Edit distance is the minimum insertions, deletions and substitutions needed to transform one string into another. It appears in spelling correction, fuzzy matching and alignment."
+    },
+    "example": {
+      "topic": "Arrays, strings and hashing",
+      "language": "python",
+      "code": "def longest_unique_substring(text: str) -> int:\n    last_seen: dict[str, int] = {}\n    left = best = 0\n    for right, char in enumerate(text):\n        left = max(left, last_seen.get(char, -1) + 1)\n        last_seen[char] = right\n        best = max(best, right - left + 1)\n    return best",
+      "note": "The left boundary only moves forward. The window never contains a repeated character."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Querying": [
+        "SQL queries select, filter, group and order rows. WHERE filters before grouping, and HAVING filters the aggregated groups. NULL represents missing or unknown information.",
+        "I check the grouping level and use IS NULL or COALESCE deliberately rather than comparing values to NULL."
+      ],
+      "Joins and subqueries": [
+        "Joins combine rows across keys; a left join preserves unmatched rows from the left table. Subqueries and CTEs can organize intermediate results.",
+        "I specify the join cardinality and inspect whether one-to-many matches will multiply rows."
+      ],
+      "Window functions": [
+        "Window functions calculate over related rows while keeping each row visible. PARTITION BY defines groups and ORDER BY defines sequence.",
+        "I use ROW_NUMBER for one deterministic row per position and DENSE_RANK when ties should share rank."
+      ],
+      "Design": [
+        "Schema design represents relationships with keys and constraints. Normalization reduces update anomalies by keeping each fact in the correct table.",
+        "I model ownership and integrity in the database and denormalize only for a measured access pattern."
+      ],
+      "Transactions and indexing": [
+        "Transactions group operations under atomicity and isolation rules. Indexes improve selected reads at the cost of storage and write work.",
+        "I inspect the query plan and choose indexes for actual filters, joins and ordering."
+      ],
+      "Storage for AI apps": [
+        "AI applications often combine relational metadata, vector indexes, cache storage and large objects. Each store has different consistency and access patterns.",
+        "I use relational ownership for conversations, keep file bytes in object storage, and constrain vector search by permission."
+      ],
+      "Text-to-SQL": [
+        "Text-to-SQL translates a question into a database query using approved schema context. Execution must be independently restricted and validated.",
+        "I allow approved read-only queries with time and row limits rather than trusting the generated text."
+      ]
+    },
+    "answers": {
+      "Difference between WHERE and HAVING?": "WHERE filters individual input rows before aggregation. HAVING filters completed groups, for example categories with SUM(revenue) greater than a threshold.",
+      "Write a query for the top 3 products by revenue per category.": "Aggregate by category and product first, then use ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_id) and select ranks <= 3. Use DENSE_RANK if ties should expand the result.\n\n```sql\nWITH totals AS (\n    SELECT category, product_id, SUM(revenue) AS total_revenue\n    FROM sales\n    GROUP BY category, product_id\n),\nranked AS (\n    SELECT category, product_id, total_revenue,\n           ROW_NUMBER() OVER (\n               PARTITION BY category\n               ORDER BY total_revenue DESC, product_id\n           ) AS position\n    FROM totals\n)\nSELECT category, product_id, total_revenue\nFROM ranked\nWHERE position <= 3\nORDER BY category, position;\n```\n\nThe example assumes sales contains category, product_id and revenue. Ordering by product_id gives a stable result when revenues tie.",
+      "When does an index not help?": "An index may be ignored for low-selectivity predicates, a scan that returns most rows, or expressions and sort orders that do not match it. Inspect EXPLAIN and actual timings.",
+      "How would you store chat history for an AI assistant?": "Use conversations linked to users or tenants, and messages linked to a conversation with role, content and ordering. Add indexes, retention controls and object references for attachments.",
+      "How would you build a safe text-to-SQL feature?": "Use a least-privilege read-only identity, approved views and server-side authorization. Parse and reject unsupported statements, apply resource limits and return results with provenance.",
+      "What is the N+1 query problem?": "N+1 occurs when one query lists parent rows and each parent triggers a separate related query. Use a join, batch loading or a projection, then verify query counts."
+    },
+    "example": {
+      "topic": "Window functions",
+      "language": "sql"
+    }
+  },
+  "s17": {
+    "topics": {
+      "HTTP and REST": [
+        "HTTP defines requests and responses; REST models resources with suitable methods and status codes. Idempotency makes repeating a request have the same intended effect.",
+        "I choose predictable resource paths and statuses, and handle retries and pagination explicitly."
+      ],
+      "FastAPI basics": [
+        "FastAPI maps annotated parameters and models to HTTP requests and OpenAPI definitions. Dependencies reuse concerns such as authorization and database access.",
+        "I validate with request models, return a defined response shape and keep business logic out of route handlers."
+      ],
+      "Async endpoints": [
+        "Async endpoints can yield while waiting on compatible libraries, enabling one worker to serve other requests. Blocking work occupies that event loop until it returns.",
+        "I use async drivers for I/O and offload blocking or CPU-bound work to a thread, process or worker as appropriate."
+      ],
+      "Data access": [
+        "Data access uses sessions, pools and migrations to keep resource usage bounded and storage definitions consistent.",
+        "I scope sessions to work units, make transaction boundaries explicit and version schema changes."
+      ],
+      "Auth and security": [
+        "Authentication establishes identity and authorization permits an action. Validate requests and use secure credential handling, tenant checks and rate limits.",
+        "I verify identity, enforce ownership per resource and never rely on CORS or client-side checks for authorization."
+      ],
+      "Long-running work": [
+        "A job queue lets long work run outside an interactive request with persisted status and retry behavior.",
+        "I return a job ID promptly and design worker retries and result storage to tolerate duplicate deliveries."
+      ],
+      "Alternatives": [
+        "Flask is lightweight, Django includes more integrated conventions, and FastAPI emphasizes typed API contracts. gRPC suits some internal typed RPC services.",
+        "I select a framework by service needs, ecosystem and team operations rather than benchmark averages."
+      ]
+    },
+    "answers": {
+      "Design REST endpoints for a document Q&A service.": "Use POST /documents to start an upload, GET /documents/{id} for status, and POST /answers to submit a question against authorized documents. Return a job or stream when needed.",
+      "What happens if you call a blocking function inside an async endpoint?": "The call occupies the event loop, delaying other requests assigned to it. Replace it with an async library or offload it to an appropriate executor or worker.",
+      "How do you stream LLM tokens to a client?": "Return a streaming response such as SSE with framed delta, completion and error events. Handle client disconnects, stop upstream work and clean up resources.",
+      "How would you process a 500-page PDF upload without timing out the request?": "Store the upload, enqueue an ingestion job and return 202 with a status URL. A worker extracts pages, chunks and indexes asynchronously with bounded retries.",
+      "What is the difference between 401 and 403?": "401 indicates missing or invalid authentication. 403 indicates that the server understands the request but access is forbidden despite the presented context."
+    },
+    "example": {
+      "topic": "Async endpoints",
+      "language": "python"
+    }
+  },
+  "s18": {
+    "topics": {
+      "Framework": [
+        "System design starts with users, success metrics and constraints, then traces data and control through the architecture.",
+        "I clarify scale and quality requirements before selecting models or stores."
+      ],
+      "Classic building blocks": [
+        "Stateless services handle requests, queues absorb asynchronous work, caches reuse results, and databases and object stores persist different kinds of data.",
+        "I choose each component for a specific bottleneck or consistency requirement."
+      ],
+      "Common AI designs": [
+        "AI designs combine task-specific inputs, retrieval or tools, generation, and evaluation or review steps.",
+        "I separate evidence selection, generation and action execution so failures can be measured and contained."
+      ],
+      "Latency budgets": [
+        "A latency budget allocates time across retrieval, reranking, the model and post-processing. Tail latency often comes from queues or slow dependencies.",
+        "I trace p95 by stage and optimize the slowest required step before parallelizing independent work."
+      ],
+      "Fallbacks and degradation": [
+        "Fallbacks preserve a useful experience during failures with cached evidence, reduced functionality, retries or human assistance.",
+        "I define degradation in advance and keep results honest about what is available."
+      ],
+      "Trade-off discussion": [
+        "Design trades quality against latency, cost, control and risk. The right compromise depends on the consequence of mistakes and the workload.",
+        "I quantify alternatives with representative traffic and explain what the design optimizes for."
+      ]
+    },
+    "answers": {
+      "Design a chatbot over 1 million internal documents for 10k employees.": "Index documents asynchronously with source metadata and access controls. Retrieve per authorized employee, rerank a bounded candidate set, generate cited answers, and measure quality, freshness, load and cost.",
+      "Design an AI code-review assistant for pull requests.": "Read only authorized pull request diffs and relevant code context. Produce comments with file locations, filter low-confidence noise, and keep humans in control of posting or merging.",
+      "How would you serve 1,000 concurrent chat users?": "Estimate tokens and peak rate, queue or rate-limit excess traffic, stream back results, and scale stateless servers. Size provider quotas and caches to measured concurrency.",
+      "What happens when your LLM provider is down?": "Respect timeouts, use a circuit breaker and a tested fallback where available. Show cited cached content or a recoverable message and preserve work for retry.",
+      "How would you cut p95 latency from 8s to 3s?": "Trace the slowest requests by stage first. Reduce unnecessary context or generation, parallelize independent lookups, optimize caches, and measure p95 with realistic traffic."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Git": [
+        "Git stores changes as commits connected by history. Branches isolate work, while merge and rebase integrate it with different history shapes.",
+        "I use small reviewable commits, resolve conflicts with context and avoid rewriting shared histories."
+      ],
+      "Docker": [
+        "A Docker image is a versioned filesystem and runtime definition. A container runs an instance of that image, and stages can separate building from running.",
+        "I keep the runtime image small, use predictable dependency layers and inject environment-specific config at runtime."
+      ],
+      "Cloud basics": [
+        "Cloud services supply compute, networking, storage and managed data services. Identity and region choices affect security, availability and latency.",
+        "I choose the simplest managed option that fits the workload and scope service permissions narrowly."
+      ],
+      "CI/CD": [
+        "CI validates changes automatically; CD packages and releases a tested artifact through environments. Gates can include code tests and model evaluations.",
+        "I deploy the exact artifact that passed checks and promote it with a rollback plan."
+      ],
+      "Operations": [
+        "Operations uses health checks, structured logs, metrics and alerts to observe service behavior and guide rollouts.",
+        "I watch latency and errors during a canary and roll back on an agreed threshold."
+      ],
+      "Linux and shell": [
+        "Shell tools inspect files, processes, networks and environment configuration. Commands and permissions matter when operating shared systems.",
+        "I confirm the working directory and use bounded diagnostics that avoid exposing credentials."
+      ],
+      "Unit testing": [
+        "Unit tests check small behaviors in isolation with predictable inputs. Fixtures and parameterization cover common and edge cases efficiently.",
+        "I test outcomes and invariants rather than depending on implementation details or live APIs."
+      ],
+      "Mocking LLMs": [
+        "Mocks replace slow or nondeterministic model calls with known responses. This lets tests exercise failure and retry branches deterministically.",
+        "I stub model boundaries in unit tests and run representative real-model checks as evaluations."
+      ],
+      "Integration tests": [
+        "Integration tests verify that components work together through their normal interfaces. Contract tests verify the shape of data passed across boundaries.",
+        "I test the real API and persistence path with an isolated database and controlled model."
+      ],
+      "Non-determinism": [
+        "Model outputs vary with generation and service details. Tests on properties and rubrics remain more informative than brittle exact-string checks.",
+        "I assert groundedness or valid structure where possible and use fixed baselines to evaluate open-ended behavior."
+      ]
+    },
+    "answers": {
+      "Merge vs rebase: when do you use each?": "Merge preserves branch history and suits shared work. Rebase replays commits on a new base and is useful for cleaning up a private branch before sharing.",
+      "Why use multi-stage Docker builds?": "A build stage can contain compilers, dependency caches and dev tools while the final runtime stage copies only runtime files. This usually reduces image size and exposure.",
+      "Where do you store API keys in production?": "Use a managed secrets store or protected service environment variables, then inject at runtime with least privilege. Avoid source, build logs, client bundles and images.",
+      "What should a CI pipeline for an LLM app run?": "Run lint, type checks, unit and integration tests, schema and security checks, then model eval thresholds. Build an immutable artifact and verify a staging or canary rollout.",
+      "How do you roll back a bad deployment?": "Stop rollout and route traffic back to the last healthy artifact with compatible config and database state. Verify system metrics and record what triggered the rollback.",
+      "How do you unit-test code that calls an LLM?": "Inject a fake provider and return known success, invalid-format, timeout and rate-limit cases. Assert application parsing, retry behavior and user-visible output.",
+      "What is the difference between a test and an eval?": "A test usually checks explicit deterministic behavior; an eval measures quality against a dataset or rubric, often with nondeterministic outputs. Both can act as regression gates."
+    },
+    "example": {
+      "topic": "Docker",
+      "language": "dockerfile"
+    }
+  },
+  "s20": {
+    "topics": {
+      "Project deep dive": [
+        "A project deep dive connects the problem, architecture and trade-offs to outcome evidence. It is strongest when grounded in your own contribution and known limitations.",
+        "I explain who needed the feature, what I built, and what evidence drove my decisions."
+      ],
+      "Show measurable results": [
+        "A measurable result states baseline, change, sample and evaluation method. The number should support the decision rather than be a decorative claim.",
+        "I use numbers I can reproduce and state the dataset size and measurement setup."
+      ],
+      "Portfolio": [
+        "A portfolio lets reviewers reproduce and evaluate your work. A clear README, architecture overview, demo and results are more valuable than many incomplete projects.",
+        "I make it easy to run the project, understand the trade-offs and see how I tested it."
+      ],
+      "Behavioral questions": [
+        "Behavioral questions assess how you communicate, collaborate, learn and respond to setbacks. Concrete examples provide credible evidence.",
+        "I describe a real situation and what I personally did, including feedback and the outcome."
+      ],
+      "STAR": [
+        "STAR organizes a response into situation, task, action and result. The action and result demonstrate ownership and learning.",
+        "I keep context short, explain my decisions, and close with the outcome and what I learned."
+      ],
+      "Staying current": [
+        "Staying current means following reliable sources and testing which developments matter for your work. Familiarity and hands-on experience should be distinguished.",
+        "I can discuss a recent idea, explain why it matters and say what I have actually tested."
+      ],
+      "Logistics": [
+        "Interview logistics involve honest availability, location and compensation discussions. Prepared questions also help assess the role and team's priorities.",
+        "I give concrete timelines and ask about ownership, evaluation practice and the first problem I would work on."
+      ]
+    },
+    "answers": {
+      "Walk me through your strongest AI project end-to-end.": "Start with the users and problem, then trace the data and model flow. Explain one key trade-off, your contribution, measured results and what you would improve.",
+      "How did you evaluate that project? What were the numbers?": "State the dataset or task sample, baseline, metric and actual results. Explain how you graded difficult cases and which failure remained unresolved.",
+      "What would you change if you rebuilt it today?": "Name a real limitation that changed your priorities. Describe the revised architecture or process and how you would test that the change improves outcomes.",
+      "Tell me about a time an AI feature did not work as expected.": "Describe what failed, how you reproduced it, which evidence identified the cause and what you changed. State the measured outcome or next validation step.",
+      "How do you keep up with the field?": "Name your real sources, such as release notes, technical papers and small hands-on experiments. Give one example of something you tried and what you learned.",
+      "Why should we hire you for this role?": "Connect two job requirements to concrete projects or experiences. Discuss your contribution and results and explain what you would bring to the team's current work."
+    }
+  }
+}
