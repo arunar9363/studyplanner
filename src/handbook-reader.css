@@ -219,8 +219,7 @@ pre.chapter-prompt-text { margin: 10px 0; padding: 10px 12px; white-space: pre-w
 .chapter-tutor .response-table :is(th, td) { min-width: 7rem; }
 .chapter-tutor .response-copy blockquote { margin: 10px 0; padding-inline: 12px; border-left: 2px solid var(--reading-rule); color: var(--reading-muted); }
 .chapter-tutor .response-copy :not(pre) > code { padding: .09em .25em; border-radius: 3px; background: var(--reading-soft); }
-.chapter-tutor .response-copy pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.chapter-tutor .response-copy pre code { white-space: inherit; }
+.chapter-tutor .response-copy pre { tab-size: 4; font-size: 13px; }
 .chapter-tutor .katex:has(> math[display='block']) {
   display: block;
   max-width: 100%;

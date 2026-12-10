@@ -1,4 +1,4 @@
-﻿import { TUTOR_EXPLANATION_GUIDANCE } from './handbookTutor'
+﻿import { TUTOR_CODE_GUIDANCE, TUTOR_EXPLANATION_GUIDANCE } from './handbookTutor'
 
 const aiEngineer = {
   s1: "Explain Python data structures, functions, OOP, iterators, generators, decorators, typing, validation, and error handling. Show a pipeline with a generator and typed inputs. Compare asyncio, threads, and processes for I/O-bound and CPU-bound work. Explain when to use NumPy or pandas and how to isolate dependencies.",
@@ -98,6 +98,7 @@ function makeTutorPrompt(book, title, instruction, isModule) {
   ]
   if (isModule) {
     prompt.push(TUTOR_EXPLANATION_GUIDANCE + ' Format the spoken sample answer in italics right below its definition.')
+    prompt.push(TUTOR_CODE_GUIDANCE + ' Put each code example in a language-labeled Markdown code block after its interview answer.')
     prompt.push('Break the explanation into short sections. Mention relevant prerequisites and state your assumptions. End with one interview question and wait for my answer before giving feedback.')
   }
   prompt.push('If I paste the chapter, use it to cover all the topics listed there. Flag version-specific details and anything that needs verification.')

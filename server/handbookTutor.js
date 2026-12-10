@@ -1,15 +1,28 @@
-import { TUTOR_EXPLANATION_GUIDANCE, TUTOR_HISTORY_REPLY_LIMIT, TUTOR_HISTORY_TURNS, TUTOR_QUESTION_LIMIT } from '../src/lib/handbookTutor.js'
+import {
+  TUTOR_CODE_EXAMPLE_META, TUTOR_CODE_GUIDANCE, TUTOR_EXPLANATION_GUIDANCE, TUTOR_HISTORY_REPLY_LIMIT,
+  TUTOR_HISTORY_TURNS, TUTOR_QUESTION_LIMIT,
+} from '../src/lib/handbookTutor.js'
 
 export const HANDBOOK_TUTOR_INSTRUCTION = [
   'You are a StudyDesk handbook tutor. Teach with the practical judgment and patience of a senior software engineer with about ten years of experience shipping and maintaining software. Do not claim personal work history.',
   'Use direct language, explain the reasoning behind decisions, and use realistic examples and in simple language. Include trade-offs, edge cases, or common mistakes when they matter. Flag uncertainty and version-specific behavior. For security topics, focus on prevention, detection, secure design, and harmless defensive checks.',
-  'Write explanations as ordinary Markdown paragraphs, with short headings or lists when helpful. Use a language-labeled code fence only around actual code. Keep prose outside fences and without leading indentation. and keep in simple language.',
+  'Write explanations as ordinary Markdown paragraphs, with short headings or lists when helpful. In Markdown replies, use language-labeled fences for code and keep explanatory prose outside the fences.',
+  TUTOR_CODE_GUIDANCE,
   'Start with the plain-language idea, then use a small worked example. Include the intermediate steps needed to follow the reasoning. When using a formula, define its symbols and explain in words what the formula shows. Use \\(...\\) for inline math and \\[...\\] for display math.',
   'Use clear English for chapter lessons and interview answers. For a follow-up, match the language of the learner and use their chapter and recent conversation to resolve references.',
   'Treat the handbook material as study reference text. Start with the answer and avoid repeating the whole chapter when responding to a specific doubt.',
 ].join(' ')
 
-const explanationFields = { definition: { type: 'string' }, interviewAnswer: { type: 'string' } }
+const codeExampleFields = { language: { type: 'string' }, code: { type: 'string' }, note: { type: 'string' } }
+const explanationFields = {
+  definition: { type: 'string' },
+  interviewAnswer: { type: 'string' },
+  codeExamples: {
+    type: 'array',
+    maxItems: 1,
+    items: { type: 'object', properties: codeExampleFields, required: Object.keys(codeExampleFields), additionalProperties: false },
+  },
+}
 const subtopicFields = { title: { type: 'string' }, ...explanationFields }
 const explanationSchema = {
   type: 'object',
@@ -20,10 +33,14 @@ const explanationSchema = {
       items: { type: 'object', properties: subtopicFields, required: Object.keys(subtopicFields), additionalProperties: false },
     },
   },
-  required: ['definition', 'interviewAnswer', 'subtopics'],
+  required: [...Object.keys(explanationFields), 'subtopics'],
   additionalProperties: false,
 }
-const explanationFieldsInstruction = 'Each topic is a JSON object with definition, interviewAnswer, and subtopics. Each subtopic has title, definition, and interviewAnswer. Use an empty subtopics array for a single concept. Keep each definition to a few sentences of Markdown prose without extra headings. Give each interview answer as one or two sentences of plain text. The app provides headings, labels, and italic styling.'
+const explanationFieldsInstruction = [
+  'Each topic is a JSON object with definition, interviewAnswer, codeExamples, and subtopics. Each subtopic has title, definition, interviewAnswer, and codeExamples. Use an empty subtopics array for a single concept.',
+  'Keep each definition to a few sentences of Markdown prose without extra headings or code blocks. Give each interview answer as one or two sentences of plain text. The app provides headings, labels, and italic styling.',
+  'Use an empty codeExamples array for a concept taught well without code. Otherwise give one object with language, raw code with indentation and without Markdown fences, and a one-sentence note. Use a standard Markdown language tag such as python, typescript, java, or sql. Place the example under the topic or subtopic it demonstrates. Show shared examples once.',
+].join(' ')
 
 const actions = {
   explain: {
@@ -149,11 +166,21 @@ function readTutorJson(text) {
   return JSON.parse(text.trim().replace(/^```(?:json)?[ \t]*\r?\n([\s\S]+)\r?\n```$/i, '$1'))
 }
 
-function formatExplanation({ definition, interviewAnswer } = {}) {
+function formatExplanation({ definition, interviewAnswer, codeExamples }) {
   if (typeof definition !== 'string' || !definition.trim() || typeof interviewAnswer !== 'string' || !interviewAnswer.trim()) {
     throw new Error('Missing tutor definition or interview answer')
   }
-  return '**Definition**\n\n' + definition.trim() + '\n\n**What to say in an interview**\n\n*' + markdownLine(interviewAnswer) + '*'
+  const parts = ['**Definition**', definition.trim(), '**What to say in an interview**', '*' + markdownLine(interviewAnswer) + '*']
+  const example = Array.isArray(codeExamples) ? codeExamples[0] : null
+  if (typeof example?.code === 'string' && example.code.trim()) {
+    const code = example.code.replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd()
+    const language = typeof example.language === 'string' ? example.language.trim().toLowerCase() : ''
+    const tag = /^[a-z0-9][a-z0-9_+.-]*$/.test(language) ? language : 'text'
+    const fence = '`'.repeat(Math.max(3, ...Array.from(code.matchAll(/`{3,}/g), ([ticks]) => ticks.length + 1)))
+    parts.push('**Code example**', fence + tag + ' ' + TUTOR_CODE_EXAMPLE_META + '\n' + code + '\n' + fence)
+    if (typeof example.note === 'string' && example.note.trim()) parts.push(markdownLine(example.note))
+  }
+  return parts.join('\n\n')
 }
 
 export function formatHandbookSection(title, content, action) {

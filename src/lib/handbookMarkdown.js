@@ -1,3 +1,5 @@
+import { TUTOR_CODE_EXAMPLE_META } from './handbookTutor.js'
+
 const literalNodes = new Set(['code', 'inlineCode', 'math', 'inlineMath', 'html'])
 const explanationLabel = /^(?:\*\*[^*]+(?::\*\*|\*\*:)|__[^_]+(?::__|__:))/
 
@@ -25,7 +27,8 @@ function normalizeOutsideCode(tree, source) {
   return normalized + normalizeTex(source.slice(cursor))
 }
 
-function isProseBlock({ lang, value }) {
+function isProseBlock({ lang, meta, value }) {
+  if (meta === TUTOR_CODE_EXAMPLE_META) return false
   if (lang && !/^(markdown|md)$/i.test(lang)) return false
   if (/^\s*\\\[[\s\S]+\\\]\s*$/.test(value)) return true
 
