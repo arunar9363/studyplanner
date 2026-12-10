@@ -1,0 +1,772 @@
+{
+  "s1": {
+    "topics": {
+      "Quality assurance and testing": [
+        "Quality assurance improves the processes that produce software. Testing evaluates work products and running behavior to find problems and build confidence in requirements. Quality is shared across the team.",
+        "I help the team prevent defects early, design checks around risk, and provide evidence for release decisions."
+      ],
+      "Error, defect, failure and root cause": [
+        "An error is a human mistake, a defect is a flaw in a work product, and a failure is incorrect behavior during execution. The underlying cause may be a process, requirement or implementation assumption.",
+        "I report the observed failure with evidence. I confirm the cause with the team before proposing preventive changes."
+      ],
+      "Verification and validation": [
+        "Verification checks whether an artifact meets specified requirements. Validation checks whether the product meets intended needs in its context of use. Both can provide evidence before release.",
+        "I verify the quantity rule against the spec, then validate that real users can understand and complete the order flow."
+      ],
+      "Test objectives and oracles": [
+        "An objective states what a test is meant to discover. A test oracle supplies the expected result, such as an agreed business rule, independently calculated value or product contract.",
+        "I identify the expected result before running the test and ask the product owner when the underlying rule is ambiguous."
+      ],
+      "Static and dynamic testing": [
+        "Static testing examines work products without executing the system under test. Dynamic testing runs the software and checks its observed behavior. Reviews and execution detect different classes of problems.",
+        "I review stories for ambiguity and run API and UI checks once the feature is available."
+      ],
+      "Limits of testing": [
+        "Testing gathers evidence from selected conditions. Exhaustive testing is usually infeasible, defects tend to cluster, and a repeated suite can lose ability to find new defects as the product changes.",
+        "I prioritize high-impact paths, vary the test data and report what remains untested."
+      ]
+    },
+    "answers": {
+      "How would you explain your contribution as a QA Engineer?": "Describe how you clarified a requirement, chose risks to test, gathered evidence, and helped the team resolve or accept remaining risk.",
+      "Can a passing suite prove that a product has no defects?": "A pass shows that selected observations met their expectations in a specific environment. Discuss known gaps, changing risks, and the consequences of missed cases.",
+      "Why test a requirement before code exists?": "A review can expose contradictory rules, missing outcomes and untestable wording while decisions are cheap to change.",
+      "What is a good oracle for a checkout total?": "Derive the expected amount independently from agreed item prices, currency rounding and promotions. Compare the sum with the UI, API and stored result as relevant.",
+      "What do you do if two stakeholders expect different outcomes?": "Record the conflicting assumptions with a concrete example. Ask the owner to agree on the rule, update acceptance criteria and then design or revise the test."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Testing throughout delivery": [
+        "Testing activities run throughout delivery. Early review is often called shift left. Production monitoring and controlled post-release checks help a team understand real behavior after deployment.",
+        "I discuss risks while writing acceptance criteria, run checks in CI and look for release regressions in agreed production signals."
+      ],
+      "Component and integration testing": [
+        "Component testing targets a small part such as a function or class. Integration testing evaluates interfaces or interactions between components or systems, including databases and external services.",
+        "I put quantity calculation in component tests and use integration tests for the HTTP handler and its storage behavior."
+      ],
+      "System and acceptance testing": [
+        "System testing evaluates an integrated system against requirements. Acceptance testing assesses readiness against business or user needs, often with representatives of the intended users.",
+        "I use system tests for connected order flows and support UAT with scenarios stakeholders can evaluate against real business expectations."
+      ],
+      "Functional and non-functional testing": [
+        "Functional tests check what the system does. Non-functional tests check qualities such as response time, accessibility, compatibility, usability and reliability.",
+        "I test whether an order can be placed and also whether the same flow is accessible and meets its performance target."
+      ],
+      "Smoke, confirmation and regression testing": [
+        "Smoke tests check essential behavior before investing in deeper testing. Confirmation testing reruns the previously failing condition after a fix. Regression testing checks unchanged behavior that a change could affect. Teams should agree on what labels such as sanity mean.",
+        "I confirm the exact fix and then check neighboring risks, using the smoke suite first if a new build may be broken."
+      ],
+      "Agile collaboration and acceptance criteria": [
+        "Acceptance criteria communicate conditions a story must meet. Testers, developers and product owners can use examples to reveal ambiguity and agree on completion and coverage.",
+        "In refinement, I turn statements like 'reject invalid orders' into agreed examples with visible errors and no order creation."
+      ]
+    },
+    "answers": {
+      "How do you decide the right test level?": "Use the smallest realistic level that catches the failure. Keep a smaller number of system tests for behavior that requires the whole chain.",
+      "What do you test after a checkout hotfix?": "Confirm the failing example, run checkout smoke and target risk around prices, cancellation and any shared component affected by the fix.",
+      "Give one acceptance criterion for a duplicate submission.": "Given an existing order and submission key, when the same request is retried, return the original order ID and store only one order.",
+      "What does a smoke test fail tell you?": "A critical path or its environment is unhealthy. Gather the build and failure evidence, check readiness, and resolve it before relying on deeper results.",
+      "Can UAT replace regression testing?": "UAT shows business readiness using selected user scenarios. Keep engineering regression checks for known changes, integration conditions and controlled edge cases."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Product risk and test priority": [
+        "Product risk is the possibility that software will harm a user or business objective. Impact and likelihood help prioritize tests and residual risk reporting.",
+        "I test high-impact failures first, especially incorrect totals, lost orders and duplicate submissions."
+      ],
+      "Test strategy and test plan": [
+        "A test strategy gives general direction for testing. A test plan applies that direction to a change or release by identifying coverage, resources, environments, timing and entry and exit criteria.",
+        "I write a plan that tells the team what we will test, which dependencies matter and what evidence the release decision needs."
+      ],
+      "Entry and exit criteria": [
+        "Entry criteria define prerequisites such as a deployed build, accessible environment and stable fixtures. Exit criteria define completion evidence such as risk coverage, unresolved defects and agreed exceptions.",
+        "Before testing I verify the build and fixtures. At release I report coverage and any open risks that require sign-off."
+      ],
+      "Traceability and coverage": [
+        "Traceability connects requirements, risks, cases, results and defects. Coverage measures the portion of a defined set that has been exercised, and its meaning depends on what was measured.",
+        "I link each critical rule to a test and a recorded result so reviewers can identify gaps easily."
+      ],
+      "Test case design and reporting": [
+        "A test case describes a condition to verify with inputs, actions and expected outcomes. A test result records what happened in an identified build, environment and run.",
+        "My cases are repeatable and explain why the check exists. I include expected results for each important state change."
+      ],
+      "Execution under time pressure": [
+        "Risk-based selection prioritizes tests based on likely loss and decision needs when resources are limited. Deferred tests become residual risk that a decision maker can accept or mitigate.",
+        "If time is short, I cover core user journeys and changed areas first, then document uncovered paths with their impact."
+      ]
+    },
+    "answers": {
+      "How do you plan a testing window of two hours?": "Clarify the change and business impact, verify smoke, cover the riskiest changed paths and report what time prevented you from testing.",
+      "What should be in a test plan for a new form?": "Scope, supported roles and devices, validation rules, data and environment, responsibilities, key risks, and release evidence.",
+      "What is the difference between requirement coverage and pass rate?": "Coverage asks which requirements have evidence. Pass rate asks what proportion of executed tests passed. A high pass rate can coexist with untested critical requirements.",
+      "How do you handle an exit criterion that remains unmet?": "Describe the gap, consequence and mitigation. Ask the release owner to defer the release or explicitly accept the remaining risk.",
+      "How do you make a case maintainable?": "State business intent, keep data and expected behavior explicit, and avoid repeating incidental navigation or implementation details."
+    },
+    "example": {
+      "topic": "Test case design and reporting",
+      "language": "text",
+      "note": "A concise test case for the supplied Order Desk lab. Record the build and actual result when executing it."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Equivalence partitioning": [
+        "Equivalence partitioning divides the input or output domain into groups expected to receive the same treatment. Each group has a representative test, including invalid groups.",
+        "For quantity I cover allowed integers, integers below and above range, and invalid types such as decimal numbers or missing values."
+      ],
+      "Boundary value analysis": [
+        "Boundary value analysis samples edges of ordered partitions because mistakes often occur where behavior changes. Test the accepted limit and neighbors based on the agreed coverage criterion.",
+        "With an allowed range from 1 to 5, I test 0, 1, 2, 4, 5 and 6, then cover type checks separately."
+      ],
+      "Decision table testing": [
+        "A decision table maps feasible combinations of rules to actions. It makes missing, conflicting and impossible combinations visible when requirements depend on several conditions.",
+        "I use a table for cancellation rules, with columns for the current status, requested action and expected response."
+      ],
+      "State transition testing": [
+        "State transition testing derives checks from a model in which events change behavior depending on prior state. Valid transitions and important invalid transitions are exercised.",
+        "I create an order, cancel it, then try to cancel again and check the contract for the already canceled state."
+      ],
+      "Pairwise and combinatorial testing": [
+        "Pairwise sampling selects cases that cover every feasible pair of parameter values. It reduces combinations but gives no guarantee for failures needing three or more factors.",
+        "I use pairwise for compatibility breadth, then add explicit high-risk combinations that need deeper coverage."
+      ],
+      "Acceptance test design with examples": [
+        "Given–When–Then separates starting conditions, the event and the observable result. Concrete examples support a shared understanding and can become manual or executable tests.",
+        "I phrase expectations in business language and use examples that show one meaningful rule at a time."
+      ]
+    },
+    "answers": {
+      "Which quantity tests cover the lower and upper edges?": "Use 0, 1, 2 and 4, 5, 6. Add noninteger, missing and wrong-type inputs separately.",
+      "When is a decision table better than a boundary list?": "Use the table when outcomes depend on combinations, such as order state and whether the action is cancel or refund. Use boundary analysis when crossing a numeric or ordered limit changes behavior.",
+      "How do you check a repeated action with state dependency?": "Record the starting state, perform the action and confirm the new state. Repeat the action and check the documented response and any new side effect.",
+      "What does pairwise coverage miss?": "Interactions that require more than two factors, timing and ordering issues, and conditions left out of the model. Add explicit cases for those risks.",
+      "What is a good Given–When–Then check for invalid quantity?": "Given no existing order for a new key, when the client submits quantity 0, then the API returns the documented error and no order is created."
+    },
+    "example": {
+      "topic": "Boundary value analysis",
+      "language": "text",
+      "note": "Use a fresh submission key for each value. The app accepts integer quantities 1 through 5 and charges 1,250 cents per item."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Statement coverage": [
+        "Statement coverage measures the proportion of executable statements reached during tests. A covered statement may still have incorrect results or untested input combinations.",
+        "I use uncovered statements to find gaps, and I read the assertions to see whether execution actually verified something."
+      ],
+      "Branch coverage": [
+        "Branch coverage measures exercised branches in the control flow. Both outcomes of a condition matter even when one path executes no statements in that block.",
+        "I test accepted and rejected quantity paths and check correct errors and side effects, even when the coverage tool shows the code ran."
+      ],
+      "Experience-based techniques": [
+        "Error guessing uses evidence from prior defects, domain knowledge and known patterns. Checklist testing uses recurring prompts to cover important risk areas during a review or session.",
+        "I look for double clicks, stale state and rounding mistakes around checkout, then add repeatable cases for meaningful findings."
+      ],
+      "Exploratory charters": [
+        "Exploratory testing combines learning, test design and execution. A charter gives the session a focused mission and leaves room to pursue observations and new risks.",
+        "I scope a 25-minute session around retries and order status, take notes on paths and observations, then convert reliable findings into cases."
+      ],
+      "Change impact and coverage gaps": [
+        "Impact analysis identifies areas potentially affected by a change, including callers, shared components and dependent systems. A regression set is selected based on the predicted impact and product risk.",
+        "I inspect the changed rule and downstream users, then choose targeted cases and a small end-to-end check."
+      ],
+      "Mutation testing concepts": [
+        "Mutation testing introduces small controlled changes to code and checks whether existing tests detect them. A surviving mutation may indicate an equivalent change or a weak test.",
+        "I change a practice quantity boundary from 5 to 4 and confirm the boundary test actually fails for the expected reason."
+      ]
+    },
+    "answers": {
+      "Why can statement coverage reach 100 percent while a branch is untested?": "An if statement can contain code only for the true outcome. Running it with true can execute every statement while the false path remains untested.",
+      "What makes a good exploratory charter?": "State the target behavior, risk, boundaries, test data and timebox. Record what you attempted, evidence, open questions and follow-on tests.",
+      "How do you choose regression cases from a code change?": "Map changed behavior and dependencies to product risks. Cover the direct fix, shared paths and one real user flow where the change matters.",
+      "When should a mutation survivor lead to a new test?": "Confirm it represents a behavioral difference within the contract, then add a test that asserts that difference. Equivalent or irrelevant mutations need no case.",
+      "Is exploratory testing useful alongside strong automation?": "Yes. Automation checks established expectations. Exploration investigates undocumented interactions, emerging risks and user experience, and can identify future regression checks."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Reproducible defect reports": [
+        "A defect report describes an observed discrepancy with enough detail for another person to reproduce and assess it. Include the conditions under which it occurs and the requirement that sets the expectation.",
+        "I give the developer the smallest repeatable sequence, a clear expected result and one supporting artifact."
+      ],
+      "Severity and priority": [
+        "Severity describes how serious the impact is. Priority describes how soon the team wants to address it, considering exposure, timing and workarounds.",
+        "I explain impact and affected users, then prioritize with the team using release timing and available workarounds."
+      ],
+      "Triage and defect lifecycle": [
+        "Triage reviews evidence, impact, duplicates, ownership and next action. A workflow may assign, defer, resolve, verify or reopen a report, with labels that vary by team.",
+        "I bring the evidence to triage, confirm the expected behavior and verify the fix before closing the issue."
+      ],
+      "Intermittent failures": [
+        "An intermittent failure occurs under a subset of conditions or timing. Capturing successful and failed runs helps identify the variable that changes the outcome.",
+        "I record the failure rate and the inputs, timestamps, request identifiers and build for representative runs."
+      ],
+      "Root cause and follow-through": [
+        "Root cause investigation identifies conditions that allowed a failure to occur. A useful follow-up addresses why the defect was introduced and why existing checks did not catch it.",
+        "I use logs and repeatable experiments to identify contributing conditions, then add a check at the layer that can detect the issue early."
+      ],
+      "Communicating disagreements and blockers": [
+        "A blocker prevents useful progress, such as a missing environment or unresolved requirement. A constructive report explains impact and offers concrete choices for the decision owner.",
+        "If expected behavior is disputed, I reference the acceptance criterion and ask the owner to confirm the rule with an example."
+      ]
+    },
+    "answers": {
+      "What makes a bug report actionable?": "A specific title, build and environment, data and preconditions, minimal steps, expected and actual outcomes, reproducibility and a focused attachment.",
+      "Can a low-severity defect have high priority?": "Yes. A typo on an imminent launch page may have small functional impact but high visibility, which can justify a prompt fix.",
+      "What if a developer cannot reproduce your bug?": "Compare builds, roles, flags and data. Share a safe recording or trace, repeat together and narrow the variable behind the difference.",
+      "When should a fixed defect be reopened?": "When the exact agreed reproduction still fails in the intended fixed build. Include new evidence and identify the build you verified.",
+      "How do you report a failure you saw once?": "Preserve the original evidence and note observed frequency and conditions. Try a small matrix of hypotheses and communicate uncertainty honestly."
+    },
+    "example": {
+      "topic": "Reproducible defect reports",
+      "language": "text",
+      "note": "An example report for an intentionally changed local fixture. Record only results you observed in the build under test."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Requests, responses and HTTP methods": [
+        "An HTTP request specifies an operation and target. The response conveys status, headers and optional content. HTTP defines method semantics while the API contract supplies endpoint behavior.",
+        "I verify both generic HTTP behavior and the endpoint contract, including status, content type, body and observable effects."
+      ],
+      "Status and error contracts": [
+        "Status codes classify an HTTP outcome. The error contract adds application-specific details such as a stable code or field. A successful status can still contain wrong data.",
+        "I assert the exact status, required JSON fields and business outcome, such as no order creation after a rejected request."
+      ],
+      "Idempotency and side effects": [
+        "An idempotent operation has the same intended effect when applied repeatedly. A create endpoint can implement this through a client-supplied key that maps repeated equivalent submissions to the original result.",
+        "I replay the same key and payload, verify the original order ID, and verify a changed payload with that key is rejected."
+      ],
+      "Postman collections and assertions": [
+        "A collection groups requests and tests. An environment provides values such as a base URL, while post-response scripts assert the returned status, data and consistency.",
+        "I keep the local base URL configurable, use synthetic data and assert business values in addition to status codes."
+      ],
+      "Negative cases and boundary checks": [
+        "A negative test verifies handling of a condition outside the supported contract. Useful checks include the error response, absence of unintended side effects and ability to make a subsequent valid request.",
+        "I test missing quantity, wrong type and bounds, then read the order list to confirm rejected attempts created no records."
+      ],
+      "Pagination and filtering": [
+        "Pagination splits a result set into chunks. The sort and cursor or offset contract determines what should happen at boundaries and while data changes. A filter constrains which records should appear.",
+        "I verify each boundary page and look for duplicates and missing records by key across the full traversal."
+      ]
+    },
+    "answers": {
+      "What does a correct 201 response establish?": "It signals creation at the protocol level. Verify body values, relevant headers such as Location when promised, and the new resource through a read or independent state check.",
+      "What is the difference between 400, 404 and 409 in Order Desk?": "400 means an invalid request. 404 means the order is missing. 409 is used when a submission key is reused with a different valid quantity.",
+      "Why check the state after a 400?": "A bad request can still cause a partial write. Read the relevant state to verify no side effect occurred.",
+      "How would you test an API with no UI?": "Use the contract to build representative positive and negative requests, assert status, body and side effects, and save runs with identifiable fixtures.",
+      "Can a POST be safe for a retry?": "A POST can be retried safely when a documented idempotency design and implementation ensure the intended effect happens once. Confirm the response and state on replay."
+    },
+    "example": {
+      "topic": "Postman collections and assertions",
+      "language": "javascript",
+      "note": "In Postman, add this under Scripts > Post-response for POST /api/orders with JSON quantity 2 and a fresh Idempotency-Key."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Programmatic API assertions": [
+        "Programmatic API tests issue requests and compare responses and side effects against expected behavior. Calls, assertions and fixture setup can run deterministically in CI.",
+        "I use explicit payloads and assert important fields, then read the resource to prove retrieval works."
+      ],
+      "Schema validation and compatibility": [
+        "A schema describes the shape and types of an interface. Compatible evolution preserves consumer expectations, which may include handling unknown optional fields and avoiding removal of fields a consumer needs.",
+        "I check schema and also assert that the returned total is correct for the quantity, because a schema cannot confirm the business arithmetic."
+      ],
+      "Consumer-driven contract testing": [
+        "A consumer contract records the interactions and response details a consumer depends on. The provider runs verification against those expectations to find incompatible changes before deployment.",
+        "I use contract tests for fields and responses consumers rely on and keep a real integration test for collaboration across the deployment."
+      ],
+      "Mocks, stubs and fakes": [
+        "A stub supplies configured responses, a mock can verify interactions, and a fake implements simplified working behavior. Test terminology varies by framework, so identify what a double does.",
+        "I replace an unreliable external service for deterministic error checks and keep integration coverage against that service's supported test interface."
+      ],
+      "Asynchronous work and eventual consistency": [
+        "An asynchronous API can accept work before its result is available. An eventual result is confirmed by a status resource, event or other observable change under a time bound.",
+        "I assert acceptance first, then wait for a terminal state within a deadline using the resource ID."
+      ],
+      "Test isolation and cleanup": [
+        "Isolation prevents one test's data or execution order from affecting another. Fresh instances, unique identifiers and fixture cleanup reduce interference across runs.",
+        "I verify that each test passes on its own and during parallel execution with separate order data."
+      ]
+    },
+    "answers": {
+      "How do contract and integration tests differ?": "A contract test verifies consumer expectations at an interface. An integration test exercises real components together, including behavior such as network errors and persistence.",
+      "What should a schema test cover?": "Required fields, types, formats and agreed handling of extra fields. Add business checks such as financial identity and valid transitions.",
+      "When should a test use a stub?": "Use a stub to reproduce a slow, unavailable or erroring dependency predictably. Include provider verification or real integration coverage for the assumptions.",
+      "Why are fixed sleeps a poor fit for async APIs?": "They add time if the result is already ready and still fail when processing takes longer than the sleep. Poll an observable endpoint to a clear deadline.",
+      "How would you prove a retry did not create a second order?": "Check response status and identity, then query the test-owned order list or storage and verify there is one result for that submission."
+    },
+    "example": {
+      "topic": "Programmatic API assertions",
+      "language": "javascript",
+      "note": "With the Order Desk fixture running, this Node test checks a response and then reads the persisted order back through the public API."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Tables, keys and query grain": [
+        "Grain describes what one row represents. Primary keys identify rows, foreign keys link entities, and uniqueness checks detect duplicates under a chosen business key.",
+        "Before writing a validation query, I state the expected grain and confirm I am comparing the same records in both systems."
+      ],
+      "Joins and missing records": [
+        "An inner join retains matching rows. A left join retains all left rows and represents unmatched right-side data with NULL. Cardinality affects how many rows are returned.",
+        "I use a left join or NOT EXISTS to find missing records and check that one-to-many joins do not inflate totals."
+      ],
+      "Filtering and NULL semantics": [
+        "NULL represents missing or unknown SQL values. Equality comparisons with NULL evaluate to unknown, so checks use IS NULL or IS NOT NULL. WHERE filters rows and HAVING filters groups after aggregation.",
+        "I test optional and required columns separately, and I account for how NULL influences counts, filters and joins."
+      ],
+      "Reconciliation and business invariants": [
+        "A reconciliation check compares independent views of the same data scope. A business invariant is a rule that remains true, such as an order total matching its line quantities and prices.",
+        "I validate row counts and individual keys, then compare totals in integer cents to avoid introducing rounding errors."
+      ],
+      "Data setup and restore": [
+        "A test fixture gives a scenario a known starting state. A transaction groups database operations so that changes can be committed together or rolled back. Some test approaches isolate the whole database.",
+        "I use synthetic fixtures or a disposable schema and avoid modifying shared records other tests depend on."
+      ],
+      "Integrity, time and duplicate events": [
+        "Data integrity includes consistent relationships, valid state, nonduplicate events and well-defined timestamps. Many failures appear around timezone or time-window boundaries and retries.",
+        "I validate that one business action produces the expected number of rows and check how recorded times map to reporting windows."
+      ]
+    },
+    "answers": {
+      "How do you find duplicated business keys?": "Group by the business key, count rows and use HAVING COUNT(*) greater than one. Inspect each group before deciding which record is valid.",
+      "When is a left join useful in QA?": "Use it to retain every expected record while checking which lacks a counterpart. Verify the match key and join cardinality first.",
+      "How do you validate that order totals are correct?": "Compute totals independently from lines, compare to headers at the same order grain, and report mismatches or orders with missing lines.",
+      "What is the difference between COUNT(*) and COUNT(column)?": "COUNT(*) counts all selected rows. COUNT(column) counts only rows with a non-NULL value in that column.",
+      "How do you avoid false mismatches when comparing source and target?": "Align filters, timestamp boundaries, rounding and grain. Compare row keys before aggregating and document deliberately excluded records."
+    },
+    "example": {
+      "topic": "Reconciliation and business invariants",
+      "language": "sql",
+      "note": "Run against the supplied QA ledger SQL fixture. The audit reports an incorrect total and an order with missing item rows."
+    }
+  },
+  "s10": {
+    "topics": {
+      "Functions, values and data structures": [
+        "A pure function returns a value from inputs without altering external state. Objects and arrays are useful for JSON-shaped data, and sets or maps support membership and keyed lookup.",
+        "I keep deterministic data transforms separate from I/O and use the simplest structure that makes test intent clear."
+      ],
+      "Promises and async/await": [
+        "A promise represents a future result or failure. Await suspends the enclosing async function until settlement, and a rejection is thrown at the await point.",
+        "I await requests and response parsing, avoid detached asynchronous assertions, and let runner failures surface with context."
+      ],
+      "JSON, configuration and fixture data": [
+        "JSON models values exchanged by many APIs. Test configuration carries changing environment settings, while fixtures define inputs and expected observations for a scenario.",
+        "I keep base URLs configurable and preserve synthetic test cases with exact expected business outcomes."
+      ],
+      "Errors and assertions": [
+        "An assertion compares observed behavior with an expected condition and fails the test when it does not match. An error message should describe the failed assumption or business rule.",
+        "I assert a specific status, total and state, so a failure directs me to the affected contract."
+      ],
+      "Parameterized tests": [
+        "Parameterized tests apply the same test structure to multiple input and expectation pairs. Descriptive labels make failures easier to identify.",
+        "I use a named case per boundary value and keep special workflows in dedicated tests."
+      ],
+      "Test tooling and Git": [
+        "Test runners discover cases and report assertions, time and failures. Version control records how tested behavior, configuration and fixtures changed.",
+        "I report the failing command, test case and commit, then use a small reviewed change to fix or add coverage."
+      ]
+    },
+    "answers": {
+      "What happens if a test forgets to await an API request?": "The test may finish before the action or assertion. This can hide failures and cause subsequent tests to see unfinished state.",
+      "How would you test a promise rejection?": "Await an assertion that checks rejection and expected error properties, and use input that reliably reaches that error path.",
+      "What makes an automation assertion meaningful?": "It checks a relevant user or API contract, is specific enough to diagnose failure, and is based on an independently justified expectation.",
+      "Why use a named parameterized case per boundary?": "It reduces repeated setup while making the failing input and expected result visible in the runner output.",
+      "What should go into test configuration?": "Put environment-dependent values and runner settings there. Keep business expectations close to the scenario and obtain secrets from a supported secret store when needed."
+    },
+    "example": {
+      "topic": "Parameterized tests",
+      "language": "javascript",
+      "note": "Save as a Node test file and run node --test. The reference computes expected totals independently and later supports the HTTP test."
+    }
+  },
+  "s11": {
+    "topics": {
+      "DOM, semantics and locators": [
+        "The DOM represents a page as nodes. Accessible roles and names describe how people identify and use controls. Locators use those attributes or explicit testing contracts to find elements.",
+        "I use the Quantity label and Place order button name so the test follows the interface a user recognizes."
+      ],
+      "Client and server validation": [
+        "Client validation gives immediate feedback before submission. Server validation enforces the contract for every client and is responsible for rejecting invalid data.",
+        "I test the browser's form feedback and send equivalent inputs through the documented API, then confirm no invalid record is stored."
+      ],
+      "Network, console and DOM inspection": [
+        "DevTools can show requests, responses, timing, DOM attributes and JavaScript errors. Comparing signals at the time of failure helps isolate whether the browser or service produced the bad outcome.",
+        "I capture the order request, response ID and visible UI state, then investigate which layer first diverges from expectations."
+      ],
+      "Loading, empty and error states": [
+        "A UI state represents what users see while an operation is pending, produces no data, succeeds or fails. State-specific tests verify visible evidence and recovery actions.",
+        "I check that the order action becomes unavailable during submission and that a failure is announced with a way to retry safely."
+      ],
+      "Cross-browser and responsive testing": [
+        "Compatibility testing compares behavior across supported browsers, operating systems, viewports and input modes. Responsive testing focuses on adaptation when space or input format changes.",
+        "I prioritize supported browser engines and popular sizes, then verify ordering, controls and keyboard access under each key configuration."
+      ],
+      "Storage, navigation and session behavior": [
+        "Web pages may keep state in memory, browser storage, cookies or the server. The intended lifetime differs by feature. Refresh and navigation tests show whether expected state is restored or cleared.",
+        "I reload after placing an order and verify that the server returns it, then confirm a fresh test fixture starts empty."
+      ]
+    },
+    "answers": {
+      "How do you investigate a button that appears to do nothing?": "Confirm it is actionable, inspect console errors and watch the request. If the request succeeds, trace how the returned result is displayed.",
+      "What should be checked after a failed order submission?": "Check that the error is visible, the user can recover, no wrong order appears and a retry with the same valid key does not create a second order.",
+      "What do you try if a test passes in Chromium and fails in WebKit?": "Compare the actual behavior, network and console on both. Verify browser support and viewport, then minimize the difference to a reproducible case.",
+      "When is a test ID appropriate?": "Use a stable test ID when natural semantic labels are ambiguous or are variable by design. Keep meaning and ownership explicit.",
+      "What UI states should a list have?": "Expect loading, empty, populated and error states where relevant. Verify the text, actions and recovery for each."
+    },
+    "example": {
+      "topic": "Network, console and DOM inspection",
+      "language": "text",
+      "note": "Use the browser Network and Elements panels on the local Order Desk project to trace this interaction."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Test, expect and browser contexts": [
+        "Playwright Test supplies a test runner, browser fixtures and assertions. Its default page fixture has an isolated browser context per test. Server-side data still needs fixture isolation where assertions depend on it.",
+        "I use a fresh context for authentication and browser storage, and I create or isolate the server data required by each test."
+      ],
+      "Role and label locators": [
+        "A locator describes how to find an element at the time of use. Role and label locators often match how users and assistive technology identify controls. Unique locators make actions deterministic.",
+        "I find Place order by role and name and scope a cancellation button to the order identified by its ID."
+      ],
+      "Actionability and auto-retrying assertions": [
+        "Playwright waits for applicable conditions before actions. Its web-first assertions can retry checks such as visibility until a timeout. A plain JavaScript value assertion does not automatically refetch a changing UI value.",
+        "I use web-first assertions after actions because they wait for the actual user-visible outcome."
+      ],
+      "Fixtures and setup via API": [
+        "A fixture supplies resources scoped to a test or worker. API setup creates prerequisites quickly while the UI test exercises the specific interaction under review.",
+        "I create an order through the API for a cancellation-focused test, then verify the cancellation through its user interface."
+      ],
+      "Controlled network scenarios": [
+        "Browser request interception can produce a predictable dependency response for a UI test. A real API check verifies the actual contract and prevents stubs from becoming the only evidence.",
+        "I simulate one failed request to check the error message and keep another test on the real local Order Desk service."
+      ],
+      "Artifacts, trace viewer and projects": [
+        "Playwright projects group configuration such as browser or device. A trace can record actions, snapshots and network evidence for a run. Artifacts help investigate timing and state without reproducing immediately.",
+        "On CI failure I open the trace, check the first wrong state and attach only the necessary evidence."
+      ]
+    },
+    "answers": {
+      "What is the difference between auto-waiting and a fixed sleep?": "Auto-waiting is tied to a specific condition. A fixed sleep has no connection to readiness and can be too long or too short.",
+      "Why use a fresh context per test?": "It isolates browser session state. Use independent server fixture data as well when the tests share a backend.",
+      "How do you test the correct row in a list after creating a record?": "Use the created resource ID or another unique, test-controlled value. Find its row and assert the expected labels and actions inside that scope.",
+      "A locator matches two buttons. What do you do?": "Scope it to the intended region or row, or specify a more precise accessible name. Verify the chosen selector reflects the rule under test.",
+      "What artifacts help a flaky Playwright test?": "A trace from a failed or retried run, a focused screenshot, browser and environment version, and service logs or correlation IDs."
+    },
+    "example": {
+      "topic": "Actionability and auto-retrying assertions",
+      "language": "javascript",
+      "note": "With Order Desk running, save this as an Order Desk Playwright spec in a separate practice project. Each order is found by its returned ID, so the check does not depend on list position."
+    }
+  },
+  "s13": {
+    "topics": {
+      "WebDriver architecture": [
+        "Selenium WebDriver provides language bindings and a browser automation interface. Commands go through an appropriate driver locally or remotely. Selenium Grid runs sessions across browsers and environments.",
+        "I use WebDriver to automate user journeys and choose local or Grid sessions based on the browser matrix and CI capacity."
+      ],
+      "Locator strategy": [
+        "WebDriver supports strategies such as ID, name and CSS selectors. Stable attributes and scoped queries reduce dependency on transient rendering structure.",
+        "I use the lab's stable quantity and form identifiers and avoid selectors that break when a sibling is inserted."
+      ],
+      "Explicit waits and expected conditions": [
+        "An explicit wait repeatedly evaluates a condition until it succeeds or the timeout is reached. Implicit waits affect element lookup. Combining the two can make wait times difficult to reason about.",
+        "I wait for the confirmation text with an explicit condition and investigate the timeout context instead of raising global waits."
+      ],
+      "Page objects and components": [
+        "A page object exposes UI operations, fields and reusable components to tests while centralizing locator knowledge. Scenario-specific assertions often remain in the tests.",
+        "My order page exposes entering quantity and submitting. The test owns the expected business result."
+      ],
+      "JUnit test lifecycle and cleanup": [
+        "A runner lifecycle provides hooks for setup and teardown. Cleanup releases resources even when the test fails. A fresh session avoids browser state coupling.",
+        "I create a new session for independent checks and close it in teardown after collecting relevant failure evidence."
+      ],
+      "Parallel and Grid execution": [
+        "Parallel execution runs several tests concurrently. Browser isolation alone does not protect tests that share accounts or backend data. Remote sessions also depend on infrastructure capacity.",
+        "I isolate test records and browser sessions before increasing worker count, then measure reliability and runtime."
+      ]
+    },
+    "answers": {
+      "How do you fix an element lookup that sometimes fails?": "Check whether the locator or expected state is wrong, capture evidence and wait for the specific condition that makes the interaction ready.",
+      "Where do assertions belong in a page object design?": "Keep scenario assertions in the test so expectations stay visible. A page object can check readiness as part of opening or using the page.",
+      "What is a stale element reference?": "A previously found DOM element no longer represents an attached element after the page changes. Locate the current element again using the intended condition.",
+      "What should be isolated in parallel Selenium tests?": "Browser sessions, mutable test data, output artifact paths and any other shared resources that create ordering dependencies.",
+      "Why keep Selenium if a team can use Playwright?": "An existing stable WebDriver suite, Java ecosystem, browser coverage needs or Grid investment can justify it. Choose after measuring maintainability, compatibility and CI needs."
+    },
+    "example": {
+      "topic": "Explicit waits and expected conditions",
+      "language": "java",
+      "note": "In a Java Selenium project with JUnit Jupiter and Order Desk running locally, confirm the user sees an order confirmation. The driver closes even if the assertion fails."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Choosing what to automate": [
+        "Automation converts a repeatable check into executable expectations. Technical feasibility and maintenance cost affect value. Exploratory and direct usability observations can remain human-led.",
+        "I automate stable paths we repeat often, especially high-risk rules that run faster and more reliably at the API or component level."
+      ],
+      "Test pyramid and balanced coverage": [
+        "The test pyramid encourages more focused tests and fewer broad end-to-end tests, reflecting relative speed, isolation and diagnosis cost. The precise balance depends on architecture and risks.",
+        "I preserve a few real browser journeys, cover rules broadly beneath the UI and adjust the mix based on evidence."
+      ],
+      "Fixture architecture and unique data": [
+        "Fixture architecture defines how tests provision and release accounts, records, services and data. Scoped fixtures reduce duplication while preserving independence.",
+        "I give each test ownership of its created order or start a new fixture where a blank slate is essential."
+      ],
+      "Page objects, API clients and shared helpers": [
+        "A helper hides repeated technical detail. Page objects and API clients model how to operate an interface. Too much abstraction can conceal inputs, assertions and error context.",
+        "I share a small order client for transport and keep quantities, expected statuses and outcome assertions in the test."
+      ],
+      "Determinism and reproducibility": [
+        "A deterministic test produces the same observation given the same controlled conditions. External timing and shared state can undermine repeatability. A recorded seed helps replay randomized test inputs.",
+        "I control fixture state and use explicit readiness conditions, so failures point to a product behavior or a known environment issue."
+      ],
+      "Review and refactoring of test code": [
+        "Test code review evaluates whether the check covers the contract, isolates state and explains errors. Refactoring improves structure while preserving the test's meaningful observations.",
+        "I review test code like product code and ask how the test would fail if the named business rule broke."
+      ]
+    },
+    "answers": {
+      "What would you automate first in a new product?": "Start with high-risk repeatable rules and a short smoke set. Choose fast API or component checks when they catch the same issue, and add a few complete user journeys.",
+      "Should all manual cases become automated UI tests?": "Apply a cost and risk test to each case. Use faster levels for deterministic rules and manual exploration where investigation or subjective feedback matters.",
+      "What makes a fixture function too broad?": "It creates data unrelated to the scenario, hides important expectations or introduces shared state. Keep fixture setup explicit where it affects the result.",
+      "How do you improve a long brittle end-to-end suite?": "Find the most frequent failures, remove redundant UI traversal, take setup through a reliable API and move local assertions to lower levels while retaining critical journeys.",
+      "How can you detect a weak assertion?": "Ask what incorrect behavior would still pass. In a controlled lab, mutate that rule or construct the failing input and check the test catches it."
+    }
+  },
+  "s15": {
+    "topics": {
+      "CI triggers and fresh builds": [
+        "Continuous integration runs repeatable checks on versioned changes. A CI job provisions tools and dependencies, then runs checks on an identifiable revision.",
+        "I run fast tests on every pull request, pin the runtime and rely on the exit status and artifacts to explain failures."
+      ],
+      "Smoke, regression and scheduled suites": [
+        "A CI test suite can be divided by risk and runtime. Smoke covers essential health, targeted suites cover likely impact, and scheduled runs can cover a broader browser or environment matrix.",
+        "I gate changes on fast reliable checks and place slower tests in defined later workflows with clear ownership."
+      ],
+      "Flaky behavior and classification": [
+        "A flaky test changes outcome across repeated executions without an intentional change to the tested behavior. Potential causes include timing, shared data, unstable dependencies and resource contention.",
+        "I compare passing and failing evidence and classify the root cause before adjusting a timeout or deleting a check."
+      ],
+      "Retries and quarantine ownership": [
+        "A retry reruns a failing test. Quarantine removes a known unreliable case from a gating set while leaving it visible and assigned. Retry policy should make first-attempt failures observable.",
+        "I track retries and failures independently, assign a quarantine owner and restore the check after confirming the fix."
+      ],
+      "Artifacts and diagnostics": [
+        "Artifacts are evidence generated by a test run. Useful run metadata includes revision, environment, timing, case inputs, relevant request IDs and execution context.",
+        "I retain the smallest failing trace that shows the first unexpected state and keep synthetic or redacted data in artifacts."
+      ],
+      "Infrastructure readiness and parallelism": [
+        "Readiness checks indicate when a dependency can receive a test. Parallel execution can shorten runtime once fixture collisions and resource constraints are understood.",
+        "I wait for a real readiness condition and run each worker with separate data or resources where needed."
+      ]
+    },
+    "answers": {
+      "A test passes locally and fails in CI. Where do you look?": "Compare versions, headless settings, data, timezones, resource load and environment readiness. Read the CI failure artifact before changing behavior.",
+      "When do retries add value?": "They help identify intermittent behavior and can capture traces. Keep first-run failures visible and fix the underlying issue.",
+      "What should block a merge?": "Stable checks for important changed or critical functionality. Communicate known infrastructure outages and exceptions with an explicit owner.",
+      "How would you shrink CI time without losing coverage?": "Profile runs, reduce duplicated UI setup, parallelize isolated suites and move business rules to fast levels. Validate coverage and flake rate after changes.",
+      "What is the harm of treating all red CI as a QA test issue?": "The symptoms can arise from the product, environment or test harness. Misclassification hides actual regressions and wastes triage effort."
+    },
+    "example": {
+      "topic": "CI triggers and fresh builds",
+      "language": "yaml",
+      "note": "Use this GitHub Actions job in a project containing the downloaded lab and its test file at the repository root."
+    }
+  },
+  "s16": {
+    "topics": {
+      "WCAG and acceptance criteria": [
+        "WCAG provides guidance and testable success criteria for making web content accessible. Evaluating a product involves applicable criteria, meaningful user flows and both automated and human checks.",
+        "I plan accessibility checks during design and verify keyboard use, labels, focus and feedback in the implemented flow."
+      ],
+      "Keyboard navigation and focus": [
+        "Keyboard accessibility lets people operate controls without a pointer. Visible focus marks the current target, and logical focus order helps navigation. After a dynamic change, verify focus remains useful.",
+        "I complete critical tasks with the keyboard, watch where focus goes, and ensure every interactive control can be used without a mouse."
+      ],
+      "Screen readers and announcements": [
+        "Assistive technology uses accessibility tree information such as names, roles and states. Status regions can announce changes without moving focus when marked and updated appropriately.",
+        "I verify that the order confirmation and errors are announced and that form fields have understandable names."
+      ],
+      "Responsive and mobile testing": [
+        "Responsive design changes layout with available space. Device emulation approximates viewport, input and network conditions, while real devices reveal platform-specific behavior and assistive technology differences.",
+        "I test a narrow viewport and keyboard behavior, then validate key flows on a supported real device."
+      ],
+      "Localization and input formats": [
+        "Localization adapts content, number formats and directionality for the target user. A test verifies both rendering and the underlying value sent or stored after local formatting changes.",
+        "I test long translations, decimal conventions and dates with known fixture values, and confirm the stored amount stays correct."
+      ],
+      "Visual and automated accessibility checks": [
+        "Automated accessibility scans detect some measurable conditions. Visual regression compares rendered output against an approved reference under controlled settings. Human review is needed for task usability and the intent of wording.",
+        "I run automated checks for fast feedback and manually test priority journeys, including keyboard use and status announcements."
+      ]
+    },
+    "answers": {
+      "How would you test Order Desk without a mouse?": "Use Tab and Shift+Tab to visit controls in order, enter quantity, activate Place order, reach the row action and cancel. Observe focus, visible confirmation and recovery after cancellation.",
+      "Does a clean accessibility scan establish WCAG conformance?": "A scan covers a subset of conditions. Evaluate applicable success criteria with manual keyboard, assistive technology and content checks as well.",
+      "What should an error message do?": "Identify the field or action, describe what happened and how to recover, and be perceivable through the relevant accessibility mechanisms.",
+      "What can mobile emulation miss?": "Actual browser chrome, virtual keyboard behavior, real assistive technology, touch behavior, platform variations and performance under real device constraints.",
+      "How do you reduce false visual regression differences?": "Control browser, viewport, font loading, animations and test data. Compare focused regions and review intentional changes before updating baselines."
+    },
+    "example": {
+      "topic": "Keyboard navigation and focus",
+      "language": "text",
+      "note": "Run these checks in the supplied Order Desk UI. Note the browser, device or assistive technology and the result."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Performance objectives and workload models": [
+        "A performance objective sets an agreed expectation for latency, throughput or error rate under a defined workload. A workload model describes request types, arrival rates, concurrency, duration and data mix.",
+        "I agree on the critical operation and realistic load before comparing performance runs."
+      ],
+      "Latency, throughput and error rate": [
+        "Latency measures duration, throughput measures work per unit time and error rate measures the failed proportion. P95 estimates a duration at or below which about 95 percent of observations fall.",
+        "I report p95 with traffic, sample size and error rate so the team sees both speed and reliability."
+      ],
+      "Smoke, load, stress, spike and soak tests": [
+        "A performance smoke verifies the test itself at low load. Load targets expected usage, stress explores higher demand, spike tests sudden changes and soak tests look for degradation over time.",
+        "I start with a small smoke, then choose the load profile that matches the product risk and capacity question."
+      ],
+      "Checks, thresholds and measurement": [
+        "A check evaluates an observation such as response validity. A threshold evaluates collected metrics against a pass condition. In k6, failed checks should be paired with a threshold if they must fail the run.",
+        "I track both application correctness and latency, then make the acceptance criteria explicit in the threshold settings."
+      ],
+      "Reproducibility and bottleneck investigation": [
+        "A reproducible performance test controls version, topology, dataset and workload. Client and server evidence, including resource and dependency timings, helps explain a slowdown.",
+        "If p95 worsens, I compare the same workload and inspect service timing and resource saturation before naming a cause."
+      ],
+      "Reliability, recovery and resilience": [
+        "Reliability is consistent service behavior over time. Resilience is the ability to withstand or recover from disruptive conditions. Tests can check timeouts, safe retries, recovery and data consistency in a controlled environment.",
+        "I use a controlled dependency failure, watch the behavior degrade and recover, and verify no duplicate orders or lost updates."
+      ]
+    },
+    "answers": {
+      "What is the difference between p95 and average response time?": "Average summarizes all durations as a mean. P95 reveals a high-tail point. Include request count and error rate so a high percentile is interpretable.",
+      "What could make a system look faster while a load test is failing?": "Fast errors can lower aggregate response times. Inspect the success rate and distinguish successful transaction latency from failed request latency.",
+      "What belongs in a performance result report?": "Build, environment, workload, dataset, test duration, achieved traffic, percentile and error metrics, and observed bottlenecks or open questions.",
+      "When would you run a soak test?": "When you suspect gradual deterioration such as resource leaks, growing queues or running out of storage over normal operating time.",
+      "What makes a retry test meaningful?": "Use a controlled failure with a defined timeout and verify the allowed attempts, final outcome, elapsed time and absence of duplicate effects."
+    },
+    "example": {
+      "topic": "Checks, thresholds and measurement",
+      "language": "javascript",
+      "note": "Run this small k6 smoke against a local Order Desk process. Its latency threshold is illustrative and should be calibrated on the practice environment."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Authentication and authorization requirements": [
+        "Authentication establishes identity. Authorization determines whether that identity may perform an operation on a resource under the application's policy.",
+        "I review the permission matrix with the team and verify approved roles can access only the actions assigned to them."
+      ],
+      "Permission coverage with synthetic roles": [
+        "A role coverage matrix maps test identities and actions to intended outcomes. It supports repeatable verification of an application's documented permission behavior.",
+        "I create synthetic users for the specified roles and check expected allow and deny outcomes as part of release regression."
+      ],
+      "Input and safe error contracts": [
+        "Input validation checks required shape, bounds and types at an application boundary. Error contracts define usable information for clients while avoiding unnecessary internal or private data in results.",
+        "I verify invalid inputs produce a stable error and inspect response and artifacts for sensitive test fields."
+      ],
+      "Test environment and data minimization": [
+        "Test data minimization limits data to fields necessary to establish the scenario. Environment separation limits accidental impact on live systems and user data.",
+        "I use synthetic accounts and orders in the lab, and I record only the data needed to verify a result."
+      ],
+      "Secrets and artifact handling": [
+        "Secrets are credentials or keys granting access to systems. A secret management system limits distribution and rotation risk. Artifact handling includes access, redaction and retention policies.",
+        "I keep credentials in approved runtime configuration and review failed test artifacts before sharing them."
+      ],
+      "Secure development collaboration": [
+        "Security-minded quality work includes explicit security requirements, secure code and dependency review, verification and a process for resolving and retesting findings.",
+        "I agree on security acceptance criteria, track findings with owners and verify the intended fix through approved regression tests."
+      ]
+    },
+    "answers": {
+      "What is the difference between authentication and authorization?": "Authentication confirms identity. Authorization evaluates whether that identity may perform a specific action in the given context.",
+      "How would you test a new role feature?": "Ask for the expected permission matrix, use synthetic roles with clear fixtures, and verify both allowed and denied behavior for selected business operations.",
+      "What security details should be in a test artifact?": "Preserve the expected and observed behavior, build and relevant timestamps. Use test IDs and omit tokens, credentials and unnecessary identifiers.",
+      "What if an error response includes internal information?": "Document the affected response and the expected public error contract, minimize captured content, report through the agreed channel and verify the corrected output.",
+      "Why use synthetic data for QA?": "It gives stable expected outcomes and reduces exposure of actual users. Use realistic shapes and distributions when those matter to the test."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Release checklist and go or no-go evidence": [
+        "Release readiness is a decision based on acceptability of remaining risk alongside operational readiness. Test output contributes evidence such as critical scenario results and known gaps.",
+        "I give the release owner the covered risks, unresolved issues, consequences and my recommendation with evidence."
+      ],
+      "Metrics with clear denominators": [
+        "QA metrics quantify aspects of testing and outcomes. Define numerator, denominator, time window, exclusions and the decision the measure will inform to avoid misleading comparisons.",
+        "I report critical coverage and first-run failures beside overall pass rate, then explain scope and what was skipped."
+      ],
+      "Fix verification and release traceability": [
+        "Release traceability records the build, feature configuration, data and environments covered by evidence. Fix verification confirms a known failure no longer occurs under the intended conditions.",
+        "I record which deployable build I tested and repeat critical checks when a changed dependency or flag alters behavior."
+      ],
+      "Post-release smoke and escalation": [
+        "Post-release verification checks critical behavior and monitored health after deployment. An escalation path gives responsibility for investigating and resolving deviations.",
+        "I confirm key monitoring and safe smoke outcomes after release and contact the named owner when a key indicator deviates."
+      ],
+      "Risk communication and quality reports": [
+        "A quality report communicates evidence, incomplete scope, open defects and a recommended next step. Its audience may include both technical and business stakeholders.",
+        "I present the effect on users, what evidence I have and who owns the decision, using detailed traces only where helpful."
+      ],
+      "Continuous improvement and feedback": [
+        "Continuous improvement uses feedback from incidents, escaped defects, execution data and retrospectives to refine processes. Actions need owners and measurable follow-up.",
+        "After an escaped defect, I ask why our process missed its condition and add a focused check and a preventive change."
+      ]
+    },
+    "answers": {
+      "How would you explain a 98 percent pass rate with a failed checkout case?": "Call out checkout severity and exposure first, then explain the denominator and failures. Recommend a decision based on business risk and available mitigation.",
+      "How do you report a blocked test?": "Record the blocked scenario, missing prerequisite, owner, impact on coverage and planned next check. Keep its result distinct from a product pass or failure.",
+      "What makes a quality metric actionable?": "A clear definition, comparable time window and owner. It should change an investigation, test investment or release decision.",
+      "What should happen if a canary shows order duplication?": "Confirm the signal with controlled evidence, notify the release and service owners, apply the agreed rollback or mitigation and validate downstream state afterward.",
+      "What is effective prevention after an escaped defect?": "Identify the omitted condition, add a targeted check where it can detect the issue early and verify whether the process change prevents similar cases."
+    },
+    "example": {
+      "topic": "Risk communication and quality reports",
+      "language": "text",
+      "note": "Write a release summary with an explicit decision, evidence and owner. The figures below illustrate a local practice run."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Test portfolio scope": [
+        "A QA portfolio shows how a candidate identifies product risks, chooses checks, reports findings and builds repeatable evidence. Clear assumptions and setup make the work reviewable.",
+        "I show my risk map, high-value manual cases, automated checks and a short report with known gaps."
+      ],
+      "Order Desk project narrative": [
+        "A project walkthrough connects a user risk to a test design, execution evidence and a business decision. The Order Desk lab provides controlled HTTP and UI behavior plus a separate seeded SQL audit fixture.",
+        "I describe the order flow, show how I test repeated submissions and use the ledger fixture to demonstrate data reconciliation."
+      ],
+      "Live test design exercises": [
+        "A live design exercise evaluates how a candidate obtains requirements and covers meaningful risks under time constraints. It helps to organize conditions, data, expected results and cross-layer observations.",
+        "I ask what success means and what can go wrong, then name a few high-risk cases I can execute and validate."
+      ],
+      "Automation interview walkthrough": [
+        "An automation walkthrough demonstrates a scenario from prerequisites through actions and checks. Discuss why the chosen test level and wait conditions match the behavior.",
+        "I show that a repeated create returns one identity, then read the list to prove the effect occurred once."
+      ],
+      "Behavioral stories and collaboration": [
+        "A behavioral response relates a real situation, responsibility, actions and results. Evidence can include a resolved ambiguity, a stable regression check or improved diagnosis time.",
+        "I give a specific example of my contribution, how I worked with others and what changed as a result."
+      ],
+      "Resume claims and learning plan": [
+        "A strong claim connects work to evidence, such as verified cases, reduced repeated setup or a demonstrated defect boundary. Unsupported estimates undermine a technical conversation.",
+        "I cite repeatable counts, include the test scope and explain where I want to extend coverage next."
+      ]
+    },
+    "answers": {
+      "How do you introduce your QA portfolio in a minute?": "State the product and main user risk, show your test selection, then point to one strong automated check, one defect or evidence example and remaining scope.",
+      "Design quick tests for a checkout action. Where do you start?": "Clarify payment, quantity, inventory, duplicate click and order status rules. Cover an important successful path, boundaries and risks such as repeated requests.",
+      "What would you say if you found a defect late in a release?": "Explain impact, affected segment, evidence and possible mitigation. Provide a recommendation to the decision owner and follow up on the outcome.",
+      "How do you show you understand testing beyond tooling?": "Connect a business risk to requirements, test data, expected behavior and evidence. Explain coverage choices, gaps and why a particular test level is effective.",
+      "What is a measurable portfolio result you can defend?": "For example, report a reproducible test count and the covered risks, plus whether the supplied defect examples were detected. State the environment and scope when discussing results."
+    }
+  }
+}

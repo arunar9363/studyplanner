@@ -2,6 +2,9 @@ import aiEngineer from './handbook-ai-engineer.json' with { type: 'json' }
 import fullStack from './handbook-ai-full-stack-engineer.json' with { type: 'json' }
 import javaEngineer from './handbook-java-software-engineer.json' with { type: 'json' }
 import dataAnalyst from './handbook-data-analyst.json' with { type: 'json' }
+import dataEngineer from './handbook-data-engineer.json' with { type: 'json' }
+import qaEngineer from './handbook-qa-engineer.json' with { type: 'json' }
+import devopsCloudEngineer from './handbook-devops-cloud-engineer.json' with { type: 'json' }
 import { TUTOR_CODE_EXAMPLE_META } from './handbookTutor.js'
 
 const handbookContent = new Map([
@@ -21,6 +24,9 @@ const handbookContent = new Map([
   }],
   ['Java Software Engineer', javaEngineer],
   ['Data Analyst', dataAnalyst],
+  ['Data Engineer', dataEngineer],
+  ['QA Engineer', qaEngineer],
+  ['DevOps / Cloud Engineer', devopsCloudEngineer],
 ])
 
 const javascriptAnswers = new Map([

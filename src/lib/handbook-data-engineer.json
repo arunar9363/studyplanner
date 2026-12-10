@@ -1,0 +1,792 @@
+{
+  "s1": {
+    "topics": {
+      "Role and consumers": [
+        "A data engineer builds and operates the systems that move, transform and publish data for consumers. Reliable delivery and clear ownership matter alongside job completion.",
+        "I start with the consumers and promises the data must meet, then design the source-to-destination flow around them."
+      ],
+      "Grain and identity": [
+        "Grain defines the unit represented by a record. A stable identifier establishes whether two records represent separate events or repeated delivery of the same event.",
+        "I declare the grain and the idempotency key before writing transforms or designing joins."
+      ],
+      "Contracts and schema": [
+        "A data contract describes the producer's promised shape and semantics and the checks consumers rely on. Syntax alone does not capture units, grain or eligibility.",
+        "I version breaking changes and document field semantics, owner and validation at the boundary."
+      ],
+      "Batch versus streaming": [
+        "Batch handles a bounded collection at scheduled or triggered times. Streaming processes an ongoing event source and usually needs attention to ordering and state.",
+        "I pick the simplest pattern that fits the required freshness and show how failures or late arrivals recover."
+      ],
+      "Service objectives": [
+        "A service-level indicator is a measurable property, while an objective states the expected target over a period. A table can be reachable and still be stale or incomplete.",
+        "I measure both pipeline lag and consumer-visible quality, with a practical alert threshold and owner."
+      ],
+      "Replay and reproducibility": [
+        "Replay reprocesses a saved input or range. Repeatability depends on versioned logic, identifiable source data and predictable writes.",
+        "I keep approved raw inputs and make replay an ordinary workflow rather than a manual repair."
+      ]
+    },
+    "answers": {
+      "How does data engineering differ from data analysis?": "Data engineering delivers trustworthy and timely datasets through pipelines, storage and operations. Data analysis uses those datasets to answer questions, explain drivers and support decisions.",
+      "What do you ask before choosing a pipeline architecture?": "Ask who consumes the data, required freshness, acceptable loss and downtime, data volume and update pattern, tenancy, recovery needs and operating constraints.",
+      "Give an example of a data product contract.": "An order fact can promise one row per completed order, a stable order ID, UTC reporting rules, nullable fields, monetary units, versioning and a freshness target. Test those promises at publication.",
+      "Can a successful job still violate a freshness objective?": "Yes. It may have read an old extract or processed only part of an interval. Measure the newest complete published interval and reconcile expected volume independently of scheduler status.",
+      "When would you choose a scheduled batch instead of streaming?": "Use batch when updates within the schedule meet the consumer need and replay or reconciliation benefits from bounded inputs. Add streaming when event-driven latency is material enough to justify its state and recovery costs."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Filtering and temporal boundaries": [
+        "A filter defines which rows enter a transform. A half-open interval composes adjacent windows without double-counting the shared endpoint.",
+        "I parameterize the interval explicitly and test records exactly at the start and end."
+      ],
+      "Join cardinality and grain": [
+        "A join multiplies a row when there are multiple matching records. Filters on optional right-side values can change the meaning of a left join.",
+        "I verify uniqueness on the intended one side and reconcile key counts and measures after the join."
+      ],
+      "NULLs, casting and division": [
+        "NULL represents missing or unknown information. SQL predicates can evaluate to unknown and many aggregates ignore NULLs, so defaults and casts carry business meaning.",
+        "I use explicit NULL handling and check inputs before casting or filling missing data."
+      ],
+      "Aggregation and facts": [
+        "Aggregation changes the result grain. Adding line values to a table with duplicated line IDs inflates the output even if the GROUP BY is syntactically valid.",
+        "I stage child totals first, then aggregate at the intended grain and verify the financial identities."
+      ],
+      "CTEs and transform stages": [
+        "A common table expression names an intermediate result in one statement. It makes steps easier to review and test without guaranteeing performance.",
+        "I give each transform step a clear grain and inspect intermediate rows to localize failures."
+      ],
+      "Set operations and integrity": [
+        "Set operations combine query results; UNION deduplicates identical rows and UNION ALL preserves them. Quality logic should use explicit identity rather than remove arbitrary duplicates.",
+        "I define the event identity and write a targeted key check instead of using DISTINCT to hide fanout."
+      ]
+    },
+    "answers": {
+      "How would you find orders with no valid customer record?": "Use NOT EXISTS from orders against customers by customer_id. Check whether a missing customer_id is a contract violation or an allowed anonymous case before reporting it.",
+      "Why use a half-open timestamp window?": "The same boundary can be the exclusive end of one run and the inclusive start of the next. This avoids overlap and includes all timestamps before the next boundary regardless of precision.",
+      "Why can summing after a join change revenue unexpectedly?": "A line may match multiple refund or history rows, multiplying the line's amount. Aggregate child facts to the same grain first and compare before-and-after control totals.",
+      "What is the difference between COUNT(*) and COUNT(column)?": "COUNT(*) counts all result rows. COUNT(column) counts only rows where that expression is non-null.",
+      "When is UNION ALL preferable in ingestion?": "Use it when every input record is significant or when you will deduplicate by an explicit event key later. UNION only removes rows with identical selected values."
+    },
+    "example": {
+      "topic": "Aggregation and facts",
+      "language": "sql",
+      "note": "Aggregate refunds at line grain before joining. The left join keeps completed lines without refunds and cannot multiply them."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Windows and deterministic deduplication": [
+        "Window functions compute over related rows without reducing the grain. Deduplication ranks multiple versions of a key and selects an authoritative one.",
+        "I define the winner from source semantics and use a stable final tie-breaker so replays are deterministic."
+      ],
+      "Incremental merge patterns": [
+        "An incremental merge applies identified changes to an existing target at a declared key. Multiple source rows for one key can make an upsert ambiguous.",
+        "I reduce to one valid change per key and guard against overwriting newer data with an older delivery."
+      ],
+      "Date spines and rolling logic": [
+        "A date spine ensures one reporting row exists for each date before calculating consecutive periods. A window row frame follows row count, not elapsed calendar time.",
+        "I fill missing calendar periods under a documented policy before computing rolling or offset metrics."
+      ],
+      "Execution plans and statistics": [
+        "An execution plan shows the physical operations chosen by the optimizer. Cardinality estimates influence access paths and join order.",
+        "I compare predicted and observed work before adding an index or changing query structure."
+      ],
+      "Indexes, pruning and pushdown": [
+        "Indexes can find rows within a table; pruning skips irrelevant partitions or files; pushdown applies supported filters before loading all rows.",
+        "I confirm the plan actually avoids I/O and match the optimization to the engine and access pattern."
+      ],
+      "Resource and correctness trade-offs": [
+        "Query performance depends on data distribution, intermediate row counts and available memory. An optimization can be incorrect if it changes the intended grain or eligible records.",
+        "I validate results on known cases, then compare runtime, read volume and resource usage under representative load."
+      ]
+    },
+    "answers": {
+      "What makes a deduplication rule deterministic?": "Choose an ordered set of fields that uniquely breaks ties, such as a trusted event version, source commit position and ingest ID. If source semantics are ambiguous, surface the conflict.",
+      "Why can MERGE fail when the input only has a few duplicate rows?": "More than one source row may match the same target key, so the requested update is ambiguous. Validate or deduplicate the source before applying the merge.",
+      "Why might an index make a batch load slower?": "Every affected row can require index maintenance and possibly more I/O. Use indexes that serve real read paths or integrity requirements and measure the write cost.",
+      "What can cause EXPLAIN estimates to differ from measured rows?": "Stale or insufficient statistics, correlated columns, skewed values or predicates the estimator cannot model well. Compare actual rows at the first large discrepancy.",
+      "When is a seven-row frame different from a seven-day window?": "It means seven records in order. Build one row per calendar day, or use a supported interval frame, if missing or repeated dates would otherwise change the time window."
+    },
+    "example": {
+      "topic": "Windows and deterministic deduplication",
+      "language": "sql",
+      "note": "The highest event version wins. A stable ingest ID resolves ties so a retry chooses the same record."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Functions, types and configuration": [
+        "A pipeline function turns a known input into a predictable output. Configuration supplies environment-dependent choices such as paths and run intervals without hard-coding them.",
+        "I keep transformations testable and pass the input, parameters and dependencies explicitly."
+      ],
+      "Streaming input and schema checks": [
+        "Streaming input yields records in bounded memory; schema checks turn text into typed fields and distinguish rejected values from valid nulls.",
+        "I validate required columns and types before publishing and preserve enough context to explain rejected rows."
+      ],
+      "Structured logging and errors": [
+        "Structured logs record named fields so a failure can be traced across data sources and retries. A typed error gives callers a useful recovery choice.",
+        "I distinguish transient failures from data errors and log run context without exposing the source payload."
+      ],
+      "Retries and rate limits": [
+        "Retries repeat operations after recoverable failures, while backoff spreads retries over time. Error classification and idempotency are necessary to make them safe.",
+        "I retry transient faults within a deadline and check whether a previous attempt could have written successfully."
+      ],
+      "Memory and throughput": [
+        "Working set size includes inputs, outputs and intermediate copies. Chunking bounds memory, while excessive concurrency can overload a source.",
+        "I measure I/O and CPU, then use a bounded chunk or worker count instead of loading every record."
+      ],
+      "Testing and packaging": [
+        "A reproducible pipeline includes code, dependencies, configuration and input assumptions. Tests establish deterministic expectations for a sample.",
+        "I run the normal entry point from clean inputs and record versions and controls for each deployment."
+      ]
+    },
+    "answers": {
+      "How would you read a file larger than RAM?": "Iterate records or use bounded chunks, compute incremental summaries or write staged results, and avoid accumulating all outputs in a list. Verify memory with a representative file.",
+      "Which errors should an ingestion job retry?": "Retry temporary I/O faults, rate limits and suitable upstream errors within a budget. Fail or quarantine invalid data and configuration errors until the cause is addressed.",
+      "How do you keep a Python transformation testable?": "Keep pure transformation logic separate from network and database adapters. Pass typed input and expected configuration and check results on small boundary cases.",
+      "What metadata do you log for a run?": "Log run ID, input version and range, row counts, rejects, duration, outcome and error class. Redact sensitive row content, credentials and personal details.",
+      "How do you handle partial behavior when a file contains invalid rows?": "Choose a contract: fail all required records, or keep valid rows and quarantine rejects with a reason. Reconcile accepted and rejected counts and make the result visible to consumers."
+    },
+    "example": {
+      "topic": "Streaming input and schema checks",
+      "language": "python",
+      "note": "The generator validates required headers and typed fields on completed rows. Create orders.csv using the project export command."
+    }
+  },
+  "s5": {
+    "topics": {
+      "OLTP and analytical workloads": [
+        "Operational databases persist current business state through many small writes. Analytical systems optimize larger reads, aggregates and reusable historical models.",
+        "I choose storage for the workload and avoid putting unpredictable reporting scans on a busy transactional store."
+      ],
+      "Keys, constraints and indexes": [
+        "Keys identify and relate records, constraints enforce invariants, and indexes create additional access paths with storage and write cost.",
+        "I put important integrity rules in the database and add indexes for demonstrated query patterns."
+      ],
+      "Transactions and isolation": [
+        "A transaction groups operations as one unit. Isolation governs what concurrent operations can observe, and MVCC can give readers a snapshot of prior committed versions.",
+        "I place related updates in one transaction and choose isolation or atomic writes to protect the invariant."
+      ],
+      "Replication and recovery": [
+        "Replication copies changes for availability or read scaling. Backups and restore procedures provide a separate recovery path and must be tested.",
+        "I check replica lag and restore evidence and state acceptable data loss and time to recover."
+      ],
+      "Write-ahead logs and changes": [
+        "A write-ahead log records changes before corresponding data pages need to be written. Log-based change capture can stream committed database changes to downstream consumers.",
+        "I monitor replication or capture lag and ensure source log retention can survive temporary consumer downtime."
+      ],
+      "Safe extraction patterns": [
+        "Extraction reads should have a consistent boundary and avoid disrupting normal application traffic. A replica can help, but it may return stale data.",
+        "I define freshness and consistency requirements before choosing a source, replica or change stream."
+      ]
+    },
+    "answers": {
+      "Why use a transaction to write warehouse data and its checkpoint?": "It prevents a failed load from advancing the checkpoint without its rows or publishing rows with stale progress. If stores differ, use recovery state and idempotent reconciliation.",
+      "What is MVCC?": "Multi-version concurrency control represents several row versions so a reader can see a consistent snapshot while other transactions change data. Visibility and conflicts depend on the isolation mode.",
+      "Can a replica replace backups?": "Replication can propagate accidental deletes and corrupt updates, so a replica is not enough for historical recovery. Retain backups or recovery logs and test restores separately.",
+      "What is the difference between RPO and RTO?": "RPO bounds how much recent data loss the business can tolerate. RTO bounds how long restoration can take. The pair guides backup and failover design.",
+      "How would you offload a large extract from a transactional source?": "Use a consistent snapshot on a suitable replica when lag is acceptable, or log-based extraction for continuing changes. Bound concurrency and monitor production impact."
+    },
+    "example": {
+      "topic": "Transactions and isolation",
+      "language": "sql",
+      "note": "The conflict handler keeps one row per order ID. Add a source-version predicate when older deliveries can arrive after newer ones."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Grain, facts and measures": [
+        "A fact table records measurements at a declared grain. Some values sum across most dimensions, while balances, ratios and distinct counts require special rules.",
+        "I write the grain and aggregation rules before creating a fact table or a metric layer."
+      ],
+      "Star schemas and dimensions": [
+        "A star schema keeps facts at their natural grain and links reusable dimensions for filters, grouping and historical context.",
+        "I design one-to-many dimension relationships and reconcile key coverage and totals across joins."
+      ],
+      "Slowly changing dimensions": [
+        "Type 1 overwrites an attribute, while Type 2 retains versions with effective intervals. Historical facts join to the version valid at their event date.",
+        "I select a history policy from business requirements and test for overlapping dates and unresolved keys."
+      ],
+      "Warehouse physical organization": [
+        "A warehouse organizes data to serve large scans and joins efficiently. Physical layout can help queries skip data and reduce movement.",
+        "I organize tables around common filters and joins and confirm the improvement through query plans and scan metrics."
+      ],
+      "Model layers and data contracts": [
+        "Layering separates capture fidelity from cleaning and business semantics. Contracts make the output grain and valid values explicit for downstream consumers.",
+        "I keep raw inputs replayable and publish stable marts with documentation and validation."
+      ],
+      "Rollups and serving": [
+        "A rollup stores precomputed results at a coarser grain. It can speed reads while adding staleness risk and limiting detail.",
+        "I use rollups when measured query load justifies them and keep the base facts as the authoritative source."
+      ]
+    },
+    "answers": {
+      "What grain would you choose for a retail sales fact?": "Use one row per order line to retain product and quantity detail. Build a separate order-level fact or summary for order counts, and aggregate refunds to line grain before joining.",
+      "How do Type 1 and Type 2 dimensions differ?": "Type 1 replaces an attribute with the current value. Type 2 adds a dated historical version, typically with a surrogate key, so reporting can recover the attribute at event time.",
+      "Why is inventory a semi-additive measure?": "A snapshot can often be summed across products or locations at an instant, but summing it over dates double-counts the same stock. Use ending or average inventory as defined.",
+      "When is a surrogate key helpful?": "Use it to identify a warehouse dimension version independently of an external system key, especially for Type 2 history or multiple source systems.",
+      "What do you do when a fact arrives before its dimension?": "Hold it for resolution or use a documented unknown placeholder and reconcile later. Keep the source business key and avoid silently dropping valid facts."
+    },
+    "example": {
+      "topic": "Star schemas and dimensions",
+      "language": "sql",
+      "note": "The query builds a monthly report from one-row-per-order data. Net sales are additive across months; distinct customers across months need a fresh distinct count."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Extract patterns and source load": [
+        "Batch ingestion copies a bounded source interval into controlled storage. The extraction method must honor source capabilities and downstream recovery needs.",
+        "I pick full or incremental loads by volume and change behavior, and verify that extraction does not disrupt source traffic."
+      ],
+      "API pagination and retry": [
+        "Pagination breaks a large API result into pages. Stable cursors or keyset boundaries are safer than offset paging when records can change.",
+        "I persist progress only after durable writes, and treat invalid or repeated cursors as recoverable failures with diagnostics."
+      ],
+      "Watermarks and late updates": [
+        "An ingestion watermark records how far extraction has progressed. It is distinct from the event-time watermark used to manage streaming state.",
+        "I advance the watermark after a validated commit and use a bounded overlap with deduplication for late source updates."
+      ],
+      "Idempotent loading": [
+        "An idempotent load can repeat the same input without changing the published outcome again. The method must account for duplicates and stale updates.",
+        "I choose partition replacement for complete snapshots and key-based merge for partial change sets."
+      ],
+      "Raw preservation and quality gates": [
+        "A landing layer preserves the evidence needed to reproduce a load. Staging and validation isolate errors before data reaches consumers.",
+        "I publish validated partitions only after reconciling source, landed, staged and rejected counts."
+      ],
+      "Backfills and late data": [
+        "A backfill processes previously missed or corrected historical intervals. It must not depend on the current wall clock or erase unrelated data.",
+        "I plan a bounded backfill, rebuild only affected outputs and compare control totals before and after."
+      ]
+    },
+    "answers": {
+      "How do you prevent duplicate rows if a job retries after writing?": "Use stable keys or atomic interval replacement, and record progress only when the target commit succeeds. A repeated delivery should produce the same target contents.",
+      "What are common problems with updated_at alone as a watermark?": "Several rows can share a timestamp, clocks can drift and a late update can fall behind the saved boundary. Use a stable tie-breaker and an overlap or log-based capture as appropriate.",
+      "How do you respond to HTTP 429 during ingestion?": "Honor Retry-After when provided, use bounded backoff with jitter, limit concurrency and preserve the last committed checkpoint. Do not advance past an incomplete page.",
+      "When is a full refresh appropriate?": "Use it for small sources, initial bootstrap or when incremental semantics are unavailable and snapshot replacement meets freshness and cost needs. Validate data before swapping it in.",
+      "How do you handle records received after the reporting partition has closed?": "Identify the source event and affected partition. Reprocess that bounded scope, deduplicate against already delivered events and notify consumers if final totals changed."
+    },
+    "example": {
+      "topic": "API pagination and retry",
+      "language": "python",
+      "note": "Continue until the source explicitly has no next cursor. Repeated cursors are a contract error rather than a reason to loop forever."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Full snapshots and polling": [
+        "A snapshot shows visible rows at a point in time. Polling can find updates by a column but cannot usually infer removal unless deletes are logged or compared against a full snapshot.",
+        "I choose snapshots when bounded comparisons suffice and log-based CDC when ordered updates and deletes matter."
+      ],
+      "WAL, log positions and connectors": [
+        "CDC converts changes from a database into downstream events. A saved source position helps the connector resume, while lag can require the database to retain log segments.",
+        "I monitor source retention and connector lag and verify that recovery can resume without missing committed changes."
+      ],
+      "Initial load and cutover": [
+        "A CDC bootstrap usually starts with current rows, then applies change events after a captured boundary. The snapshot and stream must share a consistent handoff.",
+        "I document the snapshot boundary and test updates that happen during the snapshot so they are neither missed nor applied twice."
+      ],
+      "Update, delete and ordering semantics": [
+        "CDC events describe inserts, updates and deletes with metadata identifying order. Tombstones and delete markers can have distinct meanings depending on the platform.",
+        "I apply deletes explicitly and use source versions or ordered positions to reject older changes."
+      ],
+      "Consumers and deduplication": [
+        "Delivery guarantees are end-to-end only when source, transport and sink agree. A replay can repeat a change even if transport avoids duplicates in one segment.",
+        "I use event identities and durable target commits so repeated or out-of-order delivery cannot corrupt the projection."
+      ],
+      "Schema evolution and operational recovery": [
+        "CDC pipelines depend on source schemas and retained history. A breaking change or missing log segment can require consumer coordination or rebootstrap.",
+        "I version data contracts and test how to recover from schema mismatch or an expired source position."
+      ]
+    },
+    "answers": {
+      "What is CDC and when would you choose it over a daily dump?": "CDC captures inserts, updates and deletes as changes, usually from a database log. Use it when low latency, incremental load efficiency or delete visibility justifies operating a continuing stream.",
+      "How do you prevent losing changes during the initial snapshot?": "Capture a consistent snapshot and a matching source position, then resume changes from the correct boundary. Make the sink tolerant of overlap and prove the transition with tests.",
+      "What can happen if a replication slot falls far behind?": "Required WAL may accumulate on the source and consume disk. Monitor lag and retention and define when to pause, recover or rebuild the consumer.",
+      "How do you handle a delete event after a newer update already arrived?": "Apply changes in a trusted per-entity sequence. Compare the incoming version with the last applied one before deleting or overwriting current state.",
+      "What is the difference between a source position and a business timestamp?": "A source position locates a change within a log or stream. A business timestamp describes when the event happened. Neither should automatically replace the other."
+    },
+    "example": {
+      "topic": "Update, delete and ordering semantics",
+      "language": "json",
+      "note": "A simplified Debezium-style update envelope. The prior full row can be unavailable under the source replica identity settings."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Row-oriented exchange formats": [
+        "Row-oriented formats group fields by record. Text formats are convenient to exchange but require explicit parsing, while Avro commonly pairs records with a writer schema.",
+        "I choose an interchange format based on compatibility and validation, then preserve encoding, delimiter and schema information."
+      ],
+      "Columnar storage": [
+        "A columnar file organizes values by column so scans can read only required fields. Encodings, compression and metadata can reduce I/O for suitable queries.",
+        "I prefer columnar files for repeated scans that need only a few columns, after verifying the consuming engines support them."
+      ],
+      "Object storage layout": [
+        "Object storage holds addressable files or blobs. Prefixes organize keys but usually do not behave like database transactions or filesystem directories.",
+        "I write immutable staged objects and commit publication through a manifest, table format or validated handoff."
+      ],
+      "Partitioning and small files": [
+        "Partitioning groups records by a key or transform so readers can prune work. Too many tiny partitions or files can overwhelm listing and scheduling.",
+        "I start with a common time grain, check query patterns and compact small files when metrics show overhead."
+      ],
+      "Schema and versioning": [
+        "File schemas describe how values are encoded. Readers can disagree on casts, time zones, nullability or field mapping even if they can open the file.",
+        "I publish a compatibility policy and validate reading representative old and new files together."
+      ],
+      "Costs and retention": [
+        "Storage cost includes more than bytes kept. Listing, scanning, movement and retaining historical copies can dominate at scale.",
+        "I measure actual scanned bytes and choose retention based on restore needs, privacy and consumer access."
+      ]
+    },
+    "answers": {
+      "When would you prefer Parquet to CSV?": "Use Parquet for repeated analytical scans where column pruning, typed fields and compression matter. CSV can be simpler to exchange or inspect manually.",
+      "Is a Parquet folder a transactional table?": "No. Parquet describes individual files. Concurrent updates, snapshots and atomic publication require additional table metadata or a controlled publication protocol.",
+      "Why are too many small files a problem?": "Each file can require listing, opening, metadata reads and task scheduling. This overhead may dominate even when data volume is low.",
+      "How do you choose a partition key?": "Use a frequent filter with manageable cardinality, often a date. Verify that pruning works for real queries and that the write rate does not create fragmented files.",
+      "What should you record when ingesting CSV from a new source?": "Record encoding, delimiter, quote and escape rules, header, null representations, date format and schema. Validate representative rows before accepting the feed."
+    },
+    "example": {
+      "topic": "Object storage layout",
+      "language": "python",
+      "note": "Spark reads the exported practice CSV, casts IDs and dates explicitly, and writes selected columns to partitioned Parquet. Use a dedicated lab output path."
+    }
+  },
+  "s10": {
+    "topics": {
+      "DAGs and dependencies": [
+        "A directed acyclic graph defines task dependencies without loops. An orchestrator schedules work and records state, while the processing engine performs the heavy computation.",
+        "I make dependencies reflect the data flow and send location or control metadata between tasks instead of large result sets."
+      ],
+      "Data intervals and logical dates": [
+        "A scheduled run represents a data range. Reproducible tasks read and write that range explicitly rather than consult the current time for business logic.",
+        "I use run intervals for query dates and partitions, so a delayed or repeated run processes the same intended data."
+      ],
+      "Retries, sensors and pools": [
+        "Retries handle short-lived failures; waiting tasks observe a condition before proceeding. Concurrency controls limit competing operations on the same resource.",
+        "I keep waits bounded, use pools or limits and avoid busy loops that occupy workers."
+      ],
+      "Catchup and backfills": [
+        "Catchup and backfill can create runs for earlier intervals. Running many historical intervals at once may compete with current production jobs.",
+        "I pass an explicit range, bound concurrency, validate a pilot interval and watch the source and downstream effects."
+      ],
+      "Idempotent task boundaries": [
+        "A task can fail after an external write but before it records success. Retry-safe tasks produce the intended state again after partial failure.",
+        "I commit at logical boundaries and verify duplicate execution by deliberately repeating a test run."
+      ],
+      "Scheduling observability": [
+        "Scheduler health tells whether work starts and completes; data checks determine whether outputs are usable and current.",
+        "I alert on delayed or incomplete publication and add run context so on-call staff can recover quickly."
+      ]
+    },
+    "answers": {
+      "What should an Airflow DAG orchestrate?": "Use the DAG to define dependencies, schedules, retry rules and small metadata exchanges. Push large transforms to the appropriate engine and store results in managed storage.",
+      "Why avoid using the current time to choose the input partition?": "A retry or backfill may execute later and read a different interval. Pass the run's explicit data interval so the operation remains reproducible.",
+      "What happens if a task succeeds at writing and then crashes before acknowledging success?": "The orchestrator may retry it. Use a key-based write, validated partition replacement or another idempotent protocol so the repeated action cannot duplicate data.",
+      "How would you backfill three months safely?": "Identify affected intervals, use a small test backfill, cap concurrency, choose versions and reconciliation controls, and protect current jobs from resource contention.",
+      "Why should you avoid passing large DataFrames through XCom?": "XCom is intended for small task messages in common setups. Store the dataset in appropriate shared storage and pass a location and metadata."
+    },
+    "example": {
+      "topic": "DAGs and dependencies",
+      "language": "python",
+      "note": "In an Airflow 3 lab, set RETAIL_ORDERS_CSV to the exported orders.csv path available to the worker. Pass only the reporting interval between tasks and log the source count for that window."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Driver, executors and partitions": [
+        "The driver coordinates a Spark application, and executors run tasks over partitions. Task size and balance influence resource use.",
+        "I keep large results distributed, size partitions from the workload and diagnose work at the executor or stage level."
+      ],
+      "Lazy evaluation and plans": [
+        "Spark records transformations and normally evaluates them when an action needs a result. The optimizer chooses a physical implementation of the DataFrame operations.",
+        "I use explain and stage metrics to see which joins, scans and shuffles an action actually triggers."
+      ],
+      "Shuffles and skew": [
+        "A shuffle redistributes data between tasks, which can require network and disk. A concentrated key can overload one partition while others finish quickly.",
+        "I inspect the task duration distribution and choose targeted filtering, broadcast or a skew strategy based on sizes."
+      ],
+      "SQL, DataFrames and UDFs": [
+        "DataFrames expose column operations to Spark's optimizer. Custom functions may be necessary but can limit optimization or add cross-language overhead.",
+        "I prefer built-in Spark SQL expressions, declare types and use a custom function only for behavior the built-ins cannot express."
+      ],
+      "Partitioning and output files": [
+        "Execution partitions define units of compute, while table partitions organize stored files for pruning. They do not always need to match.",
+        "I size the distributed work independently from the persisted layout and check output file counts and sizes."
+      ],
+      "Performance and debugging": [
+        "Performance problems may arise from I/O, skew, driver collection, uneven task sizes or unnecessary recomputation. Caching adds memory pressure.",
+        "I diagnose from measurements, fix the largest bottleneck and compare both correctness and resource consumption."
+      ]
+    },
+    "answers": {
+      "Why might a Spark join be slow even with plenty of executors?": "Check whether one key causes skew, whether the join shuffles large sides, and whether tasks spill to disk. Adding executors does not automatically split one oversized partition.",
+      "When would you use a broadcast join?": "Use it when one eligible join side is small enough to fit safely in executor memory, avoiding a large shuffle of the other side. Verify the plan and memory under realistic data.",
+      "What happens when you call collect on a large DataFrame?": "It brings all results to the driver and can exhaust driver memory. Keep work distributed or collect a deliberately bounded or aggregated result.",
+      "What is the difference between execution and storage partitions?": "Execution partitions are chunks processed by Spark tasks. Storage partitions group files for organization and pruning. The number and boundaries do not need to be the same.",
+      "Why use built-in PySpark expressions before a Python UDF?": "Built-in expressions give Spark more information for planning and can avoid serialization across the Python and JVM boundary. Use UDFs when needed and profile them."
+    },
+    "example": {
+      "topic": "SQL, DataFrames and UDFs",
+      "language": "python",
+      "note": "Read the Parquet directory produced by the file-formats example. Spark can plan filters and column selection before the aggregation."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Topics, partitions and keys": [
+        "Kafka stores records in partitioned logs. Ordering is defined within a partition, and a key can route related events together under a stable partitioning scheme.",
+        "I choose keys based on the ordering requirement and evaluate uneven load before committing to the partition strategy."
+      ],
+      "Producers, acknowledgments and durability": [
+        "An acknowledgment confirms a requested durability condition. Producer idempotence can prevent duplicate log writes for certain retries within its supported conditions.",
+        "I configure durability and retry settings together and separate producer guarantees from consumer effects."
+      ],
+      "Consumers, groups and offsets": [
+        "A consumer group distributes partitions among its members. A committed offset records the next position to consume for that group and partition.",
+        "I commit progress after durable processing so recovery can replay work without silently skipping it."
+      ],
+      "Delivery semantics and transactions": [
+        "Delivery semantics describe whether records can be lost, retried or reflected exactly once within a defined system. Kafka transactions can coordinate Kafka writes and offsets, while external sinks need their own coordination.",
+        "I state exactly which operations a guarantee covers and design idempotence when the sink is outside that boundary."
+      ],
+      "Retention, compaction and recovery": [
+        "Retention controls how long log data is kept; compaction preserves later values for keys under its cleanup rules. The two serve different replay needs.",
+        "I size retention for recovery time and avoid treating a compacted topic as a complete historical audit."
+      ],
+      "Lag, schema and error policies": [
+        "Lag compares consumer progress with broker progress. A growing backlog may reflect capacity, bad records, unstable consumers or an unavailable sink.",
+        "I distinguish expected bursts from sustained lag and keep a replay plan for invalid events after repair."
+      ]
+    },
+    "answers": {
+      "Does Kafka guarantee order across a whole topic?": "Order is guaranteed within each partition, not globally across partitions. Use a suitable key to keep related events together and design consumers for concurrent partitions.",
+      "What happens if a consumer writes to a sink but crashes before committing its offset?": "The record can be read again after recovery. Use a stable event ID or appropriate transaction coordination to prevent duplicate effects.",
+      "Why can extra consumers fail to improve throughput?": "Within one group, a partition is processed by at most one active group member at a time. Excess consumers may sit idle, and skew or a slow sink can remain limiting.",
+      "How does compaction differ from normal retention?": "Time or size retention ages out log segments, whereas compaction keeps the latest known value for a key eventually, under cleanup and deletion rules. A compacted topic is not guaranteed to include every historical update.",
+      "When can you call a Kafka workflow exactly-once?": "Only within a documented boundary that combines the relevant writes and progress atomically or makes external effects equivalent. Kafka transactions alone do not protect arbitrary database or API calls."
+    },
+    "example": {
+      "topic": "Consumers, groups and offsets",
+      "language": "text",
+      "note": "The sequence assumes an idempotent external sink. Committing later can replay records after a crash, so the event ID must be handled safely."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Event time and processing time": [
+        "Event time describes the source occurrence, while processing time describes handling. Network and system delays can put arrival order out of event order.",
+        "I use event time for business windows and processing time to monitor latency and late delivery."
+      ],
+      "Windows and watermarks": [
+        "A window groups events by a time range. A watermark estimates progress in event time so the engine can release old state and determine how late input is handled.",
+        "I choose an allowed-lateness policy from observed data and explain what happens to events arriving after the retained window."
+      ],
+      "State and checkpoint recovery": [
+        "State stores information across events, such as running counts or deduplication keys. Checkpoints record progress and state needed for a query to recover.",
+        "I use durable checkpoints, plan state retention and verify restart compatibility before deploying a breaking change."
+      ],
+      "Streaming joins": [
+        "A stream join may need to retain rows from both sides while waiting for matching events. Time constraints and watermarks can limit state.",
+        "I bound the time range and test delayed or unmatched rows so the join cannot retain unlimited historical state."
+      ],
+      "Sinks, output modes and consistency": [
+        "Streaming modes define what is emitted as state changes. End-to-end reliability depends on the checkpoint, the supported sink and how repeated outputs are handled.",
+        "I choose a sink update strategy that matches the business grain and test crash recovery with duplicate input."
+      ],
+      "Backpressure and operations": [
+        "Backpressure occurs when input arrives faster than the pipeline can durably finish it. Continued backlog raises latency and retention risk.",
+        "I find the constrained stage, protect upstream and downstream systems and separate live recovery from historical replay."
+      ]
+    },
+    "answers": {
+      "What does a streaming watermark do?": "It represents progress through event time and lets a stateful operation bound retained state and late data handling. The exact emission and late-data guarantees depend on the framework and operator.",
+      "Can a watermark guarantee that late events never change numbers?": "No. Some late events can still be accepted within the allowed state window and may update results. Define the finalization policy and how very late corrections are surfaced.",
+      "What do you need beyond a checkpoint for safe external writes?": "The sink needs idempotent keys, write transactions or compatible transactional support. Test the case where output commits before the progress checkpoint does.",
+      "How would you bound a stream-to-stream join?": "Join on an identity and time range, configure watermarks and monitor state size. Handle unmatched rows and late records according to the output contract.",
+      "How do you investigate growing stream lag?": "Compare incoming and processed rates, partition skew, consumer restarts, state size and sink latency. Identify the first bottleneck before adding capacity or changing trigger intervals."
+    },
+    "example": {
+      "topic": "Windows and watermarks",
+      "language": "python",
+      "note": "In a Spark lab, create the JSON input directory and use a new, durable checkpoint path. This append query emits finalized windows as the watermark advances with new event-time data."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Lakes, warehouses and lakehouses": [
+        "A lake stores files for flexible use. A lakehouse applies managed table semantics such as snapshots and transactions to storage that is often shared by multiple engines.",
+        "I choose a store by supported workloads, table guarantees and operational effort, not the product label alone."
+      ],
+      "Table metadata, snapshots and commits": [
+        "Open table formats track the set of files and metadata that make up a logical table version. A commit changes the version visible to readers.",
+        "I publish through a table commit with an appropriate concurrency protocol instead of telling consumers to read an incomplete folder."
+      ],
+      "Schema and partition evolution": [
+        "Table formats may support schema or partition changes without rewriting all existing files, subject to engine and format capabilities.",
+        "I verify compatibility across the engines that read the table and test old snapshots before changing the layout."
+      ],
+      "Time travel and recovery": [
+        "Time travel queries a prior version if its metadata and referenced data remain available. Maintenance policies and external retention affect recoverability.",
+        "I align snapshot retention with recovery needs and keep independent backups where the risk requires them."
+      ],
+      "Compaction, expiration and delete files": [
+        "Maintenance reorganizes physical files or removes metadata and files no longer needed. It can improve reads but also consumes resources and changes available history.",
+        "I choose maintenance using metrics, protect active writers and readers and verify retention before dropping old data."
+      ],
+      "Format selection and interoperability": [
+        "Table formats differ in metadata representation and ecosystem behavior. Compatibility for scans does not imply every writer supports the same operations.",
+        "I test the reads, merges, deletes and maintenance my system needs on each chosen engine."
+      ]
+    },
+    "answers": {
+      "What is the difference between a Parquet file and an Iceberg or Delta table?": "Parquet stores columnar records. The table format maintains authoritative metadata about files, versions and commits so readers and writers can treat those files as one table.",
+      "Why do table formats use snapshots or a transaction log?": "They let readers identify a consistent committed table version and enable controlled changes, history and recovery according to the format's rules.",
+      "What does partition evolution change?": "It changes how new data is partitioned while compatible readers can still scan old layouts. It does not automatically rewrite all prior files into the new partition spec.",
+      "Why might good compaction improve query performance?": "Combining tiny files reduces listing, planning and open overhead. Keep useful partition predicates and respect the maintenance cost and concurrent operations.",
+      "Can you always query an old version of a lakehouse table?": "Only if the version metadata and its underlying files are still retained and readable. Snapshot expiry, cleanup or loss outside the table system can remove access."
+    },
+    "example": {
+      "topic": "Table metadata, snapshots and commits",
+      "language": "text",
+      "note": "This sketch separates new physical files from the logical table snapshot made visible to readers."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Sources, staging and marts": [
+        "dbt models transform existing datasets with versioned SQL. Sources and ref calls describe upstream inputs and relations in the dependency graph.",
+        "I keep staging close to source grain and give each reporting mart a documented grain and owner."
+      ],
+      "Materializations and costs": [
+        "Materialization determines whether the model persists query results or computes them when read. Different strategies trade storage, write work and downstream latency.",
+        "I choose materialization based on consumption pattern and measure freshness and compute costs."
+      ],
+      "Incremental model behavior": [
+        "An incremental model processes a subset of source data when possible. Correctness depends on the filter, write strategy and uniqueness of target keys.",
+        "I test that late updates are captured and document when a full refresh is needed."
+      ],
+      "Data tests and unit tests": [
+        "A data test checks assertions against actual materialized data. A unit test exercises SQL model behavior using supplied inputs and expected rows.",
+        "I test real model contracts and add fixture tests for tricky boundary and deduplication logic."
+      ],
+      "Documentation, lineage and review": [
+        "A lineage graph maps inputs to outputs. Reviews should account for dependencies, historical rebuild costs and downstream definition changes.",
+        "I review the affected model path, record business assumptions and verify the problem cases before release."
+      ],
+      "CI and promotion": [
+        "CI checks changes in an isolated environment, while promotion updates consumer-facing data under a controlled process. A successful build is only one release signal.",
+        "I require contract and data tests, test a preview and plan compatible rollout and backfill when definitions change."
+      ]
+    },
+    "answers": {
+      "What is the difference between a dbt source and ref?": "A source identifies an external input managed outside the model graph. ref identifies another dbt model or resource and creates a dependency while resolving the relation name.",
+      "What does unique_key do in an incremental model?": "For supported strategies, it identifies which target records should match incoming records during updates. It does not by itself enforce source uniqueness or guarantee healthy data.",
+      "How would you handle late updates in an incremental model?": "Reread a bounded overlap, deduplicate eligible source changes, and apply a merge or partition replacement suited to the adapter. Backfill older corrections explicitly.",
+      "How do data tests differ from unit tests in dbt?": "Data tests run assertions on built data such as uniqueness or allowed values. Unit tests check a model's SQL behavior on small controlled input fixtures and expected outputs.",
+      "When should you run a full refresh?": "Use it when historical logic changes, the incremental state is invalid or the affected range cannot be repaired safely. Assess cost, dependencies and rollback before rebuilding."
+    },
+    "example": {
+      "topic": "Incremental model behavior",
+      "language": "sql",
+      "note": "This example rereads a one-day overlap to capture delayed updates. Configure the incremental strategy for the adapter and test uniqueness of the merge key."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Data quality dimensions": [
+        "Data quality measures whether data is fit for intended use. Completeness counts expected data, uniqueness checks keys, validity checks allowed values, accuracy checks against a reliable reference, and timeliness compares availability with a deadline.",
+        "I define measurable checks at the dataset grain and agree with consumers on which failures block publication."
+      ],
+      "Freshness and volume": [
+        "Freshness measures how recently expected data arrived or was published. Volume monitoring compares row or file counts with expected bounds and can use baselines that account for weekdays and seasonality.",
+        "I alert on delivery and source freshness separately so an on-time job cannot hide stale input."
+      ],
+      "Schema and business rules": [
+        "Schema checks validate the shape and types of records. Business checks express domain invariants such as a refund remaining within the paid amount. Referential checks identify references to missing parent records.",
+        "I validate schemas at ingestion and financial rules before publishing the curated tables."
+      ],
+      "Reconciliation": [
+        "Reconciliation compares two representations of the same scope using an independent control. Useful controls include distinct key coverage, counts, sums and differences for individual business keys.",
+        "I use the same time window, filters and currency units on both sides. If totals disagree, I drill down to the affected keys."
+      ],
+      "Lineage and observability": [
+        "Lineage records which datasets and jobs produced an output. Observability combines signals such as freshness, schema, run status and counts to explain where a failure originated and who is affected.",
+        "Each published partition links back to its input and run, so an on-call engineer can reproduce it and notify the right consumers."
+      ],
+      "Incident triage and runbooks": [
+        "A data incident is an interruption or correctness problem that affects users of a dataset. A runbook specifies owners, diagnostic steps, containment, replay and verification for a known failure mode.",
+        "I identify affected outputs, pause unsafe publication, repair and replay the smallest range, then reconcile before telling consumers it is current."
+      ]
+    },
+    "answers": {
+      "A job is green but a dashboard is stale. What do you inspect?": "Compare publication time and latest source event with the deadline. Confirm the input manifest and expected partitions, then inspect the downstream refresh and cache separately.",
+      "What should block publication?": "Block on violations that make output unsafe, such as duplicated primary keys, unreadable schema or a financial control mismatch. Route tolerated invalid rows to quarantine if the data contract permits it and count them.",
+      "Why can matching row counts miss a bad load?": "Missing keys and unexpected keys can cancel each other. A join can also modify a value without changing the count. Reconcile key coverage, item-level values and financial totals.",
+      "How would you reduce false volume alerts?": "Use baselines by calendar pattern and business events, distinguish delayed from missing data and require sustained deviations where appropriate. Keep strict invariants separate from statistical alerts.",
+      "What evidence closes a data incident?": "Confirm affected partitions were rebuilt, independent controls pass and dependent jobs recovered. Record the affected range, cause, recovery steps and preventive action."
+    },
+    "example": {
+      "topic": "Reconciliation",
+      "language": "sql",
+      "note": "This check returns one row per missing source order or mismatched net amount in the selected run."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Compute and storage separation": [
+        "In a decoupled platform, durable storage persists independently of a compute cluster. Multiple supported engines can use the same data if format, catalog and access rules are compatible.",
+        "I choose storage for durability and access patterns, then size each compute workload for its latency and concurrency target."
+      ],
+      "Managed data platforms": [
+        "A managed data service runs some infrastructure on the provider's behalf. Users still design tables, access permissions, workload priorities and recovery. Charges can depend on scan volume, time or reserved capacity.",
+        "I pick the managed service that fits the team's operational capacity and test cost with representative queries before committing."
+      ],
+      "Cloud service mapping": [
+        "Cloud platforms offer object storage, workflow scheduling, streaming, compute, catalogs and analytical serving. Products can overlap in capabilities, so the same architecture pattern may map to different services.",
+        "I can describe S3, ADLS and Cloud Storage as landing options, then choose warehouse and compute tools based on workload and the existing platform."
+      ],
+      "Workload isolation and scaling": [
+        "Workload isolation sets separate resource limits, queues or compute pools for competing jobs. Scaling adjusts compute capacity or parallelism in response to workload size and latency requirements.",
+        "I isolate a large backfill from the dashboard SLA and apply concurrency limits before increasing compute."
+      ],
+      "Scan cost and file layout": [
+        "Analytical cost can include data scanned, storage, shuffle, idle compute and data transfer. Partition pruning and clustering can reduce scanned data when their keys match common queries.",
+        "I start from observed expensive queries and measure the effect of layout or filtering changes with the same inputs."
+      ],
+      "Capacity and recovery planning": [
+        "Capacity planning estimates resource needs under typical and peak load. Recovery point objective bounds tolerable data loss, while recovery time objective bounds acceptable restoration time.",
+        "I estimate source volume and peak rate, choose a recovery window, then test whether replay actually finishes within it."
+      ]
+    },
+    "answers": {
+      "When should I use a warehouse rather than a Spark job?": "A warehouse is a strong fit for SQL transformations and interactive queries over curated data. Spark makes sense when distributed code, specialized file transforms or large workloads need more execution control. Choose by workload and cost evidence.",
+      "What causes a query to scan too much data?": "Look for broad date ranges, unused columns, filters that fail to prune partitions and excessive small files. Use the query profile or dry run to confirm the cause.",
+      "How do you estimate initial sizing?": "Start with rows per day, average bytes per row, compression, peak arrival rate and retention. Measure expected query concurrency and runtime on representative data, including backfill load.",
+      "How do you stop backfills affecting a daily SLA?": "Use a separate pool or warehouse capacity with a concurrency limit, work in bounded partitions and monitor source quotas and downstream latency before increasing parallelism.",
+      "What changes between two clouds with the same architecture?": "Service APIs, identity, permissions, catalog interoperability, zone behavior, cost units and observability differ. Keep domain contracts portable and prove provider-specific recovery and access behavior."
+    },
+    "example": {
+      "topic": "Scan cost and file layout",
+      "language": "text",
+      "note": "A simple daily platform design with explicit storage, execution, serving and owner boundaries."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Least privilege and identities": [
+        "Least privilege limits identities to the actions and datasets needed for a particular job. Service identities give workloads dedicated permissions and make their actions attributable in audit logs.",
+        "My ingest identity writes raw input, the transform identity reads that input and writes curated tables, and dashboard users see only approved marts."
+      ],
+      "Encryption and secret rotation": [
+        "Transport encryption protects data during network communication. At-rest encryption protects stored bytes using managed keys, while secret rotation replaces credentials and expires the previous ones.",
+        "I provision secrets through the platform, use short-lived identities where possible and validate rotation with a staged cutover."
+      ],
+      "Classification and masking": [
+        "Data classification labels data by sensitivity and handling requirements. Masking hides or transforms exposed values. A masked identifier may still be linkable if the same value appears across datasets.",
+        "I store restricted PII in a dedicated zone and expose only fields needed by downstream users through governed views."
+      ],
+      "Retention and deletion": [
+        "Retention specifies how long data or versions are kept. A deletion flow traces a subject or expired records through active datasets and derived copies and applies the agreed retention rules to snapshots and backups.",
+        "I trace the subject through lineage, delete or rebuild affected active tables and verify how long backup versions are kept under policy."
+      ],
+      "Catalog and ownership": [
+        "A data catalog indexes datasets and their metadata. It can record ownership, classification, schema, lineage and quality, giving consumers a way to find datasets and understand their use.",
+        "I register each production mart with its owner, freshness expectation and grain, then use lineage to plan changes and deletion."
+      ],
+      "Disaster recovery and failover": [
+        "Disaster recovery restores data and services after a severe failure. Recovery depends on backup or replica health, identity and infrastructure availability, restore ordering, replay coverage and verification.",
+        "I run restore drills and measure restored data age and time to serve verified results against the agreed RPO and RTO."
+      ]
+    },
+    "answers": {
+      "Who should be allowed to backfill a production table?": "Use a dedicated operational role with scoped write access to the target. Record the requester, parameters, artifacts, validation and outcome so the operation can be reviewed later.",
+      "Is hashing an email enough to make it anonymous?": "A predictable identifier can be guessed and checked, and consistent hashes can reveal cross-table relationships. Use approved tokenization and access controls and treat linkable data according to its sensitivity.",
+      "How do you implement a deletion request across a pipeline?": "Resolve authorized identifiers, trace active copies and aggregates, remove or rebuild the relevant rows, and verify downstream results and retention behavior for snapshots and backups.",
+      "What is the difference between RPO and RTO?": "RPO is the maximum acceptable data loss measured in time. RTO is the target time to restore a usable service. A recovery drill measures both with a realistic incident.",
+      "What belongs in a production data access review?": "Check permissions for identities, views, buckets and secrets against duties. Remove stale grants, check who can export sensitive data and inspect audit coverage."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Unit, integration and contract tests": [
+        "Unit tests check a transform with controlled input. Integration tests verify interactions with real engine behavior and storage. Contract tests test compatible producer and consumer assumptions.",
+        "I keep fast fixture tests for nulls and duplicates, then run integration tests for writes, retries and schema rules on the target engine."
+      ],
+      "CI and deployment gates": [
+        "Continuous integration runs repeatable checks on changes. Deployment gates require evidence such as policy checks, test results and an approved schema or backfill plan before publishing code or data.",
+        "I run compile, fixture and engine checks on every change, then verify a test publication before enabling production traffic."
+      ],
+      "Schema migration and rollback": [
+        "A schema migration changes a table or event contract. Compatibility depends on what current producers and consumers can read, write or ignore. A rollback plan also accounts for data that was written in the new shape.",
+        "I add compatible fields first, migrate consumers, reconcile historical data and remove older fields only after dependent users move."
+      ],
+      "Replay and shadow validation": [
+        "Shadow validation runs a candidate pipeline alongside the current pipeline using the same input while keeping candidate output private. It enables row, metric, runtime and cost comparison before cutover.",
+        "I compare one busy period and one late-data example, then switch the published table or view after controls pass."
+      ],
+      "Requirements and tradeoffs": [
+        "Data system design selects storage, interfaces and recovery mechanisms around business requirements. Key inputs include arrival rates, query patterns, data contracts, cost limits and allowed staleness.",
+        "I state the consumer and SLA, choose the simplest viable data flow, then walk through retries, schema changes and losing a dependency."
+      ],
+      "Failure scenarios and ownership": [
+        "Failure analysis identifies components that can stop, restart incorrectly or corrupt output. Ownership documents who reacts, how users are notified and who verifies recovery.",
+        "I explain exactly where progress is committed and how an operator can prove recovery after a crash between writing output and saving state."
+      ]
+    },
+    "answers": {
+      "How do you test a pipeline that appends records on retries?": "Run the same input interval twice and compare the published result keys and metrics. Simulate a failure after the first write and prove that a replay uses the same identities or replaces the same scope.",
+      "What checks should a PR run for a DAG change?": "Parse the DAG, validate schedule and task structure, test transform fixtures and create a test run in a controlled interval with secret-free fixtures. Verify publication gates for failure cases.",
+      "How would you ship a renamed field used by multiple teams?": "Publish the new field alongside the old field temporarily. Confirm that consumers migrate and source values reconcile. Set a removal date and test for remaining references before dropping the old field.",
+      "Design a daily pipeline for a multi-region order dashboard.": "Confirm timezone, grain and freshness requirements. Land bounded immutable input, deduplicate and enrich in staging, reconcile financial totals and publish a partitioned regional mart. Use bounded replay for late adjustments.",
+      "How would you roll back after incorrect data was already delivered?": "Restore a verified table snapshot or switch to the previous version, rebuild the affected range from durable input and validate it. Notify consumers of the wrong range and update downstream copies."
+    },
+    "example": {
+      "topic": "CI and deployment gates",
+      "language": "sql",
+      "note": "A SQL data test returns offending rows. Run after the starter script and fail CI if any row appears."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Project scope and architecture": [
+        "A pipeline portfolio project is an end-to-end implementation with a dataset, repeatable execution, published output and correctness evidence. A clear scope defines where data comes from and who uses the result.",
+        "I built a daily order pipeline that converts raw retail tables into a documented warehouse fact and reconciled monthly reporting mart."
+      ],
+      "Build and reproducibility": [
+        "Reproducibility means another person can run the same artifacts and recover the intended output under documented inputs and dependencies. Versioned fixtures and deterministic control values let reviewers verify the result.",
+        "I include a clean-database setup, commands, expected counts and test queries so a reviewer can reproduce the demo."
+      ],
+      "Project demo and metrics": [
+        "A pipeline demo uses observable evidence such as run history, row counts, validated totals or runtime across specific input sizes. A rerun and backfill show recovery behavior.",
+        "I demo a first load, an unchanged repeat load and a late refund that updates the original order month. I show the ledger entry and the reconciled results."
+      ],
+      "Tradeoff storytelling": [
+        "A tradeoff relates an implementation choice to its cost, reliability and complexity under given constraints. The decision can change when volume, latency, source contracts or team capacity changes.",
+        "I used a transactional batch because the dashboard is daily. If consumers need seconds-level updates, I would measure CDC and streaming against that latency target."
+      ],
+      "Resume impact statements": [
+        "An impact statement connects an action to verifiable results. Useful measures include input count, covered intervals, successful reruns, error detection and observed runtime under stated conditions.",
+        "I describe the fact and mart I built, the controls I tested and the scale I measured. I can rerun each claimed result during the interview."
+      ],
+      "Behavioral examples and review": [
+        "An interview story describes the situation, individual responsibility, specific actions and measured result. Follow-up questions probe decisions, risks, lessons and collaboration.",
+        "I explain the source requirement, what I owned, the evidence that guided my decisions and what I would improve next."
+      ]
+    },
+    "answers": {
+      "How would you explain this project in 60 seconds?": "Name the dashboard user and daily freshness goal. Describe how raw orders, items and refunds become one row per completed order and a monthly mart. Show checks, rerun consistency and a targeted repair.",
+      "What challenge makes Retail Pulse a useful project?": "There are multiple lines per order and potentially multiple refund events per line. A grain mistake multiplies metrics, and a late refund needs the original order month to be reprocessed.",
+      "What metric would you report on your resume?": "Use a measured fact such as the number of source records reconciled or the exact rerun and backfill checks that passed. Include the fixture size and measurement boundary if you report performance.",
+      "Why did you implement the demo with SQL?": "The input tables and analytical output fit a small relational setup. SQL exposes grain, scope and transactional consistency clearly while keeping the demo easy to run. A larger version could replace storage and orchestration as needed.",
+      "How do you describe an incident you simulated?": "State the data contract violation, the count or total that identified it, the publication guard, the affected partition and how you verified the repaired result. Say clearly it was a simulation."
+    },
+    "example": {
+      "topic": "Project demo and metrics",
+      "language": "sql",
+      "note": "Read the load ledger from the companion SQL script during a project demo."
+    }
+  }
+}

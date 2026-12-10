@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import Markdown from 'react-markdown'
 import { getBuiltInHandbookReply } from '../src/lib/handbookBuiltIn.js'
 import { HANDBOOKS } from '../src/lib/handbooks.js'
-import { DATA_ANALYSIS_TRACK, normalizeLearningTrack } from '../src/lib/tracks.js'
+import { DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, normalizeLearningTrack, QA_TRACK } from '../src/lib/tracks.js'
 import { createStudyHandler } from './studyAssistant.js'
 
 const books = Object.fromEntries(HANDBOOKS.map(({ id, title }) => [id, title]))
@@ -54,6 +54,10 @@ for (const [bookId, title] of Object.entries(books)) {
     assert.equal(chapters.length, 20)
 
     for (const chapter of chapters) {
+      if (['data-engineer', 'qa-engineer', 'devops-cloud-engineer'].includes(bookId)) {
+        assert.equal(chapter.topics.length, 6, chapter.title)
+        assert.equal(chapter.questions.length, 5, chapter.title)
+      }
       for (const [action, count] of [['explain', chapter.topics.length], ['answers', chapter.questions.length]]) {
         const label = `${title} ${chapter.title} ${action}`
         assert.ok(count > 0, label)
@@ -91,24 +95,64 @@ test('follow-up doubts still use Groq with the prepared lesson in chat history',
   assert.equal(askGroq.mock.callCount(), 1)
 })
 
-test('Data Analyst publishes both roadmaps and every item in its preparation checklist', async () => {
-  const book = HANDBOOKS.find(({ id }) => id === 'data-analyst')
-  assert.equal(book.track, DATA_ANALYSIS_TRACK)
-  assert.equal(normalizeLearningTrack(book.track), book.track)
-  const html = await readFile(new URL('../public/handbooks/data-analyst.html', import.meta.url), 'utf8')
-  const ids = Array.from(html.matchAll(/<input type="checkbox" data-id="([^"]+)"/g), ([, id]) => id)
-  assert.equal(ids.length, book.checks)
-  assert.equal(new Set(ids).size, ids.length)
-  assert.equal(ids.filter((id) => id.startsWith('practice')).length, 50)
-  assert.equal(ids.filter((id) => id.startsWith('sql')).length, 25)
+for (const [bookId, track, assets] of [
+  ['data-analyst', DATA_ANALYSIS_TRACK, ['data-analyst-retail-pulse.sql']],
+  ['data-engineer', DATA_ENGINEERING_TRACK, ['data-analyst-retail-pulse.sql', 'data-engineer-retail-pipeline.sql']],
+  ['qa-engineer', QA_TRACK, ['qa-engineer-order-desk.mjs', 'qa-engineer-order-desk.test.mjs', 'qa-engineer-order-ledger.sql']],
+  ['devops-cloud-engineer', DEVOPS_TRACK, [
+    'devops-cloud-release-desk.mjs', 'devops-cloud-release-desk.test.mjs',
+    'devops-cloud-release-desk.Dockerfile', 'devops-cloud-release-desk.k8s.yaml',
+  ]],
+]) {
+  test(`${books[bookId]} publishes both roadmaps and every item in its preparation checklist`, async () => {
+    const book = HANDBOOKS.find(({ id }) => id === bookId)
+    assert.equal(book.track, track)
+    assert.equal(normalizeLearningTrack(book.track), book.track)
+    const html = await readFile(new URL(`../public/handbooks/${bookId}.html`, import.meta.url), 'utf8')
+    const ids = Array.from(html.matchAll(/<input type="checkbox" data-id="([^"]+)"/g), ([, id]) => id)
+    assert.equal(ids.length, book.checks)
+    assert.equal(new Set(ids).size, ids.length)
+    assert.equal(ids.filter((id) => id.startsWith('practice')).length, 50)
+    const drillPrefix = bookId === 'devops-cloud-engineer' ? 'troubleshoot-' : 'sql'
+    assert.equal(ids.filter((id) => id.startsWith(drillPrefix)).length, 25)
 
-  for (const [title, count] of [['21-day plan', 21], ['Emergency 7-day plan', 7]]) {
-    const table = html.match(new RegExp(`<h3>${title}</h3>\\s*<p>[^<]+</p>\\s*<div class="tablewrap">([\\s\\S]+?)</div>`))[1]
-    const days = Array.from(table.matchAll(/<tr><td>(\d+)<\/td><td>[^<]+<\/td><\/tr>/g), ([, day]) => Number(day))
-    assert.deepEqual(days, Array.from({ length: count }, (_, index) => index + 1))
+    for (const [title, count] of [['21-day plan', 21], ['Emergency 7-day plan', 7]]) {
+      const table = html.match(new RegExp(`<h3>${title}</h3>\\s*<p>[^<]+</p>\\s*<div class="tablewrap">([\\s\\S]+?)</div>`))[1]
+      const days = Array.from(table.matchAll(/<tr><td>(\d+)<\/td><td>[^<]+<\/td><\/tr>/g), ([, day]) => Number(day))
+      assert.deepEqual(days, Array.from({ length: count }, (_, index) => index + 1))
+    }
+    assert.match(html, /<h3>Daily routine<\/h3>\s*<p>[^<]+<\/p>/)
+    assert.deepEqual(Array.from(html.matchAll(/href="([^"]+)" data-handbook-download download/g), ([, asset]) => asset), assets)
+  })
+}
+
+test('QA Engineer ledger exercises expose the documented fixture discrepancies', async () => {
+  const [ledger, chapters] = await Promise.all([
+    readFile(new URL('../public/handbooks/qa-engineer-order-ledger.sql', import.meta.url), 'utf8'),
+    publishedChapters('qa-engineer'),
+  ])
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec(ledger)
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+    const totals = db.prepare(chapters[8].reference).all()
+    assert.deepEqual(totals.map(({ order_id, total_cents, expected_cents }) =>
+      [order_id, total_cents, expected_cents]).sort(([a], [b]) => a - b), [
+      [105, 2500, 1250], [106, 1250, null],
+    ])
+    const cancellations = db.prepare(`
+      SELECT o.order_id, COUNT(e.event_id) AS cancellations
+      FROM qa_orders AS o
+      LEFT JOIN qa_order_events AS e ON e.order_id = o.order_id AND e.event_type = 'canceled'
+      WHERE o.status = 'canceled'
+      GROUP BY o.order_id
+      HAVING COUNT(e.event_id) <> 1
+      ORDER BY o.order_id
+    `).all()
+    assert.deepEqual(cancellations.map(({ order_id, cancellations }) => [order_id, cancellations]), [[102, 2], [104, 0]])
+  } finally {
+    db.close()
   }
-  assert.match(html, /<h3>Daily routine<\/h3>\s*<p>[^<]+<\/p>/)
-  assert.match(html, /href="data-analyst-retail-pulse\.sql" data-handbook-download download/)
 })
 
 test('Retail Pulse seed loads and reconciles to the handbook controls', async () => {
@@ -135,6 +179,69 @@ test('Retail Pulse seed loads and reconciles to the handbook controls', async ()
     assert.deepEqual(invalidRefunds, [])
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM sessions').get().count, 420)
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM experiment_users').get().count, 60)
+  } finally {
+    db.close()
+  }
+})
+
+test('Retail Pulse pipeline reconciles, repeats, backfills late refunds and rejects invalid amounts', async () => {
+  const [seed, pipeline, chapters] = await Promise.all([
+    readFile(new URL('../public/handbooks/data-analyst-retail-pulse.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../public/handbooks/data-engineer-retail-pipeline.sql', import.meta.url), 'utf8'),
+    publishedChapters('data-engineer'),
+  ])
+  const marchBackfill = pipeline.replace("'2025-11-01', '2026-06-01'", "'2026-03-01', '2026-04-01'")
+  assert.notEqual(marchBackfill, pipeline)
+
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec(seed)
+    db.exec(pipeline)
+    const factQuery = db.prepare('SELECT * FROM de_order_fact ORDER BY order_id')
+    const martQuery = db.prepare('SELECT * FROM de_monthly_channel ORDER BY report_month, region, channel')
+    const runsQuery = db.prepare('SELECT COUNT(*) AS count FROM de_pipeline_runs')
+    const facts = factQuery.all()
+    const mart = martQuery.all()
+    assert.equal(facts.length, 194)
+    assert.equal(mart.length, 61)
+    assert.equal(facts.reduce((sum, row) => sum + row.net_cents, 0), 2626064)
+    assert.equal(mart.reduce((sum, row) => sum + row.net_cents, 0), 2626064)
+    assert.equal(mart.reduce((sum, row) => sum + row.order_count, 0), 194)
+
+    db.exec(pipeline)
+    assert.deepEqual(factQuery.all(), facts)
+    assert.deepEqual(martQuery.all(), mart)
+    assert.equal(runsQuery.get().count, 2)
+
+    db.exec(`INSERT INTO refunds (refund_id, order_item_id, refund_date, refund_amount)
+             VALUES (5001, 14, '2026-04-20', 1.00)`)
+    db.exec(marchBackfill)
+    const repairedFacts = factQuery.all()
+    const repairedMart = martQuery.all()
+    const order = facts.find((row) => row.order_id === 7)
+    assert.deepEqual(repairedFacts, facts.map((row) => row === order
+      ? Object.assign(Object.create(null), row, { refund_cents: row.refund_cents + 100, net_cents: row.net_cents - 100 })
+      : row))
+    for (const [index, row] of mart.entries()) {
+      const repaired = repairedMart[index]
+      if (row.report_month === '2026-03' && row.region === order.region && row.channel === order.channel) {
+        assert.deepEqual({ ...repaired }, { ...row, refund_cents: row.refund_cents + 100, net_cents: row.net_cents - 100 })
+      } else {
+        assert.deepEqual(repaired, row)
+      }
+    }
+    assert.equal(runsQuery.get().count, 3)
+    assert.deepEqual(db.prepare(chapters[15].reference).all(), [])
+    assert.deepEqual(db.prepare(chapters[18].reference).all(), [])
+    assert.equal(db.prepare(chapters[19].reference).all().length, 3)
+
+    db.exec(`INSERT INTO refunds (refund_id, order_item_id, refund_date, refund_amount)
+             VALUES (5002, 14, '2026-04-21', 100.00)`)
+    assert.throws(() => db.exec(marchBackfill), /line_amounts_valid/)
+    db.exec('ROLLBACK')
+    assert.deepEqual(factQuery.all(), repairedFacts)
+    assert.deepEqual(martQuery.all(), repairedMart)
+    assert.equal(runsQuery.get().count, 3)
   } finally {
     db.close()
   }

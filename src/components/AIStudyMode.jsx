@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, FileText, Layers, ListChecks, RotateCcw } from 'lucide-react'
 import { PageHeading, TrackPicker } from './ui'
 import { practice } from '../lib/practice'
-import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from '../lib/tracks'
+import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from '../lib/tracks'
 import { requestStudy } from '../services/studyApi'
 
 const StudyResponse = lazy(() => import('./StudyResponse'))
@@ -32,6 +32,24 @@ const examples = {
     cards: 'E.g. Data quality and reconciliation',
     doubt: 'E.g. How do I check whether a join inflated sales totals?',
     notes: 'Paste your metric definitions, analysis notes, or experiment results.',
+  },
+  [DATA_ENGINEERING_TRACK]: {
+    quiz: 'E.g. Change data capture and incremental loads',
+    cards: 'E.g. Airflow retries and backfills',
+    doubt: 'E.g. How can I replay a late refund without duplicating a fact row?',
+    notes: 'Paste your pipeline design, validation results, or incident notes.',
+  },
+  [QA_TRACK]: {
+    quiz: 'E.g. Boundary values and state transitions',
+    cards: 'E.g. Playwright locators and assertions',
+    doubt: 'E.g. How do I verify that a retried order request creates only one order?',
+    notes: 'Paste your test plan, defect evidence, or automation notes.',
+  },
+  [DEVOPS_TRACK]: {
+    quiz: 'E.g. Kubernetes probes and rollout troubleshooting',
+    cards: 'E.g. Terraform state, locking and drift',
+    doubt: 'E.g. Why does a Pod report healthy but receive no traffic?',
+    notes: 'Paste your infrastructure design, rollout evidence, or incident notes.',
   },
 }
 

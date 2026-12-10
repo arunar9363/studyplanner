@@ -1,4 +1,4 @@
-﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from './tracks'
+﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from './tracks'
 
 export const practice = {
   [SOFTWARE_TRACK]: {
@@ -184,6 +184,192 @@ export const practice = {
         options: ['Check freshness, row volume and metric definitions', 'Remove the latest period', 'Declare a business cause immediately', 'Change the y-axis'],
         answerIndex: 0,
         explanation: 'Check whether data collection or definitions changed before investigating real shifts in behavior. Then decompose the KPI by time and segment.',
+      },
+    ],
+  },
+  [DATA_ENGINEERING_TRACK]: {
+    'SQL and warehouse modeling': [
+      {
+        question: 'A fact row represents one completed order. What should happen before adding refund totals to the fact?',
+        options: ['Join raw refunds to every line in the order', 'Aggregate refunds by line before rolling up the order', 'Choose the largest refund per order', 'Use DISTINCT on the final sale amount'],
+        answerIndex: 1,
+        explanation: 'Attach one refund total to each line. Then aggregate the lines to the order grain so multiple refund events do not amplify other amounts.',
+      },
+      {
+        question: 'Two source rows have the same business key and update time. What makes a deduplication query deterministic?',
+        options: ['Choose any row returned first', 'Sort by the shared business key again', 'Apply a stable tie-breaker such as a source sequence', 'Use a different random seed for every run'],
+        answerIndex: 2,
+        explanation: 'A stable tie-breaker completes the ordering. A retry should select the same winner for the same input.',
+      },
+      {
+        question: 'Which dimension design lets a report show the customer’s region at the time an order was placed?',
+        options: ['SCD Type 2 with validity intervals', 'A current region field overwritten in place', 'A copy of the latest region ordered by country', 'One row for every report refresh'],
+        answerIndex: 0,
+        explanation: 'Type 2 keeps version history. Join the order timestamp to the version valid on that date using nonoverlapping intervals.',
+      },
+    ],
+    'Reliable pipelines': [
+      {
+        question: 'When should a batch job advance its input checkpoint?',
+        options: ['Immediately after reading the source', 'When the next job is scheduled', 'After writing the first output row', 'After validated output is durable'],
+        answerIndex: 3,
+        explanation: 'Advance progress after a durable publication. Make writes idempotent so a crash before checkpointing can safely replay the interval.',
+      },
+      {
+        question: 'A refund arrived in April for a March order. The sales mart uses order month. What should you rebuild?',
+        options: ['Only the April order partition', 'The affected March order partition and mart groups', 'Every order from the beginning of time', 'The date dimension'],
+        answerIndex: 1,
+        explanation: 'The reporting contract assigns the refund to the original order month. Replay the impacted March scope and verify other partitions stay unchanged.',
+      },
+      {
+        question: 'A task succeeded but its source data is a day late. Which check catches the problem?',
+        options: ['The task exit code', 'The worker CPU usage', 'Source and published data freshness', 'The number of columns in the table'],
+        answerIndex: 2,
+        explanation: 'A freshness check compares actual delivery or event timestamps with the consumer deadline. A green task may still publish stale inputs.',
+      },
+    ],
+    'Distributed processing and streaming': [
+      {
+        question: 'What does Kafka ordering guarantee for records?',
+        options: ['Order within each partition', 'Total order across all topic partitions', 'Order across every topic for a consumer group', 'Order by event timestamps across every consumer'],
+        answerIndex: 0,
+        explanation: 'A partition log defines its own offset order. Use consistent message keys to co-locate events for an entity when per-entity ordering is needed.',
+      },
+      {
+        question: 'One Spark task runs much longer because its join key receives half of all input rows. What should you investigate?',
+        options: ['The color of the query plan', 'Topic replication settings', 'Source schema field ordering', 'Data skew and physical shuffle partitions'],
+        answerIndex: 3,
+        explanation: 'A hot key creates uneven partition sizes. Verify this in the Spark UI, then evaluate broadcast for a small side, pre-aggregation or skew handling.',
+      },
+      {
+        question: 'Why does a stateful event-time aggregation use a watermark?',
+        options: ['To guarantee all events arrive in timestamp order', 'To bound retained state and determine when some results can be finalized', 'To acknowledge Kafka messages immediately', 'To give every event the processing time'],
+        answerIndex: 1,
+        explanation: 'The watermark describes tolerated lateness relative to event-time progress. It lets the engine clean up old state and finalize applicable windows.',
+      },
+    ],
+  },
+  [QA_TRACK]: {
+    'Manual test design': [
+      {
+        question: 'Which values exercise both quantity boundaries and their immediate neighbors for a valid range of 1 to 5?',
+        options: ['1 and 5', '0, 1, 2, 4, 5 and 6', '2 and 4', '0 and 6'],
+        answerIndex: 1,
+        explanation: 'Test below, on and above each boundary. Cover other input classes, such as missing or noninteger quantities, with separate cases.',
+      },
+      {
+        question: 'Which technique works well for expected outcomes that depend on multiple business conditions?',
+        options: ['Decision table testing', 'Branch coverage alone', 'Visual snapshot comparison', 'A fixed browser wait'],
+        answerIndex: 0,
+        explanation: 'A decision table maps feasible condition combinations to actions and makes missing or contradictory cases visible.',
+      },
+      {
+        question: 'After fixing a defect, what is confirmation testing?',
+        options: ['Closing the report when the build finishes', 'Re-running every historic test', 'Re-running the original failure to verify the fix', 'Examining only performance results'],
+        answerIndex: 2,
+        explanation: 'Confirmation tests the previously failing behavior in the fixed build. Regression tests look for unintended effects of the change.',
+      },
+    ],
+    'API and data validation': [
+      {
+        question: 'How would you verify a repeated create request did not create a second order?',
+        options: ['Check both response times', 'Check the status on the first response only', 'Compare response sizes', 'Compare the order IDs and verify there is one corresponding stored order'],
+        answerIndex: 3,
+        explanation: 'A stable response identity and a single observed state change establish the replay behavior together.',
+      },
+      {
+        question: 'What should a test assert after an invalid quantity returns HTTP 400?',
+        options: ['Only that a response arrived', 'The expected error and the absence of a new order', 'The total of an unrelated order', 'That every later request returns 400'],
+        answerIndex: 1,
+        explanation: 'Check the public error contract and read the relevant state to verify rejection caused no side effect.',
+      },
+      {
+        question: 'Which join keeps all expected orders while helping detect orders missing line items?',
+        options: ['LEFT JOIN from orders to items', 'INNER JOIN from orders to items', 'CROSS JOIN orders and items', 'A JOIN with no key condition'],
+        answerIndex: 0,
+        explanation: 'A left join preserves unmatched orders. Use the NULL item key to find the missing relationships.',
+      },
+    ],
+    'Automation and CI': [
+      {
+        question: 'What should a browser check wait for after an asynchronous order action?',
+        options: ['A fixed five-second pause', 'A second click', 'The expected confirmation or order state', 'The test worker to restart'],
+        answerIndex: 2,
+        explanation: 'Wait for an observable result. An auto-retrying assertion checks readiness without guessing the delay.',
+      },
+      {
+        question: 'What does a fresh browser context isolate per test?',
+        options: ['The server database', 'Browser state such as cookies and storage', 'All CI worker resources', 'The operating system'],
+        answerIndex: 1,
+        explanation: 'Browser contexts isolate session state. Backend records need their own fixtures or identifiers.',
+      },
+      {
+        question: 'What evidence helps diagnose a test that fails only in CI?',
+        options: ['The test name alone', 'The number of passed tests', 'The screenshot of an unrelated passing run', 'The failing trace, environment and build details, and relevant service logs'],
+        answerIndex: 3,
+        explanation: 'Use evidence from the failure to locate the first incorrect state and compare behavior with a passing run.',
+      },
+    ],
+  },
+  [DEVOPS_TRACK]: {
+    'Linux, cloud and networking': [
+      {
+        question: 'An app responds on loopback but the proxy times out. What should you inspect first?',
+        options: ['The proxy target, app bind address and network path', 'The application release notes only', 'The domain registration date', 'The app memory limit before checking the request path'],
+        answerIndex: 0,
+        explanation: 'Verify the proxy can reach the correct listener, then check routing and allowed traffic. A loopback success proves only local access.',
+      },
+      {
+        question: 'What does a multi-zone deployment typically protect against?',
+        options: ['Every software defect', 'Failure of one availability zone within a region', 'Accidental deletion of all database backups', 'An incompatible schema change'],
+        answerIndex: 1,
+        explanation: 'Distributing resources can tolerate a zonal failure. Validate dependencies and any separate regional recovery strategy.',
+      },
+      {
+        question: 'Which identity should a deployment pipeline normally use?',
+        options: ['A shared administrator login', 'A permanently valid key committed to the repo', 'A scoped workload identity with short-lived credentials', 'The same credential used by every app'],
+        answerIndex: 2,
+        explanation: 'Give a deploy job narrowly scoped permissions in the intended environment, with a configured trust relationship and temporary credentials.',
+      },
+    ],
+    'CI/CD, containers and Kubernetes': [
+      {
+        question: 'What is the best identifier for promoting the exact same image from staging to production?',
+        options: ['The branch name', 'A mutable latest tag', 'The package directory name', 'The verified image digest'],
+        answerIndex: 3,
+        explanation: 'A digest identifies exact image content. Use readable tags for discovery and record the digest for promotion and recovery.',
+      },
+      {
+        question: 'A Kubernetes Pod is alive but still warming up. Which signal should keep it out of normal Service traffic?',
+        options: ['The node name', 'A failed readiness probe', 'A higher memory limit', 'A nonzero replica count'],
+        answerIndex: 1,
+        explanation: 'Readiness controls traffic eligibility. Liveness can trigger restarts, so use a separate local health condition.',
+      },
+      {
+        question: 'Which Kubernetes objects help confirm whether a Service has ready backing addresses?',
+        options: ['EndpointSlices', 'CronJobs', 'PersistentVolumes', 'IngressClasses alone'],
+        answerIndex: 0,
+        explanation: 'Inspect EndpointSlices alongside selectors and Pod readiness to verify the actual Service backends.',
+      },
+    ],
+    'Infrastructure and reliability': [
+      {
+        question: 'A Terraform plan unexpectedly replaces a database. What is the next step?',
+        options: ['Apply and inspect the history later', 'Remove the state file', 'Review the reason, impact and recovery before approving the plan', 'Turn off state locking'],
+        answerIndex: 2,
+        explanation: 'An unexpected replacement may destroy or disrupt the resource. Determine the changed attribute, migration needs and data recovery plan before applying.',
+      },
+      {
+        question: 'What does a recovery point objective measure?',
+        options: ['Allowed recent data loss', 'Time to build an artifact', 'How long an incident report should be', 'The maximum number of service replicas'],
+        answerIndex: 0,
+        explanation: 'RPO bounds tolerable data loss. RTO bounds the acceptable time to restore service.',
+      },
+      {
+        question: 'What is an HTTP error-budget burn rate of 10 telling you?',
+        options: ['The service has 10 replicas', 'The service is consuming its error budget at 10 times the sustainable rate', 'The median response time is 10 ms', 'The service has a 10 percent availability target'],
+        answerIndex: 1,
+        explanation: 'Burn rate compares the measured bad-event rate with the rate allowed by the SLO over the measurement window.',
       },
     ],
   },

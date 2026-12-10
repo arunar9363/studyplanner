@@ -1,0 +1,782 @@
+{
+  "s1": {
+    "topics": {
+      "DevOps and shared ownership": [
+        "DevOps combines collaboration, automation and feedback to deliver changes and operate services reliably. Teams share responsibility for changes from design through production.",
+        "I work with developers and operators to make small changes easy to test, deploy, observe and recover."
+      ],
+      "Cloud engineering and platform engineering": [
+        "Cloud engineering builds and operates cloud networks, identity, compute and platforms. Platform engineering provides reusable capabilities and self-service workflows for product teams with defined ownership.",
+        "I treat the platform as a product. I collect team needs, build a supported deployment path and measure adoption and reliability."
+      ],
+      "Continuous integration": [
+        "Continuous integration merges changes frequently and checks each revision automatically. Tests and build outputs are associated with a specific version to make failures reproducible.",
+        "I prefer small pull requests and reliable checks that show what broke and which revision introduced it."
+      ],
+      "Continuous delivery and deployment": [
+        "Continuous delivery keeps changes in a deployable state and can include release approval. Continuous deployment automatically releases changes that pass the configured checks.",
+        "I build and verify one artifact, then promote it with the release gates that fit the service and team."
+      ],
+      "SRE and service ownership": [
+        "Site reliability engineering applies software engineering to operations. It uses service objectives, automation, incident learning and reduction of repetitive operational work to improve reliability.",
+        "I agree on a measurable customer-facing reliability target and use incidents and error-budget trends to prioritize fixes."
+      ],
+      "Software delivery performance": [
+        "DORA describes delivery outcomes with measures such as change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate. Scope and definitions affect interpretation.",
+        "I use team-level trends to identify waiting or recovery problems and compare progress for the same service over time."
+      ]
+    },
+    "answers": {
+      "How do you explain DevOps in an interview?": "Describe how teams share ownership and shorten feedback from code to production. Give one concrete practice such as automated testing and staged rollout with monitoring.",
+      "Does CI mean every successful commit is deployed automatically?": "CI validates integrated work. The release process separately defines environment promotion, approval and whether production deployment happens automatically.",
+      "How do DevOps and SRE overlap?": "Both emphasize automation and operational collaboration. SRE provides specific methods such as SLOs, error budgets and engineering to reduce toil.",
+      "What makes a deployment process reliable?": "Versioned build inputs, repeatable promotion, tested gates, observable results and a practiced recovery path.",
+      "What delivery metric would you start with?": "Choose one tied to the bottleneck. For slow releases, measure change lead time and identify which stages contribute most, then pair it with instability measures."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Processes, threads and signals": [
+        "A process is a running program with its own address space. Threads share a process's resources. Signals request actions such as graceful termination through SIGTERM, and exit statuses describe completion.",
+        "I identify the process and its owner, look at recent errors, and let the service drain on SIGTERM when a restart is needed."
+      ],
+      "Files, permissions and ownership": [
+        "Unix permissions grant read, write and execute to owner, group and others. Directory execute permission controls traversal. The service identity must be able to access its files and directories.",
+        "I check the service user and the full path when a file is denied, then grant only the permissions needed."
+      ],
+      "Storage, inodes and mounts": [
+        "Block storage provides capacity for bytes, and inodes represent file metadata. A filesystem can fail to create files when either resource runs out. Mount points determine which filesystem backs a path.",
+        "I compare disk and inode usage on the affected mount and find where growth started before changing retention."
+      ],
+      "CPU, memory and I/O": [
+        "CPU usage shows active work, while runnable or blocked queues show demand. Memory pressure and I/O wait affect latency independently. Container resource limits can differ from host capacity.",
+        "I start with the service and node metrics and identify the saturated resource before deciding whether to scale or fix the workload."
+      ],
+      "systemd and system logs": [
+        "systemd manages service lifecycle and dependencies on many Linux distributions. The journal records timestamped unit and system messages that can be correlated with failures.",
+        "I check the unit, recent journal entries and whether the expected port is listening before looking at the network path."
+      ],
+      "Package and runtime consistency": [
+        "Runtime consistency means matching the intended OS, packages and application dependencies across environments. Package inventories and pinned build inputs help reproduce deployed behavior.",
+        "I confirm runtime and artifact versions before investigating a local versus production difference."
+      ]
+    },
+    "answers": {
+      "A service starts and exits immediately. What do you check?": "Read its exit code and recent logs, then check the command, environment, working directory and file permissions. Verify the resolved service configuration.",
+      "Why can a disk report free space while writes fail?": "The target filesystem may have exhausted inodes, hit a quota, become read-only, or be a different mount from the one you inspected.",
+      "What is the advantage of SIGTERM in a deployment?": "The process may stop accepting work, finish in-flight requests and shut down gracefully before the service manager's timeout.",
+      "How do you find whether a service is listening locally?": "Inspect sockets with ss and make a request to the expected loopback endpoint. Check its bind address and test the same port through the intended traffic path.",
+      "Why would a process be slow while CPU usage is low?": "It may be waiting for storage, a network dependency, memory reclamation or synchronization. Inspect service timing and resource wait signals."
+    },
+    "example": {
+      "topic": "systemd and system logs",
+      "language": "bash",
+      "note": "These read-only checks help investigate a Linux host running a service called release-desk. Run service-specific commands after creating that unit in a lab."
+    }
+  },
+  "s3": {
+    "topics": {
+      "IP addressing, ports and routing": [
+        "IP addressing identifies network interfaces or endpoints. A route selects a path for a destination prefix. A TCP or UDP port identifies a service endpoint within that address.",
+        "I trace the source and destination hop by hop and verify the service is listening on an interface the intended clients can reach."
+      ],
+      "DNS records and caching": [
+        "DNS maps names to data such as addresses and aliases. Resolvers cache results according to TTL and local policy. Private DNS zones are available only in associated networks or resolvers.",
+        "I check what the affected client resolves and compare it with the expected record, zone and address before changing application settings."
+      ],
+      "TCP, HTTP and connection symptoms": [
+        "TCP establishes a transport connection; HTTP defines messages and status codes above it. Connection refusal, connection timeout and HTTP error responses report different conditions along the request path.",
+        "I determine whether failure is at DNS, connect, TLS or HTTP first, and use that distinction to narrow the next check."
+      ],
+      "TLS, certificate trust and termination": [
+        "TLS protects connections between endpoints. Certificate validation normally checks hostname and trust chain, plus validity dates. Termination occurs where an intermediary decrypts the client connection.",
+        "I check which endpoint presents the certificate and confirm both the public and upstream encryption requirements."
+      ],
+      "Load balancers, reverse proxies and health checks": [
+        "A reverse proxy accepts client traffic and forwards it to upstreams. A load balancer distributes traffic and commonly excludes targets based on health. At Layer 7 routing can use HTTP host and path.",
+        "I trace failing requests from DNS through load balancer rules, target health and service logs to the backend."
+      ],
+      "Firewalls, NAT and network segmentation": [
+        "Network controls authorize traffic between scopes. Network address translation rewrites addresses on a connection path. A private subnet can use a controlled egress route without exposing inbound services.",
+        "I verify route tables, expected source identity and allowed traffic at each layer. I check that dependent services can reply."
+      ]
+    },
+    "answers": {
+      "What do 502, 503 and 504 suggest when a proxy returns them?": "They can indicate an invalid upstream response, an unavailable service or a gateway timeout, respectively. Read proxy diagnostics and upstream timestamps to determine the specific cause.",
+      "How do you diagnose a custom domain that serves the wrong app?": "Check client DNS, load balancer hostname rules, certificate hostname, and which backend handles the request. Compare with the expected route configuration.",
+      "Why do local requests pass while remote requests time out?": "The service may bind only to loopback, a route or ACL may block traffic, or the load balancer may target the wrong port. Verify from both sides of the boundary.",
+      "What happens during TLS termination at a load balancer?": "The load balancer handles the client's TLS session. The upstream connection uses the configured protocol and trust policy separately.",
+      "How would you prove a DNS change has reached clients?": "Query expected resolvers from representative client networks, check answers and TTL, then confirm the application reaches the intended endpoint."
+    },
+    "example": {
+      "topic": "Load balancers, reverse proxies and health checks",
+      "language": "bash",
+      "note": "Run these checks from the system where the local Release Desk app is running. In a real deployment, check each approved hop using its expected hostname and port."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Shell parameters and quoting": [
+        "Shell quoting controls expansion and splitting. Quoted parameter expansion preserves the intended value as a single argument. Default and required-value expansions make configuration assumptions visible.",
+        "I quote parameters and validate important inputs before running commands, so filenames and settings cannot accidentally change the argument structure."
+      ],
+      "Exit statuses and pipelines": [
+        "Each process returns an exit status. Shell pipelines may report only the final command by default. In Bash, pipefail changes the pipeline status when one component fails.",
+        "I check important exit statuses and validate outputs rather than relying on a printed success message."
+      ],
+      "Repeatability and idempotence": [
+        "An idempotent operation has the same intended effect when repeated. In automation, safe replay usually requires a stable resource identity, explicit input and verification of existing state.",
+        "I design changes so a retry acts on the same resource and verify the final state before reporting success."
+      ],
+      "Timeouts, backoff and retry scope": [
+        "A timeout limits waiting. Backoff spaces repeated attempts. A retry policy should consider transient errors, base delay, overall deadline and side effects.",
+        "I retry readiness reads with a bound. For writes I first confirm whether repeating the operation is safe."
+      ],
+      "Logging and diagnostics": [
+        "Operational diagnostics identify which command, input scope and revision failed. Structured or consistent messages support troubleshooting without exposing environment secrets or full payloads.",
+        "I log identifiers and outcomes and make failures easy to locate in CI, while keeping credentials out of command traces."
+      ],
+      "Scripting versus managed tools": [
+        "Shell is effective for composing utilities. General-purpose languages help with structured data and testing. Configuration management tools offer declarative desired state and built-in reporting.",
+        "I use a small shell script for checks, Python or Node for structured workflows, and maintained declarative tooling for host state."
+      ]
+    },
+    "answers": {
+      "What is the purpose of quoting a shell variable?": "It keeps spaces and wildcard characters in the same argument and avoids unintended splitting and filename expansion.",
+      "When should you retry a failed command?": "Retry when the failure is plausibly temporary and repeating the operation is safe or protected by a stable request identity. Bound the attempts.",
+      "Why can a pipeline hide an upstream failure?": "Some shells use the final command's status as the pipeline status. Bash pipefail or explicit component checks expose earlier failures.",
+      "What does idempotence mean for a provisioning script?": "Repeating it with the same intended state should not create additional resources or drift. Verify behavior by running it twice and inspecting changes.",
+      "How do you keep an automation failure actionable?": "Return a nonzero code, report the failing stage and relevant scope, and preserve safe diagnostic evidence."
+    },
+    "example": {
+      "topic": "Timeouts, backoff and retry scope",
+      "language": "bash",
+      "note": "A bounded readiness check for the local lab. It reports failure if the endpoint stays unavailable."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Commits, refs and remotes": [
+        "A Git commit identifies a project snapshot with history and metadata. Branches and tags are references to commits. Remotes name other repositories used for sharing history.",
+        "I tie the build and deployment record to a specific commit and artifact identity, then use those identifiers during incident review."
+      ],
+      "Trunk-based delivery and short-lived branches": [
+        "Trunk-based development integrates work frequently into a shared branch. Short-lived branches and release controls let teams integrate independently of when features become available.",
+        "I keep changes small, integrate frequently with checks and use feature flags when rollout timing differs from merge timing."
+      ],
+      "Pull requests and review gates": [
+        "A review gate verifies some combination of approval and required checks before merging or deploying. Infrastructure reviews should consider plan output, data changes, permissions and rollout consequences.",
+        "I review both configuration and the resulting plan, including unintended replacements and the recovery path."
+      ],
+      "Revert, rollback and recovery": [
+        "A Git revert creates a new commit reversing a change. A release rollback switches running behavior or artifacts to a previous verified state. Data and external changes can require separate recovery steps.",
+        "I know how to revert source and restore the previous artifact, then verify any schema or state compatibility needed for recovery."
+      ],
+      "Tags, semantic versions and immutable references": [
+        "Release versions communicate ordered changes while immutable references such as digests identify exact bytes. A mutable tag can resolve to a different artifact later.",
+        "I label releases for people and promote the same artifact digest through all environments."
+      ],
+      "Merge, rebase and shared history": [
+        "A merge combines histories, and a rebase replays commits on a different base, changing commit identifiers. A team's workflow determines which behavior is suitable for shared branches.",
+        "I follow the repository policy, review merged results and avoid rewriting history others depend on."
+      ]
+    },
+    "answers": {
+      "What should you review in an infrastructure pull request?": "Check intended changes, planned creates and replacements, permissions, resource dependencies, operational risk and rollback evidence.",
+      "A deploy is broken. Is reverting Git enough?": "It is enough only if the delivery system reconciles the revert and the older artifact remains compatible with state and configuration. Verify the running release and recovery conditions.",
+      "Why keep branches short-lived?": "Frequent integration reduces divergence and reveals incompatibilities earlier. Small changes are also easier to review and reverse.",
+      "Why prefer an image digest in deployment metadata?": "The digest identifies exact content and supports reproducibility even when a human-readable tag can move.",
+      "When might you use a rebase?": "Use it to refresh an unshared feature branch when the repository workflow permits. Avoid rewriting history other people or automation depend on."
+    },
+    "example": {
+      "topic": "Pull requests and review gates",
+      "language": "bash",
+      "note": "Inspect changes and revision identity from the application or infrastructure repository before promotion."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Cloud service and deployment models": [
+        "Infrastructure as a service exposes configurable primitives such as VMs and networks. Platforms manage more of the runtime. Software as a service provides a complete application. Responsibility depends on the specific service chosen.",
+        "I choose the managed level that fits the team's operational capacity and confirm who owns the runtime, data and access."
+      ],
+      "Regions, zones and failure domains": [
+        "A region is a geographic service area. A zone provides a separate infrastructure failure domain within a region. Cross-zone and cross-region strategies address different outages and have different costs.",
+        "I spread replicas across zones for a zone failure and discuss cross-region recovery when the business requires it."
+      ],
+      "Elasticity, scaling and capacity": [
+        "Scaling changes the resources available to a workload. Elasticity adjusts resources as demand changes. Metrics, quotas and warm-up affect how quickly added capacity becomes useful.",
+        "I identify a signal that reflects demand, test the scale-up delay and keep enough spare capacity for the target."
+      ],
+      "Virtual machines, containers and functions": [
+        "VMs provide a virtualized machine and guest OS. Containers package an application and its dependencies around shared host-kernel isolation. Functions run event-triggered code under a managed runtime model.",
+        "I choose based on runtime needs, operational control, latency, duration and team experience."
+      ],
+      "Object, block and file storage": [
+        "Object storage provides API-accessed objects in buckets or containers. Block storage exposes volumes to systems, while file storage offers shared path and file semantics. Availability and backup characteristics vary by service.",
+        "I place artifacts in object storage, use the right transactional storage for state and test how to restore it."
+      ],
+      "Shared responsibility and ownership": [
+        "Shared responsibility assigns cloud platform duties to the provider and workload, identity, configuration and data duties to the customer as specified by each service. Managed services reduce infrastructure work and retain customer responsibilities.",
+        "I write down who owns patching, secrets, data protection and monitoring for each service in the design."
+      ]
+    },
+    "answers": {
+      "When would you choose a managed container platform instead of VMs?": "When it meets isolation, runtime and network needs and reduces host operations. Compare control requirements, team skills, integrations and workload limits.",
+      "Does multi-zone deployment cover a regional outage?": "It addresses failures within a region. Meeting a regional recovery objective requires a separate strategy and measured restore or failover capability.",
+      "Where would you store generated artifacts and database files?": "Use object storage for durable artifact retrieval. Database files need the storage and consistency model supported by the database, commonly managed service storage or block volumes.",
+      "Who secures an application on a managed cloud service?": "The provider secures the underlying platform per its contract. The application team owns its code, deployment config, customer data and assigned access controls.",
+      "What questions matter for adopting serverless functions?": "Ask about duration, event throughput, state, startup latency, quotas, dependency size and how to observe and recover failures."
+    }
+  },
+  "s7": {
+    "topics": {
+      "VPC and subnet design": [
+        "A VPC is an isolated virtual network. Subnets divide its address space and belong to a single availability zone in AWS. Route tables determine how traffic reaches destinations.",
+        "I map inbound and outbound paths and place workloads in subnets consistent with the exposure and dependency requirements."
+      ],
+      "Compute and container services": [
+        "EC2 provides VM control, ECS is AWS container orchestration, EKS runs a managed Kubernetes control plane, and Lambda runs functions under managed limits. Fargate can run compatible tasks or Pods without managing worker instances directly.",
+        "I start with the simplest service that meets the requirements and explain the operational work the team retains."
+      ],
+      "Elastic Load Balancing and Auto Scaling": [
+        "A load balancer sends traffic to healthy registered targets. Auto Scaling adjusts capacity based on policies and signals. Health checks and warm-up settings affect service behavior after scaling or rollout.",
+        "I validate target health separately from scale-out and test how the system responds to a failed target or sudden increase in traffic."
+      ],
+      "S3, RDS and state boundaries": [
+        "S3 stores objects, and RDS provides managed relational databases with options for backups and availability. Release artifacts, application state and backups have different access and retention needs.",
+        "I separate deployment artifacts from database state and test backup and restore against the business recovery target."
+      ],
+      "CloudWatch, CloudTrail and billing evidence": [
+        "CloudWatch provides monitoring capabilities such as metrics, logs and alarms. CloudTrail records supported activity for auditing. Billing tools and tags can allocate cost and show trends.",
+        "I correlate a release with alarms and service metrics, use audit records for configuration events and review costs by workload."
+      ],
+      "IAM roles and workload access": [
+        "An IAM role grants an assumable identity with policy-based permissions. Temporary credentials reduce reliance on static access keys. Trust policy governs who can assume the role and permission policies govern allowed activity.",
+        "I use a dedicated workload role and scope permissions to the resources and actions the service needs."
+      ]
+    },
+    "answers": {
+      "How do users reach a service in private subnets?": "For a public web app, route clients through an approved public load balancer and send traffic to private registered targets. Restrict inbound paths to the intended load balancer and health ports.",
+      "What is a practical ECS versus EKS decision?": "Choose ECS for AWS-native orchestration when it fits the workload and team. Choose EKS when Kubernetes APIs and ecosystem requirements justify the added platform responsibility.",
+      "Does database high availability replace backups?": "Replica availability can reduce outage after a failure. Backups and tested restores address data corruption, deletion and historical recovery.",
+      "What is the difference between CloudWatch and CloudTrail?": "CloudWatch helps explain resource and workload health. CloudTrail records supported account activity and API events for auditing changes and actors.",
+      "How do you build a stateless service across zones?": "Run healthy copies in multiple zones, place state in a service with suitable availability and recovery, and use a load balancer to route to healthy instances."
+    },
+    "example": {
+      "topic": "S3, RDS and state boundaries",
+      "language": "text",
+      "note": "A reference design for a public web service. Confirm the region, managed compute choice, dependency requirements and recovery target during a design discussion."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Network layout across providers": [
+        "AWS VPCs and Azure virtual networks are regional. Google Cloud VPC networks span regions and their subnets are regional. Address, routing and private DNS behavior depends on the provider.",
+        "I map network scope and service locations first, then design routes, access boundaries and addressing for the chosen platform."
+      ],
+      "Private connectivity and endpoints": [
+        "Private connectivity routes requests through network addresses or provider-controlled paths without requiring a public endpoint for that connection. Endpoint access and private DNS settings determine who can reach the service and how.",
+        "I verify private routing and name resolution from the calling subnet and confirm the service's public exposure policy separately."
+      ],
+      "Ingress, egress and controlled dependencies": [
+        "Ingress is inbound network traffic and egress is outbound traffic. Routing and policy controls can restrict traffic, but all required return paths and dependent services such as DNS still matter.",
+        "I diagram the expected traffic paths and validate them from the workload's network context."
+      ],
+      "Compute service mapping": [
+        "AKS and GKE offer managed Kubernetes on Azure and Google Cloud. Azure Container Apps and Cloud Run offer managed application container platforms with different scale and runtime options.",
+        "I map workload needs to each service and compare limits and operational responsibility before choosing."
+      ],
+      "Provider identity and storage mapping": [
+        "Azure managed identities and Google Cloud service accounts give workloads defined identities. Blob Storage and Cloud Storage hold objects. Registry systems distribute container images under their own identity and networking controls.",
+        "I map provider services by function and verify role evaluation and private access in the actual target environment."
+      ],
+      "Hub-and-spoke, peering and hybrid networks": [
+        "Hub-and-spoke networks centralize selected shared connectivity. Peering connects networks under provider-specific routing rules. Hybrid networks connect cloud and on-premises systems with VPN or dedicated links.",
+        "I check address overlap, allowed transit and DNS resolution before connecting independently managed networks."
+      ]
+    },
+    "answers": {
+      "What changes when moving a deployment from AWS to Azure or GCP?": "Compute and identity interfaces, network scope, registry and secret services, observability, quotas and costs change. Retain shared app contracts and verify provider-specific config independently.",
+      "Why can private DNS cause a cloud service to fail?": "If the expected name resolves to a public or unreachable address in the workload network, the request follows the wrong path even when a private endpoint exists.",
+      "How would you investigate a private dependency timeout?": "Verify workload resolution, source subnet and routing, endpoint and service health, expected access policy and connection timing.",
+      "Does network peering automatically transit through a third network?": "Peering normally establishes direct connectivity between specific networks. Check explicit transit features and routing requirements before designing a multi-hop path.",
+      "What is the main reason to choose a managed container service?": "It can meet deployment, scaling and integration needs while removing some infrastructure operations. Validate runtime, networking, identity and observability requirements."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Pipeline stages and fast feedback": [
+        "A pipeline coordinates work on a specific revision. Validations find problems before publishing, build produces an artifact, and deployment changes the environment according to release policy.",
+        "I run fast checks first, produce a traceable artifact once and cancel redundant validation when appropriate."
+      ],
+      "Runners, environments and trust": [
+        "A runner executes pipeline jobs. A release environment groups deployment protections and configuration. Runner access and credential scope affect what a given job is permitted to change.",
+        "I use isolated runners where possible and give deployment jobs only the scoped identity and configuration required for the target."
+      ],
+      "Artifact promotion and provenance": [
+        "An artifact is a packaged build output. Promotion reuses the same release artifact in stages. Provenance records the inputs, build process and identity that produced it.",
+        "I associate the deployed digest with the source revision and reuse it for staging and production."
+      ],
+      "Caching and dependencies": [
+        "A cache stores reusable build inputs based on a key. A cache is an optimization, while exact release dependencies should come from reproducible configuration such as a lockfile.",
+        "I key caches by the dependency lockfile and ensure a clean build still yields the intended output."
+      ],
+      "Release gates, approvals and concurrency": [
+        "A release gate must pass before the next stage can proceed. Deployment concurrency controls coordinate releases targeting the same environment. Approvals can also represent a human decision on risk or timing.",
+        "I gate promotion on service health and test evidence, then serialize conflicting deployments to the same environment."
+      ],
+      "CI tool interfaces and debugging": [
+        "CI platforms vary in configuration syntax and executor models. Core concepts include triggers, jobs, shared outputs, credentials and retention of failure evidence.",
+        "I trace which job, runner and revision failed and distinguish build issues from missing deployment permissions or environmental dependencies."
+      ]
+    },
+    "answers": {
+      "Why build once and promote the same artifact?": "It preserves what was tested, reduces environmental build differences and associates the running release with a specific source and artifact identity.",
+      "What is the difference between an artifact and a cache?": "The artifact is the release output or evidence that needs a stable identity. A cache speeds reconstruction and can be safely discarded when inputs change.",
+      "How would you investigate a deployment that works locally but fails in CI?": "Compare runtime, dependency lockfiles, working directory, permissions, environment variables, identity and request logs in the failed job.",
+      "What checks should precede production promotion?": "Require artifact verification, relevant tests, target readiness, migration or recovery readiness, and any environment approval required by the service.",
+      "How do you prevent two jobs replacing each other's release?": "Use environment-scoped concurrency controls and verify that submitted artifact identity matches the completed deployment record."
+    },
+    "example": {
+      "topic": "Pipeline stages and fast feedback",
+      "language": "yaml",
+      "note": "Place this GitHub Actions workflow in a practice repository containing the app and test downloads at its root. It verifies the Node lab on each push or pull request."
+    }
+  },
+  "s10": {
+    "topics": {
+      "Image, container and registry": [
+        "An image contains a filesystem and execution metadata. A container is a running or stopped instance with runtime configuration. A registry distributes images by repository, tag and digest.",
+        "I inspect the running container's image digest and environment before concluding it matches the intended release."
+      ],
+      "Layers, build context and cache": [
+        "A Docker build context contains files available to the builder. Layers represent filesystem changes and instructions. Cache reuse depends on prior layers, commands and inputs.",
+        "I minimize the build context, avoid copying environment secrets and arrange stable dependency steps before application files."
+      ],
+      "Multi-stage builds and non-root runtime": [
+        "A multi-stage build uses separate stages for checks, build work and the final image. The final stage copies only runtime artifacts from earlier stages and can run as a non-root user.",
+        "I separate build and runtime requirements and set a restricted user in the image to reduce permissions."
+      ],
+      "Ports, volumes and configuration": [
+        "A container port is used inside its network namespace. Publishing maps a host address and port to a container port. Volumes preserve data outside the writable container layer, and configuration can be injected at runtime.",
+        "I verify the application binds to the intended interface and check the port mapping, mounted paths and runtime config."
+      ],
+      "Lifecycle, signals and health": [
+        "Container managers can signal the main process to stop. Exec-form commands let the application run directly as PID 1 when appropriate. Health checks report state that platforms can use for actions such as routing or restart.",
+        "I use an exec-form command, implement graceful shutdown and verify that the readiness signal means the container can serve traffic."
+      ],
+      "Image identity and supply chain": [
+        "A digest identifies specific image bytes. Tags are named references and can move. A supply chain review considers base image provenance, dependencies, image contents and signing policy.",
+        "I document the base image and deployed digest, review scan results and rebuild when approved inputs change."
+      ]
+    },
+    "answers": {
+      "What is the difference between EXPOSE and publishing a port?": "EXPOSE declares the intended port in image metadata. A runtime publish operation connects a host address and port to the container port.",
+      "Why use multi-stage Docker builds?": "Run build and test tooling in one stage and copy only required runtime outputs into the final stage. Smaller stages make dependencies and runtime contents easier to audit.",
+      "An app listens locally but is unreachable in a container. What do you check?": "Check application bind address, container logs, mapped port and whether the expected image runs. Confirm the host can reach the published address.",
+      "How do you keep the exact same release in staging and production?": "Build a single image, identify it by digest, and promote that digest with environment-specific runtime configuration.",
+      "How do you keep data beyond a container restart?": "Use a supported external data store or a volume designed for persistence and backups. Keep service code and ephemeral files in the image or container lifecycle."
+    },
+    "example": {
+      "topic": "Multi-stage builds and non-root runtime",
+      "language": "dockerfile",
+      "note": "Use the downloadable Dockerfile and both JavaScript files in the same directory. The release stage depends on a stage that runs the local tests."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Control plane, nodes and reconciliation": [
+        "Kubernetes control-plane components accept desired state and reconcile workloads. The scheduler selects suitable nodes. A node's kubelet manages Pods assigned to it with the container runtime.",
+        "I read the desired workload and observed events, then identify whether scheduling, configuration or container startup is blocking reconciliation."
+      ],
+      "Pods, Deployments and ReplicaSets": [
+        "A Pod groups one or more closely related containers with shared network and possible storage. A Deployment manages ReplicaSets to roll out and maintain replicas for a workload.",
+        "I deploy a stateless service through a Deployment so the controller replaces replicas and records rollout history."
+      ],
+      "StatefulSets, Jobs and DaemonSets": [
+        "StatefulSets provide stable identity and storage associations. Jobs run work toward completion, CronJobs schedule Jobs, and DaemonSets run Pods on eligible nodes.",
+        "I choose a Job for finite work, a DaemonSet for per-node agents and a StatefulSet when the workload needs stable replica identity."
+      ],
+      "Requests, limits and scheduling": [
+        "Requests influence scheduling based on available resources. CPU limits can throttle execution, while exceeding a memory limit can lead to termination. Scheduling also considers placement rules and storage.",
+        "I size requests from observed usage and confirm pending or restarting Pods against scheduler events and termination details."
+      ],
+      "Startup, readiness and liveness probes": [
+        "A startup probe gates normal liveness and readiness checks until initial startup succeeds. Readiness controls whether a Pod receives normal Service traffic. Failing liveness can cause the kubelet to restart the container.",
+        "I keep liveness focused on local health and readiness tied to the ability to serve, then test both against startup and failure scenarios."
+      ],
+      "Configuration, namespaces and storage": [
+        "Namespaces organize namespaced resources. ConfigMaps carry nonsecret configuration. Secrets hold sensitive values with access and storage protections that must be configured. PersistentVolumeClaims request storage independent of a Pod instance.",
+        "I scope runtime config and access by workload and validate how persistent data reconnects when a Pod is replaced."
+      ]
+    },
+    "answers": {
+      "When should you choose a Deployment instead of a StatefulSet?": "Use a Deployment for replaceable replicas with no need for stable per-replica identity. Choose a StatefulSet if ordering, stable names or volume associations are important.",
+      "A live Pod never receives traffic. Which probe and objects matter?": "Inspect readiness and whether the Pod is present and ready in the Service's EndpointSlices. Verify selectors and the container port.",
+      "Why is a database ping a risky liveness check?": "A dependency outage could trigger unnecessary restarts across healthy application processes. Use liveness for local conditions that a restart can recover.",
+      "What makes a Pod show Pending?": "Scheduler events may show insufficient requests capacity, placement constraints, quota or persistent storage binding problems. Inspect the specific event.",
+      "What is the consequence of an overly low memory limit?": "A legitimate memory spike can cause an OOM termination. Confirm container termination reasons and observed memory before adjusting sizing."
+    },
+    "example": {
+      "topic": "Startup, readiness and liveness probes",
+      "language": "yaml",
+      "note": "This readiness probe is included in the lab Deployment. Its named port must match the container port entry."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Service selectors and EndpointSlices": [
+        "A Kubernetes Service gives clients a stable identity for selected backends. EndpointSlices represent endpoints and readiness information consumed by networking components. A selector mismatch can leave the Service without targets.",
+        "I verify the Service selector, Pod labels, ready endpoints and target port when clients cannot reach a workload."
+      ],
+      "Ingress, Gateway API and traffic policy": [
+        "Ingress describes HTTP routing and requires a controller. Gateway API describes traffic using resources such as Gateway and HTTPRoute and also depends on a supporting implementation. NetworkPolicy requires enforcement by the cluster networking setup.",
+        "I check the routing resource, the controller's status, the Service and the Pod port in that order."
+      ],
+      "Cluster DNS and request path": [
+        "Cluster DNS resolves Service names inside the cluster. Namespace search paths affect short names, and network policy or DNS infrastructure can affect resolution and connections.",
+        "I compare the name and port from the calling Pod's namespace, then inspect DNS and the upstream Service independently."
+      ],
+      "Rollout status, revision history and rollback": [
+        "Deployments roll out Pod template revisions. Status indicates progress and configured bounds for unavailable and additional replicas. Undo selects a previous revision within retained history.",
+        "I observe the rollout and application checks, then restore a known compatible revision and verify the active image and user-facing results."
+      ],
+      "CrashLoopBackOff and image failures": [
+        "CrashLoopBackOff is a delay between repeated container restarts. Image pull failures indicate the runtime cannot retrieve an image, which can involve tag, registry availability or credentials.",
+        "I inspect events and previous logs, compare the image and runtime config with a known release, and fix the cause using a small change."
+      ],
+      "Debugging and safe diagnosis": [
+        "Kubernetes debugging uses workload status, events, logs and service evidence. Reading scoped facts first helps avoid changing a system before the cause is understood.",
+        "I identify the failing version and namespace, use read-only logs and events, and make one targeted change after confirming the failure mode."
+      ]
+    },
+    "answers": {
+      "How do you debug a Service with no endpoints?": "Confirm namespace, Service selectors, Pod template labels and readiness. Inspect the EndpointSlices and check whether any Pods match.",
+      "What do you inspect for CrashLoopBackOff?": "Look at container exit reason, previous logs, events, command, config and probes. Fix the failure indicated by those signals.",
+      "A rollout is stuck while older Pods still serve. Why?": "New replicas may fail readiness or scheduling while the strategy preserves old ready capacity. Inspect rollout events and the new replica health before changing rollout settings.",
+      "When is a Deployment rollback insufficient?": "If changes to external state or schemas broke backward compatibility, the old revision alone cannot restore service. Follow the recovery plan for affected dependencies.",
+      "How do you find a wrong port mismatch?": "Trace ingress or gateway backend port to Service port, targetPort or named port, and actual listener. Check the EndpointSlices and request at the expected target."
+    },
+    "example": {
+      "topic": "Rollout status, revision history and rollback",
+      "language": "bash",
+      "note": "Use the Release Desk Deployment and Service in the isolated lab cluster. These commands inspect state and events without changing the rollout."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Declarative infrastructure and providers": [
+        "Infrastructure as code records desired infrastructure in versioned definitions. Providers implement how Terraform reads and manages resource types offered by a platform.",
+        "I review a declarative change like code, inspect its plan and apply it through controlled credentials."
+      ],
+      "Init, validate, plan and apply": [
+        "Init initializes the working directory and dependencies. Validate checks configuration consistency. Plan shows proposed changes. Apply performs actions needed to reach the selected desired state.",
+        "I validate early, review a concrete plan and apply only through the expected environment and state."
+      ],
+      "State, locking and backends": [
+        "Terraform state maps resource addresses to real infrastructure and stores data needed for planning. A backend determines state storage and may support locking. State can contain sensitive information.",
+        "I use access-controlled remote state with appropriate locking and backups for shared environments."
+      ],
+      "Modules, variables and outputs": [
+        "Terraform modules organize resources behind interfaces. Inputs provide context and outputs expose useful values. Versioning modules and providers helps teams reproduce and review changes.",
+        "I keep module interfaces small and version them. I use examples and reviews to catch surprising defaults."
+      ],
+      "Drift, import and resource replacement": [
+        "Drift occurs when actual infrastructure changes separately from code. Import associates existing resources with state and intended configuration. Some attribute changes require resource replacement.",
+        "I investigate drift before applying, capture expected changes in configuration and review replacement consequences."
+      ],
+      "Infrastructure tools and environments": [
+        "IaC tools differ in language, provider scope and state ownership. Terraform uses HCL, Pulumi supports general-purpose languages, and systems such as CloudFormation and Bicep focus on their cloud's resource model.",
+        "I choose based on existing skills, target platforms, state governance and how teams can review changes."
+      ]
+    },
+    "answers": {
+      "What information is inside Terraform state?": "Resource mappings and observed attributes used for future planning. Some attributes may hold secrets, so restrict access and storage.",
+      "What does locking protect?": "A supported state lock helps avoid concurrent writers modifying the same state. Still coordinate planned changes against the appropriate environment and state.",
+      "What do you do if a plan proposes replacing a production database?": "Stop promotion and investigate the attribute or address change. Confirm compatibility, backups and a reviewed migration plan with the resource owner.",
+      "What is the difference between drift and configuration change?": "Drift is a change in real infrastructure outside the configuration workflow. A configuration change intentionally updates desired state and should go through review.",
+      "Why use separate infrastructure state for environments?": "It scopes permissions, failure impact and operation concurrency. Carefully design any shared dependencies between those environments."
+    },
+    "example": {
+      "topic": "Init, validate, plan and apply",
+      "language": "hcl",
+      "note": "Run init, validate and plan in a fresh lab directory. The built-in terraform_data resource uses local Terraform state and creates no cloud infrastructure."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Provisioning and configuration management": [
+        "Provisioning creates infrastructure resources. Configuration management brings operating systems or application settings toward a desired state. Tools can overlap, so ownership boundaries prevent conflicting changes.",
+        "I use infrastructure code to provision resources and clear configuration ownership for host settings, packages and service config."
+      ],
+      "Inventory, connection and privilege": [
+        "An inventory identifies targets and groupings. Ansible normally selects a connection type and user to run modules on those targets. Privilege escalation changes which identity applies a task.",
+        "I verify the inventory and host pattern before a run and escalate only tasks that require elevated access."
+      ],
+      "Playbooks, modules and idempotence": [
+        "A playbook groups tasks in order. Modules carry out tasks such as managing files or packages. Idempotent modules report no change when the desired state already exists.",
+        "I use declarative modules and repeat a lab run to verify the second pass is unchanged."
+      ],
+      "Variables, templates and roles": [
+        "Variables customize common configuration. Templates render files from values. Roles group related tasks, handlers, defaults and files so a team can reuse behavior consistently.",
+        "I keep defaults obvious, identify environment overrides and review rendered config before restarting services."
+      ],
+      "Handlers and service restarts": [
+        "A handler runs after notification, commonly when a task reports a change. Host batching and ordering can limit simultaneous disruption during configuration updates.",
+        "I notify a restart handler only when a managed setting changes and roll through a small host group first."
+      ],
+      "Check mode, diff and repeatability": [
+        "Check mode asks supported modules to simulate what would change. Diff mode shows selected differences. Simulation coverage varies, and diffs can expose sensitive content unless handled carefully.",
+        "I use check mode to catch unintended updates and verify actual behavior on a limited target before a wider rollout."
+      ]
+    },
+    "answers": {
+      "Why use an Ansible module over a shell command for a file?": "A suitable module usually understands desired state, reports whether it changed and can support check mode. Shell commands require you to implement those properties explicitly.",
+      "What does a handler do?": "It runs in response to one or more notified changes. A common use is restarting a service after its configuration file actually changes.",
+      "How do you handle secrets in an Ansible workflow?": "Use approved secret storage and scoped runtime identities. Prevent secret content from appearing in tasks' output, diffs or cached evidence.",
+      "Is check mode a guarantee that apply will work?": "It previews some operations. Module support, order-dependent changes and actual host state determine whether apply succeeds, so verify with a small live run.",
+      "How do you validate idempotence?": "Run the same play twice against a disposable target and confirm the second run makes no unintended changes, while checking the finished service behavior."
+    },
+    "example": {
+      "topic": "Playbooks, modules and idempotence",
+      "language": "yaml",
+      "note": "Save as release-config.yml in a temporary lab directory. Run ansible-playbook -i localhost, release-config.yml --check --diff, then run without --check to write the example file."
+    }
+  },
+  "s15": {
+    "topics": {
+      "GitOps and continuous reconciliation": [
+        "GitOps keeps desired state declarative, versioned and automatically pulled and reconciled. Controllers such as Argo CD or Flux compare running state with the declared source.",
+        "I update the approved environment declaration and observe the controller's reconciliation and workload health."
+      ],
+      "Helm charts and values": [
+        "A Helm chart packages Kubernetes templates and defaults. Values set release-specific inputs, and a Helm release tracks an installed instance. A GitOps controller may render charts as part of its sync process.",
+        "I inspect rendered manifests and values for each environment before modifying a live release."
+      ],
+      "Rolling, blue-green and canary rollout": [
+        "Rolling updates gradually replace replicas. Blue-green prepares a separate environment and switches traffic. Canary exposes a new release to a controlled subset before broader rollout. Each strategy depends on traffic behavior, state and capacity.",
+        "I choose the rollout based on failure detection, available capacity, steady traffic and whether versions can coexist."
+      ],
+      "Release signals and guardrails": [
+        "Progressive delivery uses stages and observed health signals to decide whether to continue. Guardrails can include error rate, latency and business indicators compared with an appropriate baseline.",
+        "I define where to pause, which measurements to compare and how to restore healthy traffic before rolling forward."
+      ],
+      "Database compatibility and flags": [
+        "Compatible migrations allow old and new application versions to operate during rollout. Feature flags control exposure without rebuilding artifacts and need ownership and cleanup.",
+        "I expand schemas before deploying new readers or writers, validate both versions, and remove old structures after the compatibility window."
+      ],
+      "GitOps drift and recovery": [
+        "Drift is a difference between live and declared state. Manual changes can be reverted by the controller. A GitOps rollback usually updates the source version or artifact reference and verifies reconciliation.",
+        "I restore the known working desired state, inspect the controller and workload, and check customer-facing signals after sync."
+      ]
+    },
+    "answers": {
+      "How does GitOps differ from a CI job that pushes manifests?": "GitOps uses a controller to pull and continuously reconcile versioned desired state. CI can build and publish artifacts and update the declared release.",
+      "When would you choose a canary?": "When you can limit exposure and observe sufficient health signals for the new version. Plan stop and rollback conditions before scaling up traffic.",
+      "What can prevent blue-green rollback?": "Incompatible database changes, incompatible messages or shared dependencies may prevent the old version from serving even after traffic switches back.",
+      "What should you inspect before applying a changed Helm chart?": "Review values, rendered resources, diff, permissions, resource replacements and whether app dependencies such as databases remain compatible.",
+      "A GitOps sync is healthy but users see failures. What next?": "Confirm the actual released version and audit customer-facing metrics and dependencies. A successful resource sync does not establish application correctness."
+    },
+    "example": {
+      "topic": "Release signals and guardrails",
+      "language": "text",
+      "note": "This canary sequence uses approved signals and a traffic mechanism that supports explicitly weighted routing."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Least privilege and separation of duties": [
+        "Least privilege limits each identity to the resources and actions needed for its job. Separation of duties distinguishes who can approve changes from who can perform sensitive operations.",
+        "I use dedicated roles per workflow and environment, then review what they can change against actual need."
+      ],
+      "Temporary credentials and workload federation": [
+        "Workload federation lets one platform's identity token be exchanged for short-lived access from another platform. Trust conditions should identify expected issuers, audiences, and workload or environment subjects.",
+        "I grant CI temporary deploy access with a narrow trust relationship and avoid storing long-lived keys in the repository."
+      ],
+      "Secrets and configuration lifecycle": [
+        "Secret management controls how credentials are created, delivered, rotated and audited. Runtime configuration and deployment metadata should avoid exposing secret values.",
+        "I rotate credentials with an overlap or cutover plan, verify consumers use the new value and remove the old credential according to policy."
+      ],
+      "SBOM, scanning and prioritization": [
+        "An SBOM inventories components and versions. A scanner compares dependencies or image contents against findings. A remediation process considers affected versions, deploy exposure, available fixes and policy.",
+        "I attach an SBOM to a release, inspect findings in the deployed image and prioritize updates by actual exposure and severity."
+      ],
+      "Signatures, attestations and artifact verification": [
+        "A signature can verify artifact integrity and signing identity under a defined trust configuration. Attestations provide structured evidence such as build origin, test results or materials.",
+        "I verify the deployed digest and approved build identity before promotion, and keep verification evidence with the release."
+      ],
+      "Policy as code and auditability": [
+        "Policy as code expresses rules in machine-checkable form. It can verify configuration before apply or at admission. Audit logs record actions and decisions used to investigate or prove compliance.",
+        "I catch common permission and configuration mistakes in CI and review approved exceptions with an owner and expiry."
+      ]
+    },
+    "answers": {
+      "Why use OIDC credentials for CI?": "Short-lived provider credentials remove a long-lived secret from the pipeline. The provider still needs a trust policy scoped to the intended workflows.",
+      "How do you secure access to Terraform state?": "Use encrypted storage, scoped access and audit logging. Enable appropriate locking and backups, and treat state and plan files as potentially sensitive.",
+      "Does an SBOM establish that an image is safe?": "It inventories components. Use it alongside scanning, origin verification, updates, policy and runtime controls.",
+      "What do you do after a deployment credential is exposed?": "Follow the incident process to revoke or rotate access, identify affected services, inspect audit evidence, remove exposed copies and validate recovery.",
+      "Where would you enforce deployment policies?": "Validate maintainable rules in CI for early feedback, then enforce important controls at the target platform so other change paths cannot skip them."
+    },
+    "example": {
+      "topic": "Temporary credentials and workload federation",
+      "language": "yaml",
+      "note": "Grant a GitHub Actions deploy job permission to request an OIDC token. The target provider must separately configure trust and narrowly scoped deployment permissions."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Metrics, logs and traces": [
+        "Metrics are numerical time series, logs represent events, and traces follow related operations across boundaries using spans. Correlation among signals improves diagnosis.",
+        "I start with customer-facing request metrics, use traces to locate slow spans and read relevant logs for the exact error."
+      ],
+      "Counters, gauges and histograms": [
+        "Counters increase until reset, gauges represent values that can rise or fall, and histograms record observations across buckets or distributions. Queries must fit the instrument and collection model.",
+        "I use counter rates for request volume, gauges for current queue size and histograms for latency percentiles."
+      ],
+      "OpenTelemetry signals and context": [
+        "OpenTelemetry includes APIs, SDKs and collector components for telemetry. Context propagation associates spans across service calls. The telemetry backend stores or queries the resulting signals.",
+        "I propagate request context between services and configure an approved collector and backend for analysis."
+      ],
+      "Dashboards and useful labels": [
+        "A dashboard presents metrics and events together. Label cardinality counts distinct combinations and influences storage and query cost. Unbounded identifiers such as request IDs are often better suited to logs or traces.",
+        "I choose useful bounded labels, then compare request rate, errors and duration by release version and route."
+      ],
+      "SLIs, actionable alerts and noise": [
+        "A service level indicator measures delivered behavior such as successful requests or acceptable latency. Useful alerts describe impact and have an actionable response. Burn-rate alerts can relate the signal to error-budget consumption.",
+        "I page on urgent customer impact with an owner and a runbook, while keeping nonurgent trends visible on dashboards."
+      ],
+      "Deployment and incident correlations": [
+        "Deployment correlation associates version, rollout timing and configuration changes with telemetry. Correlation helps prioritize hypotheses and needs further evidence to establish a cause.",
+        "I overlay releases on graphs and compare old and new cohorts, then confirm the first changed dependency or code path with logs or traces."
+      ]
+    },
+    "answers": {
+      "What is the difference between log, metric and trace evidence?": "Metrics show patterns, logs show events, and traces show related work across the request path. Use the signal that answers the immediate question and correlate where possible.",
+      "Why is a unique request ID a poor metric label?": "A new label value per request creates high cardinality and costly time series. Put unique request identity in logs or traces instead.",
+      "How do you measure HTTP error rate?": "Divide count or rate of relevant failed requests by all relevant requests for the same service and period. Verify label semantics and handle periods with no traffic.",
+      "What dashboards would you put next to a release?": "Version and rollout status, success rate, latency percentiles, traffic, saturation and important dependency or business outcomes.",
+      "How do you make an alert actionable?": "Define the symptom, affected service, severity, ownership and likely first checks. Use conditions and windows that catch meaningful impact."
+    },
+    "example": {
+      "topic": "SLIs, actionable alerts and noise",
+      "language": "promql",
+      "note": "This expression needs an instrumented HTTP counter with service and status labels. Use representative traffic and handle zero-volume windows explicitly in alerts."
+    }
+  },
+  "s18": {
+    "topics": {
+      "SLI, SLO and SLA": [
+        "An SLI measures an aspect of delivered service. An SLO defines a target over a window. An SLA is a service commitment with specified terms and may define consequences when targets are missed.",
+        "I choose a user-centric measurement, negotiate a clear target and make reporting and contractual commitments explicit."
+      ],
+      "Error budgets and burn rate": [
+        "An error budget is the fraction or amount of events allowed to miss an SLO in a time window. Burn rate compares the current bad-event rate to the allowed rate.",
+        "For a 99.9 percent request success target, I translate the allowed failures to a budget and monitor when consumption is unusually fast."
+      ],
+      "Incident triage, roles and communication": [
+        "Incident response coordinates technical and communication work during a disruption. Roles can include incident lead, primary investigator and communications owner. A record captures events and decisions.",
+        "I assess user impact, agree on severity, mitigate quickly and keep stakeholders updated with clear evidence and next checks."
+      ],
+      "Blameless incident review and toil reduction": [
+        "A blameless review studies why the system and processes allowed an incident, focusing on prevention rather than individual fault. Toil is repetitive operational work that can often be reduced through engineering.",
+        "I document contributing factors and assign action owners with verification dates, including improvements to automation or alerting."
+      ],
+      "RTO, RPO and recovery testing": [
+        "Recovery time objective is the intended limit for restoring a service. Recovery point objective bounds tolerable data loss, often expressed as time. A drill measures outcomes under a realistic failure.",
+        "I define both targets, restore from backup into a safe environment and measure actual restored data age and service recovery time."
+      ],
+      "Failover, backups and regional recovery": [
+        "Failover redirects work to a healthy system. Backups enable recovery of historical states. Recovery strategies range from restore-only to warm standby or active-active, depending on objectives and complexity.",
+        "I test identity, traffic, application and data dependencies together so that recovery covers the whole service."
+      ]
+    },
+    "answers": {
+      "How do you respond to a spike in 5xx after deployment?": "Measure affected users and endpoints, compare old and new revisions, check the configured release guardrail and revert or mitigate if appropriate. Verify user-facing signals recover.",
+      "What does a burn rate of 10 mean?": "During the measured interval the service consumes its error budget at ten times the sustainable rate. Severity depends on the time window and how much budget remains.",
+      "What is the difference between RTO and RPO?": "RTO describes how quickly the service should be usable again. RPO describes how much recent data loss can be tolerated.",
+      "Why perform a restore exercise?": "A backup's existence does not show whether it can be restored within targets. The exercise checks access, dependencies, elapsed time and data correctness.",
+      "What makes a postmortem actionable?": "A factual timeline, user impact, contributing conditions and follow-up actions with owners and a way to verify completion."
+    },
+    "example": {
+      "topic": "Error budgets and burn rate",
+      "language": "text",
+      "note": "A request-based SLO example using the same denominator for objective, current errors and budget."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Capacity and workload modeling": [
+        "Capacity planning estimates resources for normal, peak and recovery workloads. It uses traffic shape, per-request resource demand, growth and capacity that can be added within a useful time.",
+        "I measure representative traffic and test peak and recovery cases before choosing headroom and scaling rules."
+      ],
+      "Application and cluster autoscaling": [
+        "Application autoscaling changes replica count, while infrastructure autoscaling changes compute capacity. Metrics, requests, startup time and placement determine whether extra capacity becomes useful.",
+        "I check that replicas scale on a meaningful signal and that the platform has capacity to schedule them before demand exceeds the SLO."
+      ],
+      "Load testing and bottleneck investigation": [
+        "Load testing measures behavior under defined demand. A bottleneck is the limited resource that constrains performance, such as an upstream pool, database or queue.",
+        "I compare p95, success rates and resource saturation under the same workload before deciding where to optimize."
+      ],
+      "Control backpressure and dependency limits": [
+        "Backpressure slows intake when downstream work cannot keep up. Bounded queues, concurrency limits and timeouts prevent unchecked demand from consuming all resources.",
+        "If the database is saturated, I bound connections and backlog and measure whether scaling the app would make the problem worse."
+      ],
+      "FinOps and cost allocation": [
+        "FinOps combines engineering, finance and business practices to manage technology value and cost. Tags or account boundaries help allocate spend, and unit metrics connect spend with useful work.",
+        "I track cost by service owner and use a measure such as cost per successful request alongside availability and latency."
+      ],
+      "Rightsizing, purchasing and retention": [
+        "Rightsizing adjusts resource sizes to actual workload demands. Savings plans, reserved capacity and usage policies have different commitments. Log and backup retention contribute storage and retrieval costs.",
+        "I remove idle lab resources, adjust routine workload sizing based on data, and review longer commitments after measuring stable demand."
+      ]
+    },
+    "answers": {
+      "Why does more application capacity sometimes increase error rates?": "Extra workers can overwhelm a database, queue or dependency. Check saturation and enforce appropriate concurrency or backpressure.",
+      "What would you study before enabling HPA?": "Choose a relevant metric, verify its availability and requests configuration, and measure scale lag and minimum healthy capacity under representative traffic.",
+      "How do you reduce cloud cost without reducing reliability?": "Rightsize based on evidence, remove unused resources, tune retention and compare cost per unit of useful work while monitoring error and latency objectives.",
+      "Why can a cluster have idle CPU while Pods remain Pending?": "Available memory, placement rules, resource requests, storage binding and other constraints can still prevent scheduling.",
+      "What is a useful metric for cost investigation?": "Cost per successful business operation paired with traffic and health. It can reveal higher cost per unit even when the total bill follows traffic."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Architecture requirements and tradeoffs": [
+        "An architecture design connects requirements to choices about delivery, compute, network, identity, storage and operations. Tradeoffs depend on scale, team skills, cost and recovery targets.",
+        "I clarify workload and uptime goals, choose a manageable design and explain when I would change it."
+      ],
+      "Release Desk lab portfolio": [
+        "A deployment portfolio is a reproducible demo of code delivery and operations. It should identify release inputs, runtime behavior, validation and recovery evidence.",
+        "I demonstrate how one tested service exposes its version and health, then show a verified release and a controlled rollback in the lab."
+      ],
+      "Troubleshooting walkthroughs": [
+        "A troubleshooting walkthrough states the observed impact, differentiates possible causes and uses evidence to select a next step. Good recovery checks confirm both system and user outcomes.",
+        "I explain the first divergent signal, why I chose that check, what changed and how I confirmed recovery."
+      ],
+      "Interview system design exercises": [
+        "A system design interview explores how a candidate chooses and explains infrastructure tradeoffs under explicit requirements. A useful answer covers operations and recovery as well as the main traffic path.",
+        "I trace a request and a release, then walk through a zone failure, a bad deploy and unexpected cost growth."
+      ],
+      "Behavioral stories and reliability metrics": [
+        "Behavioral examples connect a real situation to individual contributions and measured results. Reliability evidence can include recovery time, failed release detection and improved operational consistency.",
+        "I give an example of how I diagnosed a problem, communicated risk and verified the impact of my change."
+      ],
+      "Documentation and evidence handoff": [
+        "An operational README or runbook provides reproducible setup, outputs, rollback checks and ownership. Evidence helps a reviewer evaluate claims independently.",
+        "My demo includes the tested revision, commands, observed response and a recovery checklist so someone else can repeat it."
+      ]
+    },
+    "answers": {
+      "How would you present this project in one minute?": "Name the workload, show the release identity and testing boundary, then describe the readiness failure and how you verify a known version after recovery.",
+      "How do you design a reliable deployment path from scratch?": "Start with versioned source, fast test feedback and an immutable artifact. Add environment config, health gates, appropriate approvals, staged exposure and evidence-based rollback.",
+      "What factors decide VM, managed containers or Kubernetes?": "Operational capacity, dependency and runtime constraints, portability needs, service limits, scale, ownership and cost.",
+      "How do you explain a failed deployment in a behavioral interview?": "Describe your role, who was affected, observable signals, mitigation, recovery verification and improvements you owned.",
+      "What would you measure in a portfolio demo?": "Report reproducible test runs, active revision, health checks and observed recovery behavior. Give the test environment and time window when reporting measurements."
+    },
+    "example": {
+      "topic": "Troubleshooting walkthroughs",
+      "language": "text",
+      "note": "Use this release narrative during a short live demo. Report only the steps and outcomes you actually verified."
+    }
+  }
+}

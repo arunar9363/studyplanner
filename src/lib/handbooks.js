@@ -1,4 +1,4 @@
-﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from './tracks.js'
+﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from './tracks.js'
 
 export const HANDBOOKS = [
   {
@@ -35,6 +35,33 @@ export const HANDBOOKS = [
     description: 'Excel, SQL, pandas, statistics, experimentation and BI dashboards.',
     practice: '50 analytics exercises · 25 SQL exercises',
     storageKey: 'data-analyst-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'data-engineer',
+    title: 'Data Engineer',
+    track: DATA_ENGINEERING_TRACK,
+    description: 'SQL, Python, warehouse modeling, Airflow, Spark, Kafka and reliable data pipelines.',
+    practice: '50 data engineering exercises · 25 SQL exercises',
+    storageKey: 'data-engineer-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'qa-engineer',
+    title: 'QA Engineer',
+    track: QA_TRACK,
+    description: 'Manual testing, API and SQL validation, Playwright, Selenium and release quality.',
+    practice: '50 QA exercises · 25 SQL exercises',
+    storageKey: 'qa-engineer-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'devops-cloud-engineer',
+    title: 'DevOps / Cloud Engineer',
+    track: DEVOPS_TRACK,
+    description: 'Linux, cloud infrastructure, CI/CD, Docker, Kubernetes, Terraform and site reliability.',
+    practice: '50 hands-on exercises · 25 troubleshooting drills',
+    storageKey: 'devops-cloud-engineer-handbook-v1',
     checks: 217,
   },
 ]

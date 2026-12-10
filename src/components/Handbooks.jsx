@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Pause, Play } from 'lucide-react'
 import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url'
 import readerStyles from '../handbook-reader.css?raw'
 import { fetchHandbook, HANDBOOKS, handbookAssetPath } from '../lib/handbooks'
@@ -44,15 +44,65 @@ function HandbookCard({ book, Heading }) {
 
 export function HandbookShelf({ onHome = false }) {
   const Heading = onHome ? 'h3' : 'h2'
+  const scroller = useRef(null)
+  const [playing, setPlaying] = useState(() => onHome && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+  useEffect(() => {
+    if (!onHome) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    function respectMotionPreference(event) {
+      if (event.matches) setPlaying(false)
+    }
+    motion.addEventListener('change', respectMotionPreference)
+    return () => motion.removeEventListener('change', respectMotionPreference)
+  }, [onHome])
+
+  useEffect(() => {
+    const row = scroller.current
+    if (!onHome || !row || !playing) return
+    let endReached = 0
+    const timer = window.setInterval(() => {
+      if (document.hidden || row.matches(':hover, :focus-within')) {
+        endReached = 0
+        return
+      }
+      const end = row.scrollWidth - row.clientWidth
+      if (end <= 0) return
+      if (row.scrollLeft < end - 1) {
+        row.scrollLeft += 1
+        endReached = 0
+        return
+      }
+      const now = performance.now()
+      if (!endReached) endReached = now
+      if (now - endReached >= 2200) {
+        row.scrollLeft = 0
+        endReached = 0
+      }
+    }, 32)
+    return () => window.clearInterval(timer)
+  }, [onHome, playing])
+
   return (
     <section className={onHome ? 'handbook-shelf home-shelf' : 'handbook-shelf'} aria-label="Interview handbooks">
       {onHome && (
         <header className="handbook-shelf-heading">
           <h2>Interview handbooks</h2>
-          <a className="secondary-link" href="#handbooks">View library <ArrowRight size={15} /></a>
+          <div className="handbook-shelf-actions">
+            <button type="button" className="secondary-link" aria-controls="overview-handbooks"
+              onClick={() => setPlaying((current) => !current)}>
+              {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+              {playing ? 'Pause scrolling' : 'Play scrolling'}
+            </button>
+            <a className="secondary-link" href="#handbooks">View library <ArrowRight size={15} /></a>
+          </div>
         </header>
       )}
-      <div className="handbook-grid">
+      <div className={onHome ? 'handbook-grid handbook-scroll-row' : 'handbook-grid'}
+        ref={onHome ? scroller : null} id={onHome ? 'overview-handbooks' : undefined}
+        role={onHome ? 'region' : undefined} aria-label={onHome ? 'Scrollable handbook cards' : undefined}
+        tabIndex={onHome ? 0 : undefined} onPointerDown={onHome ? () => setPlaying(false) : undefined}
+        onWheel={onHome ? (event) => { if (event.deltaX || event.shiftKey) setPlaying(false) } : undefined}>
         {HANDBOOKS.map((book) => <HandbookCard key={book.id} book={book} Heading={Heading} />)}
       </div>
     </section>

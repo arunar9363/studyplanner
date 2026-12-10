@@ -1,6 +1,6 @@
 # StudyDesk
 
-StudyDesk is a learning workspace for software engineering and AI engineering, built with React and Vite.
+StudyDesk is a learning workspace for software engineering, AI engineering, data analysis, data engineering, software quality assurance and DevOps, built with React and Vite.
 
 - **Roadmaps** read the 21-day and 7-day study schedules from each interview handbook. Pick a start date and add study days to the planner. Completing a linked task updates the roadmap.
 - **Study tools** have built-in quizzes and flashcards on data structures, backend development, testing, machine learning, retrieval, and evaluation. Built-in practice works without an API key.
@@ -11,6 +11,14 @@ StudyDesk is a learning workspace for software engineering and AI engineering, b
 Open Handbooks from the StudyDesk sidebar. The AI Engineer and AI Full Stack Engineer handbooks retain their supplied HTML, including the study plans, exercises, checklist and hours calculator. The Java Software Engineer handbook adapts the Java, DSA and SQL practice into a general backend interview guide with Spring Boot, a transactional inventory project and Java-focused 21-day and 7-day plans.
 
 The Data Analyst handbook covers Excel, SQL, Python and pandas, statistics, experimentation, Power BI, Tableau and business metrics. Its 21-day and 7-day roadmaps link to the Data Analysis track. The Retail Pulse project includes a downloadable synthetic SQL dataset and reconciliation totals.
+
+The Data Engineer handbook covers SQL, Python, warehouse modeling, batch and CDC ingestion, Airflow, Spark, Kafka, Iceberg, Delta Lake, dbt and pipeline operations. Its 21-day and 7-day plans link to the Data Engineering track. The Retail Pulse pipeline uses the same synthetic dataset to build an order fact, a monthly mart and a run ledger with scoped backfills and validation checks.
+
+The QA Engineer handbook covers manual test design, HTTP and Postman, SQL validation, Playwright, Selenium, CI, accessibility and performance. Its study plans link to the QA Engineering track. The Order Desk lab includes a local web and API fixture, a Node test suite and a separate SQL audit dataset.
+
+The DevOps / Cloud Engineer handbook covers Linux, networking, CI/CD, AWS, Azure, Google Cloud, Docker, Kubernetes, infrastructure as code, and site reliability. Its study plans link to the DevOps and Cloud track. The Release Desk project includes a Node service and test suite, a Dockerfile, a Kubernetes manifest and a local rollback exercise.
+
+The Overview shows handbook cards in one horizontally scrolling row with pause and resume controls. The Handbooks library shows the full grid.
 
 At the end of each numbered chapter, open **Prompt for GPT or Claude** to copy an English tutoring prompt for that chapter.
 

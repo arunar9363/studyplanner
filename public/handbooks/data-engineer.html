@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Engineer | Interview Preparation Handbook</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#162338;--muted:#53657a;--line:#dce3ec;--accent:#286052;--soft:#eaf4ef;--nav:#172e2a}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--accent);text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:284px;overflow:auto;background:var(--nav);color:#fff;padding:24px 18px}aside h2{font-size:18px;margin:0}aside p{color:#b8c9e0;font-size:12px}nav a{display:block;color:#dce8f8;text-decoration:none;font-size:13px;padding:7px 9px;border-radius:6px;line-height:1.35}nav a:hover{background:#294362}main{margin-left:284px;max-width:1400px;padding:34px clamp(20px,4vw,62px) 80px}.hero{background:linear-gradient(120deg,#172e2a,#2d5c50);color:white;padding:35px;border-radius:16px;margin-bottom:24px}.hero p{color:#dce8f8;max-width:850px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:14px 0}h2{font-size:25px;line-height:1.25;margin:0 0 14px}h3{font-size:18px;margin:25px 0 10px}h4{margin:0}section,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,30px);margin:20px 0;box-shadow:0 2px 8px #16233806}.sectionhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.tag{font-size:12px;font-weight:700;color:#45556d;background:#edf1f6;padding:3px 9px;border-radius:5px}.tag.Critical{color:#9b2828;background:#fce9e9}.tag.Very{color:#935700;background:#fff0d8}.tag.High{color:#235b9b;background:#eaf1fc}.topic{border-top:1px solid var(--line);padding:13px 0}.check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:6px 0}.check input{flex-shrink:0;width:17px;height:17px;margin:5px 0 0;accent-color:#2563a9}.check:has(input:checked) span{color:var(--muted);text-decoration:line-through}.topic .check{font-weight:700;padding:0}.topic p{margin:4px 0 0 27px;color:var(--muted)}.questions{background:var(--soft);padding:16px 20px;border-radius:8px}.questions h3{margin-top:0}.resources{display:flex;gap:8px;flex-wrap:wrap}.resources a{border:1px solid var(--line);padding:5px 10px;border-radius:5px;font-size:13px;text-decoration:none}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}th{background:var(--soft)}pre{background:#172e2a;color:#e5efff;padding:18px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.65}.flow{background:var(--soft);padding:15px;border-radius:8px;margin:12px 0;font-size:14px}.flow b{color:var(--accent);padding:0 5px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=search],input[type=number],select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:var(--paper)}input[type=search]{flex:1;min-width:180px}button{cursor:pointer}button:hover{border-color:var(--accent)}.progress{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:#3478c1;width:0;transition:width .2s}.stats{display:flex;gap:20px;flex-wrap:wrap}.stats strong{font-size:25px;display:block}.muted,small{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hidden{display:none!important}footer{color:var(--muted);font-size:13px}.notice{border-left:3px solid var(--accent);padding:8px 15px;background:var(--soft)}@media(max-width:850px){aside{position:static;width:auto;max-height:280px}main{margin:0;padding:16px}.two{grid-template-columns:1fr}}@media print{aside,.toolbar,button{display:none!important}main{margin:0;padding:0;max-width:none}body{background:white;font-size:11pt}section,.panel{box-shadow:none;border:0;padding:12px 0;break-inside:auto}.topic,.questions,pre{break-inside:avoid}.hero{background:white;color:black;border-bottom:2px solid black;padding:0}.hero p{color:black}.hidden{display:block!important}a{color:black}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<aside><h2>Interview handbook</h2><p>DATA ENGINEER · EARLY CAREER</p>
+<nav aria-label="Handbook contents">
+<a href="#overview">Overview &amp; priorities</a>
+<a href="#s1">01 · Data engineering role, architecture and contracts</a>
+<a href="#s2">02 · SQL for reliable data transformations</a>
+<a href="#s3">03 · Advanced SQL, deduplication and query performance</a>
+<a href="#s4">04 · Python for data pipelines</a>
+<a href="#s5">05 · Databases, transactions and replication</a>
+<a href="#s6">06 · Dimensional modeling and analytical warehouses</a>
+<a href="#s7">07 · Batch ingestion, APIs and incremental loading</a>
+<a href="#s8">08 · Change data capture and source event history</a>
+<a href="#s9">09 · File formats, object storage and data layout</a>
+<a href="#s10">10 · Orchestration, Airflow and scheduled recovery</a>
+<a href="#s11">11 · Spark, PySpark and distributed processing</a>
+<a href="#s12">12 · Kafka and event streaming fundamentals</a>
+<a href="#s13">13 · Stream processing, event time and checkpoints</a>
+<a href="#s14">14 · Lakehouse tables, Iceberg and Delta Lake</a>
+<a href="#s15">15 · dbt, incremental models and analytics engineering</a>
+<a href="#s16">16 · Data quality, observability and incident response</a>
+<a href="#s17">17 · Cloud architecture, scalability and cost</a>
+<a href="#s18">18 · Governance, privacy and production access</a>
+<a href="#s19">19 · Testing, CI/CD and data system design</a>
+<a href="#s20">20 · Portfolio delivery and interview preparation</a>
+<a href="#coding">21 · Hands-on practice</a>
+<a href="#sqlpractice">22 · SQL practice</a>
+<a href="#project">23 · Retail Pulse pipeline</a>
+<a href="#schedule">24 · Study schedules</a>
+<a href="#mock">25 · Mock interview</a>
+</nav></aside>
+<main>
+<header class="hero">
+<div class="eyebrow">Data Engineer · ETL and Data Platform Roles</div>
+<h1>Data Engineer<br>Interview Handbook</h1>
+<p>Build data pipelines that produce accurate tables, survive retries and recover from late data. Practice SQL, Python, orchestration, distributed processing and production operations.</p>
+<p>Use Retail Pulse to turn source orders, lines and refunds into a tested order fact and monthly reporting mart.</p>
+</header>
+<section id="overview">
+<h2>Start here</h2>
+<p class="notice">Prepare for entry-level Data Engineer and ETL Developer interviews. Start with SQL, Python, warehouse modeling and reliable batch loads. Add Spark, Kafka, dbt or cloud depth based on your target job. Use the Retail Pulse project to show how you validate and recover a pipeline under failure.</p>
+<div class="stats">
+  <div><strong>20</strong>syllabus modules</div>
+  <div><strong>50</strong>hands-on exercises</div>
+  <div><strong>25</strong>SQL exercises</div>
+  <div><strong id="percent">0%</strong>checklist complete</div>
+</div>
+<div class="progress" role="progressbar" aria-label="Preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search topics, e.g. Airflow, backfill, Kafka" aria-label="Search syllabus">
+  <select id="priority" aria-label="Filter priority"><option value="">All priorities</option><option>Critical</option><option>Very high</option><option>High</option><option>Medium</option></select>
+  <button id="reset" type="button">Reset progress</button><button id="print" type="button">Print / Save PDF</button>
+</div>
+<p class="muted" id="results" aria-live="polite"></p>
+<h3>Recommended study allocation</h3>
+<div class="toolbar">
+  <label>Days <input type="number" id="days" min="1" max="365" value="21"></label>
+  <label>Hours/day <input type="number" id="hours" min="0.5" max="24" step="0.5" value="5"></label>
+</div>
+<p><strong id="totalhours">105</strong> total study hours</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Subject</th><th scope="col">Share</th><th scope="col">Hours</th></tr></thead><tbody>
+<tr><td>SQL and database foundations</td><td>25%</td><td data-share="25"></td></tr>
+<tr><td>Python and batch ingestion</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Data modeling, storage and dbt</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Airflow, data quality and recovery</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Spark, Kafka and streaming</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Cloud, security and design</td><td>8%</td><td data-share="8"></td></tr>
+<tr><td>Portfolio and interview practice</td><td>7%</td><td data-share="7"></td></tr>
+</tbody></table></div>
+<h3>Common interview exercises</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Round</th><th scope="col">What to demonstrate</th></tr></thead><tbody>
+<tr><td>SQL screen</td><td>State the grain, solve join and window problems, and validate the output against source controls.</td></tr>
+<tr><td>Python or take-home</td><td>Read a bounded extract, handle invalid rows and make a retry produce the same output.</td></tr>
+<tr><td>Modeling</td><td>Choose fact grain, dimension history and date semantics based on the consumer's queries.</td></tr>
+<tr><td>Pipeline design</td><td>Set an SLA and explain ingestion, transformations, state, monitoring and recovery.</td></tr>
+<tr><td>Debugging and portfolio</td><td>Find the impact of a stale or incorrect run. Demonstrate a scoped repair and show the validation.</td></tr>
+<tr><td>Behavioral interview</td><td>Give evidence of ownership, clear communication and learning after a problem.</td></tr>
+</tbody></table></div>
+<p class="muted">Checklist progress is saved in this browser. The <a href="#project">Retail Pulse pipeline project</a> includes sample data and a runnable load.</p>
+<div class="resources"><a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01.html" target="_blank" rel="noopener noreferrer">AWS Data Engineer Associate exam guide ↗</a> <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700" target="_blank" rel="noopener noreferrer">Microsoft Fabric Data Engineer study guide ↗</a></div>
+</section>
+<section class="module" id="s1" data-priority="Critical">
+<div class="sectionhead"><h2>01 · Data engineering role, architecture and contracts</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-1"><span>Role and consumers</span></label><p>Trace a source change to analysts, product teams and downstream jobs. Identify who owns each boundary.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-2"><span>Grain and identity</span></label><p>State what one source record and one target record mean. Distinguish event IDs, business keys and delivery IDs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-3"><span>Contracts and schema</span></label><p>Specify field names, types, nullability, allowed values, timestamps and compatibility expectations.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-4"><span>Batch versus streaming</span></label><p>Choose a delivery pattern from freshness, volume, ordering and recovery requirements.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-5"><span>Service objectives</span></label><p>Define freshness, completeness and correctness indicators and targets. Separate availability of a table from quality of its contents.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-6"><span>Replay and reproducibility</span></label><p>Retain raw inputs, record run identifiers and support deterministic reruns for a known partition or snapshot.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>How does data engineering differ from data analysis?</li><li>What do you ask before choosing a pipeline architecture?</li><li>Give an example of a data product contract.</li><li>Can a successful job still violate a freshness objective?</li><li>When would you choose a scheduled batch instead of streaming?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01.html" target="_blank" rel="noopener noreferrer">AWS Data Engineer Associate exam guide ↗</a> <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700" target="_blank" rel="noopener noreferrer">Microsoft Fabric Data Engineer study guide ↗</a></div>
+</section>
+<section class="module" id="s2" data-priority="Critical">
+<div class="sectionhead"><h2>02 · SQL for reliable data transformations</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-1"><span>Filtering and temporal boundaries</span></label><p>Use predicates, status eligibility, NULL handling and inclusive-start/exclusive-end extraction windows.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-2"><span>Join cardinality and grain</span></label><p>Compare inner, left and anti-joins. Check key coverage and one-to-many relationships before combining different grains.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-3"><span>NULLs, casting and division</span></label><p>Separate unknown values from zero, choose decimal or integer cents for money and use validation before casting.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-4"><span>Aggregation and facts</span></label><p>Build conditional counts and sums at the declared grain. Pre-aggregate child events such as multiple refunds.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-5"><span>CTEs and transform stages</span></label><p>Use named query steps to separate eligible records, mapping, aggregation and validation.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-6"><span>Set operations and integrity</span></label><p>Use UNION ALL when preserving events, DISTINCT only when intentional and anti-joins to detect missing dimension keys.</p></div>
+<h3>Worked reference</h3>
+<p>Aggregate refunds at line grain before joining. The left join keeps completed lines without refunds and cannot multiply them.</p>
+<pre><code class="language-sql">WITH refund_totals AS (
+    SELECT order_item_id, SUM(refund_amount) AS refunded
+    FROM refunds
+    GROUP BY order_item_id
+)
+SELECT o.order_id,
+       SUM(i.quantity * i.unit_price - i.discount_amount
+           - COALESCE(r.refunded, 0)) AS net_sales
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+LEFT JOIN refund_totals r ON r.order_item_id = i.order_item_id
+WHERE o.status = 'completed'
+GROUP BY o.order_id;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you find orders with no valid customer record?</li><li>Why use a half-open timestamp window?</li><li>Why can summing after a join change revenue unexpectedly?</li><li>What is the difference between COUNT(*) and COUNT(column)?</li><li>When is UNION ALL preferable in ingestion?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.postgresql.org/docs/current/queries-table-expressions.html" target="_blank" rel="noopener noreferrer">PostgreSQL table expressions and joins ↗</a></div>
+</section>
+<section class="module" id="s3" data-priority="Critical">
+<div class="sectionhead"><h2>03 · Advanced SQL, deduplication and query performance</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-1"><span>Windows and deterministic deduplication</span></label><p>Use ROW_NUMBER, LAG and explicit partitions. Compare business versions, source positions and deterministic tie-breakers.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-2"><span>Incremental merge patterns</span></label><p>Understand insert, update and delete handling, merge keys, source deduplication and stale events.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-3"><span>Date spines and rolling logic</span></label><p>Build complete date ranges and distinguish event rows, reporting days, and calendar intervals.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-4"><span>Execution plans and statistics</span></label><p>Read EXPLAIN and estimated versus actual rows. Identify bad estimates, expensive joins and scans.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-5"><span>Indexes, pruning and pushdown</span></label><p>Contrast a table index with partition pruning and filters applied by a storage reader.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-6"><span>Resource and correctness trade-offs</span></label><p>Consider skew, spill, shuffle and repeated transformations. Preserve semantics when rewriting a query.</p></div>
+<h3>Worked reference</h3>
+<p>The highest event version wins. A stable ingest ID resolves ties so a retry chooses the same record.</p>
+<pre><code class="language-sql">WITH incoming (order_id, version, ingest_id, status) AS (
+    VALUES (10, 1, 101, 'pending'),
+           (10, 2, 110, 'completed'),
+           (10, 2, 109, 'completed'),
+           (12, 1, 103, 'canceled')
+), ranked AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY order_id
+        ORDER BY version DESC, ingest_id DESC
+    ) AS position
+    FROM incoming
+)
+SELECT order_id, version, status
+FROM ranked
+WHERE position = 1;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What makes a deduplication rule deterministic?</li><li>Why can MERGE fail when the input only has a few duplicate rows?</li><li>Why might an index make a batch load slower?</li><li>What can cause EXPLAIN estimates to differ from measured rows?</li><li>When is a seven-row frame different from a seven-day window?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.postgresql.org/docs/current/tutorial-window.html" target="_blank" rel="noopener noreferrer">PostgreSQL window functions ↗</a> <a href="https://www.postgresql.org/docs/current/sql-explain.html" target="_blank" rel="noopener noreferrer">PostgreSQL EXPLAIN ↗</a></div>
+</section>
+<section class="module" id="s4" data-priority="Critical">
+<div class="sectionhead"><h2>04 · Python for data pipelines</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-1"><span>Functions, types and configuration</span></label><p>Write focused transformations, use explicit inputs and outputs and validate settings before launch.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-2"><span>Streaming input and schema checks</span></label><p>Read CSV or JSON incrementally. Handle explicit encoding, parse types and capture malformed rows.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-3"><span>Structured logging and errors</span></label><p>Log phase, run ID, source, partition, rows and error classes. Keep credentials and private payloads out of logs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-4"><span>Retries and rate limits</span></label><p>Set timeouts, exponential backoff with jitter and bounded attempts. Respect source retry hints and idempotency.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-5"><span>Memory and throughput</span></label><p>Choose iterators, chunk sizes, vectorized operations and concurrency based on measured bottlenecks.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-6"><span>Testing and packaging</span></label><p>Pin dependencies, define an executable entry point and test representative valid and invalid input.</p></div>
+<h3>Worked reference</h3>
+<p>The generator validates required headers and typed fields on completed rows. Create orders.csv using the project export command.</p>
+<pre><code class="language-python">import csv
+from datetime import date
+
+def completed_orders(path):
+    with open(path, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as source:
+        reader = csv.DictReader(source)
+        required = {&quot;order_id&quot;, &quot;order_date&quot;, &quot;status&quot;}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError(&quot;The orders file is missing required fields&quot;)
+        for row_number, row in enumerate(reader, start=2):
+            if row[&quot;status&quot;] == &quot;completed&quot;:
+                try:
+                    yield int(row[&quot;order_id&quot;]), date.fromisoformat(row[&quot;order_date&quot;])
+                except (TypeError, ValueError) as error:
+                    raise ValueError(f&quot;Invalid order on row {row_number}&quot;) from error
+
+print(sum(1 for _ in completed_orders(&quot;orders.csv&quot;)))</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you read a file larger than RAM?</li><li>Which errors should an ingestion job retry?</li><li>How do you keep a Python transformation testable?</li><li>What metadata do you log for a run?</li><li>How do you handle partial behavior when a file contains invalid rows?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer">Python tutorial ↗</a> <a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener noreferrer">Python CSV module ↗</a></div>
+</section>
+<section class="module" id="s5" data-priority="Very high">
+<div class="sectionhead"><h2>05 · Databases, transactions and replication</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-1"><span>OLTP and analytical workloads</span></label><p>Compare point updates, concurrent transactions, scan-heavy aggregations and physically separate reporting workloads.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-2"><span>Keys, constraints and indexes</span></label><p>Define primary and foreign keys, uniqueness and checks. Compare access patterns and index maintenance.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-3"><span>Transactions and isolation</span></label><p>Explain atomic commits, visibility, MVCC snapshots, read consistency and concurrent update conflicts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-4"><span>Replication and recovery</span></label><p>Distinguish primary and replica roles, eventual lag, failover and backups. Know recovery point and recovery time objectives.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-5"><span>Write-ahead logs and changes</span></label><p>Understand how durable change logs support recovery, replication and change data capture.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-6"><span>Safe extraction patterns</span></label><p>Use snapshots, query limits and stable cursors. Choose offload and polling frequency based on source load.</p></div>
+<h3>Worked reference</h3>
+<p>The conflict handler keeps one row per order ID. Add a source-version predicate when older deliveries can arrive after newer ones.</p>
+<pre><code class="language-sql">BEGIN;
+INSERT INTO order_target (order_id, status)
+VALUES (42, 'completed')
+ON CONFLICT (order_id) DO UPDATE
+SET status = EXCLUDED.status;
+COMMIT;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why use a transaction to write warehouse data and its checkpoint?</li><li>What is MVCC?</li><li>Can a replica replace backups?</li><li>What is the difference between RPO and RTO?</li><li>How would you offload a large extract from a transactional source?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.postgresql.org/docs/current/transaction-iso.html" target="_blank" rel="noopener noreferrer">PostgreSQL transaction isolation ↗</a> <a href="https://www.postgresql.org/docs/current/wal-intro.html" target="_blank" rel="noopener noreferrer">PostgreSQL write-ahead logging ↗</a></div>
+</section>
+<section class="module" id="s6" data-priority="Critical">
+<div class="sectionhead"><h2>06 · Dimensional modeling and analytical warehouses</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-1"><span>Grain, facts and measures</span></label><p>Define event, periodic snapshot and accumulating snapshot grains. Distinguish additive, semi-additive and nonadditive measures.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-2"><span>Star schemas and dimensions</span></label><p>Design conformed customer, product and date dimensions and define how keys enter the fact.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-3"><span>Slowly changing dimensions</span></label><p>Compare Type 1 and Type 2 changes, surrogate keys, effective dates and late-arriving facts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-4"><span>Warehouse physical organization</span></label><p>Understand partitioning, clustering or sort keys, storage layout and read scaling at a conceptual level.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-5"><span>Model layers and data contracts</span></label><p>Separate raw, typed staging and consumer-ready marts. Document owner, quality and definitions at each boundary.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-6"><span>Rollups and serving</span></label><p>Use materialized views or aggregate tables for repeat workloads and document their refresh and consistency.</p></div>
+<h3>Worked reference</h3>
+<p>The query builds a monthly report from one-row-per-order data. Net sales are additive across months; distinct customers across months need a fresh distinct count.</p>
+<pre><code class="language-sql">SELECT SUBSTR(CAST(order_date AS VARCHAR(10)), 1, 7) AS order_month,
+       region,
+       COUNT(*) AS completed_orders,
+       SUM(net_sales) AS net_sales
+FROM order_finance
+GROUP BY SUBSTR(CAST(order_date AS VARCHAR(10)), 1, 7), region
+ORDER BY order_month, region;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What grain would you choose for a retail sales fact?</li><li>How do Type 1 and Type 2 dimensions differ?</li><li>Why is inventory a semi-additive measure?</li><li>When is a surrogate key helpful?</li><li>What do you do when a fact arrives before its dimension?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview" target="_blank" rel="noopener noreferrer">Microsoft dimensional modeling in Fabric Warehouse ↗</a></div>
+</section>
+<section class="module" id="s7" data-priority="Critical">
+<div class="sectionhead"><h2>07 · Batch ingestion, APIs and incremental loading</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-1"><span>Extract patterns and source load</span></label><p>Compare full extract, incremental polling, file drops and API pulls. Set concurrency, timeouts and source pressure limits.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-2"><span>API pagination and retry</span></label><p>Follow cursor or keyset contracts, stop on the documented end marker and handle token expiry and rate limits.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-3"><span>Watermarks and late updates</span></label><p>Track a tuple such as updated_at and ID. Use lookback or dedicated history when late mutations are possible.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-4"><span>Idempotent loading</span></label><p>Use stable event keys, transactionally replace complete partitions or upsert known changes. Keep unaffected intervals intact.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-5"><span>Raw preservation and quality gates</span></label><p>Retain accepted raw batches, capture counts and reject reasons, and validate before publishing.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-6"><span>Backfills and late data</span></label><p>Replay explicit windows with the current approved logic, rate limits and a downstream invalidation plan.</p></div>
+<h3>Worked reference</h3>
+<p>Continue until the source explicitly has no next cursor. Repeated cursors are a contract error rather than a reason to loop forever.</p>
+<pre><code class="language-python">def extract_pages(fetch_page):
+    cursor = None
+    seen = set()
+    while True:
+        rows, next_cursor = fetch_page(cursor)
+        yield from rows
+        if next_cursor is None:
+            return
+        if next_cursor in seen:
+            raise ValueError(&quot;The source returned a repeated cursor&quot;)
+        seen.add(next_cursor)
+        cursor = next_cursor</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How do you prevent duplicate rows if a job retries after writing?</li><li>What are common problems with updated_at alone as a watermark?</li><li>How do you respond to HTTP 429 during ingestion?</li><li>When is a full refresh appropriate?</li><li>How do you handle records received after the reporting partition has closed?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html" target="_blank" rel="noopener noreferrer">Airflow task best practices ↗</a> <a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01-domain1.html" target="_blank" rel="noopener noreferrer">AWS ingestion and transformation objectives ↗</a></div>
+</section>
+<section class="module" id="s8" data-priority="Very high">
+<div class="sectionhead"><h2>08 · Change data capture and source event history</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-1"><span>Full snapshots and polling</span></label><p>Compare snapshots, change timestamps and log-based capture. Explain what polling misses without explicit delete records.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-2"><span>WAL, log positions and connectors</span></label><p>Recognize PostgreSQL logical decoding, replication slots, source positions and Debezium's connector role.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-3"><span>Initial load and cutover</span></label><p>Coordinate a consistent snapshot with an associated stream position. Handle duplicates during overlap.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-4"><span>Update, delete and ordering semantics</span></label><p>Track entity keys, operation types, versions and tombstones. Protect newer state against stale events.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-5"><span>Consumers and deduplication</span></label><p>Design replay-safe sinks, sparse aggregation corrections and quarantine invalid events.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-6"><span>Schema evolution and operational recovery</span></label><p>Test additive and breaking changes, monitor failures and rehearse a new snapshot after log loss.</p></div>
+<h3>Worked reference</h3>
+<p>A simplified Debezium-style update envelope. The prior full row can be unavailable under the source replica identity settings.</p>
+<pre><code class="language-json">{
+  &quot;before&quot;: null,
+  &quot;after&quot;: { &quot;order_id&quot;: 42, &quot;status&quot;: &quot;completed&quot; },
+  &quot;source&quot;: { &quot;table&quot;: &quot;orders&quot;, &quot;lsn&quot;: 28715416 },
+  &quot;op&quot;: &quot;u&quot;
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is CDC and when would you choose it over a daily dump?</li><li>How do you prevent losing changes during the initial snapshot?</li><li>What can happen if a replication slot falls far behind?</li><li>How do you handle a delete event after a newer update already arrived?</li><li>What is the difference between a source position and a business timestamp?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://debezium.io/documentation/reference/stable/connectors/postgresql.html" target="_blank" rel="noopener noreferrer">Debezium PostgreSQL connector ↗</a></div>
+</section>
+<section class="module" id="s9" data-priority="High">
+<div class="sectionhead"><h2>09 · File formats, object storage and data layout</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-1"><span>Row-oriented exchange formats</span></label><p>Compare CSV, JSON Lines and Avro for interchange, parsing and schema needs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-2"><span>Columnar storage</span></label><p>Understand Parquet column chunks, row groups, embedded schema, compression and statistical skipping.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-3"><span>Object storage layout</span></label><p>Design bucket and prefix organization, immutable inputs, lifecycle rules and separation of temporary and published paths.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-4"><span>Partitioning and small files</span></label><p>Pick partition columns with usable filter selectivity and manageable cardinality. Balance file size against parallelism and metadata overhead.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-5"><span>Schema and versioning</span></label><p>Separate physical types from logical meanings and plan compatible additions, renames or type changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-6"><span>Costs and retention</span></label><p>Consider read amplification, request charges, data transfer, lifecycle policies and regeneration time.</p></div>
+<h3>Worked reference</h3>
+<p>Spark reads the exported practice CSV, casts IDs and dates explicitly, and writes selected columns to partitioned Parquet. Use a dedicated lab output path.</p>
+<pre><code class="language-python">from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder.appName(&quot;retail-ingestion&quot;).getOrCreate()
+orders = (spark.read.option(&quot;header&quot;, True).csv(&quot;orders.csv&quot;)
+          .select(F.col(&quot;order_id&quot;).cast(&quot;long&quot;).alias(&quot;order_id&quot;),
+                  F.to_date(&quot;order_date&quot;).alias(&quot;order_date&quot;),
+                  &quot;channel&quot;, &quot;status&quot;)
+          .where(F.col(&quot;order_id&quot;).isNotNull() &amp; F.col(&quot;order_date&quot;).isNotNull())
+          .withColumn(&quot;order_month&quot;, F.date_format(&quot;order_date&quot;, &quot;yyyy-MM&quot;)))
+
+orders.write.mode(&quot;errorifexists&quot;).partitionBy(&quot;order_month&quot;).parquet(&quot;staged-orders&quot;)</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>When would you prefer Parquet to CSV?</li><li>Is a Parquet folder a transactional table?</li><li>Why are too many small files a problem?</li><li>How do you choose a partition key?</li><li>What should you record when ingesting CSV from a new source?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener noreferrer">Apache Parquet file format ↗</a> <a href="https://avro.apache.org/docs/current/specification/" target="_blank" rel="noopener noreferrer">Apache Avro specification ↗</a></div>
+</section>
+<section class="module" id="s10" data-priority="Critical">
+<div class="sectionhead"><h2>10 · Orchestration, Airflow and scheduled recovery</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-1"><span>DAGs and dependencies</span></label><p>Model extraction, staging, validation and publication as explicit dependencies. Pass metadata or locations rather than large data between tasks.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-2"><span>Data intervals and logical dates</span></label><p>Understand that the interval labels the data processed, not the wall-clock execution time. Use interval-aware paths and filters.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-3"><span>Retries, sensors and pools</span></label><p>Configure bounded retries, deferrable waits where available, and shared concurrency limits for fragile dependencies.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-4"><span>Catchup and backfills</span></label><p>Plan historical runs, rerun policies, effective concurrency and validation before publication.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-5"><span>Idempotent task boundaries</span></label><p>Use partition-scoped reads, deterministic transformations and a write pattern that can safely retry.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-6"><span>Scheduling observability</span></label><p>Track queued time, runtime, failures, task retries and delayed publications. Correlate the DAG run with consumer-visible freshness.</p></div>
+<h3>Worked reference</h3>
+<p>In an Airflow 3 lab, set RETAIL_ORDERS_CSV to the exported orders.csv path available to the worker. Pass only the reporting interval between tasks and log the source count for that window.</p>
+<pre><code class="language-python">from datetime import datetime, timezone
+
+from airflow.sdk import dag, get_current_context, task
+from airflow.timetables.interval import CronDataIntervalTimetable
+
+
+@dag(
+    schedule=CronDataIntervalTimetable(&quot;0 0 * * *&quot;, timezone=&quot;UTC&quot;),
+    start_date=datetime(2026, 3, 1, tzinfo=timezone.utc),
+    catchup=False,
+)
+def retail_source_control():
+    @task
+    def extract_window():
+        context = get_current_context()
+        return {
+            &quot;start&quot;: context[&quot;data_interval_start&quot;].date().isoformat(),
+            &quot;end&quot;: context[&quot;data_interval_end&quot;].date().isoformat(),
+        }
+
+    @task(retries=2)
+    def count_completed_orders(window):
+        import csv
+        import logging
+        import os
+
+        with open(os.environ[&quot;RETAIL_ORDERS_CSV&quot;], newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as source:
+            count = sum(
+                1
+                for row in csv.DictReader(source)
+                if row[&quot;status&quot;] == &quot;completed&quot;
+                and window[&quot;start&quot;] &lt;= row[&quot;order_date&quot;] &lt; window[&quot;end&quot;]
+            )
+        logging.info(&quot;Completed orders for %s: %d&quot;, window, count)
+
+    count_completed_orders(extract_window())
+
+
+retail_source_control()</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What should an Airflow DAG orchestrate?</li><li>Why avoid using the current time to choose the input partition?</li><li>What happens if a task succeeds at writing and then crashes before acknowledging success?</li><li>How would you backfill three months safely?</li><li>Why should you avoid passing large DataFrames through XCom?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html" target="_blank" rel="noopener noreferrer">Airflow task best practices ↗</a> <a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html" target="_blank" rel="noopener noreferrer">Airflow backfill ↗</a></div>
+</section>
+<section class="module" id="s11" data-priority="Critical">
+<div class="sectionhead"><h2>11 · Spark, PySpark and distributed processing</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-1"><span>Driver, executors and partitions</span></label><p>Trace a DataFrame from driver planning to tasks on executors. Relate partition counts to parallel work.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-2"><span>Lazy evaluation and plans</span></label><p>Distinguish transformations and actions. Inspect logical and physical plans before assuming a step materializes data.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-3"><span>Shuffles and skew</span></label><p>Understand partition exchanges, high-cardinality grouping, spill and hot keys. Study broadcast joins and adaptive execution.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-4"><span>SQL, DataFrames and UDFs</span></label><p>Use built-in expressions and joins before custom functions. Check pushdown and projection on a representative input.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-5"><span>Partitioning and output files</span></label><p>Compare repartition and coalesce. Choose a write partition strategy that protects downstream query speed and avoids tiny files.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-6"><span>Performance and debugging</span></label><p>Use Spark UI, stage metrics, spill and executor memory. Cache repeated reusable work only when justified.</p></div>
+<h3>Worked reference</h3>
+<p>Read the Parquet directory produced by the file-formats example. Spark can plan filters and column selection before the aggregation.</p>
+<pre><code class="language-python">from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder.appName(&quot;retail-aggregate&quot;).getOrCreate()
+orders = (spark.read.parquet(&quot;staged-orders&quot;)
+          .where(F.col(&quot;status&quot;) == &quot;completed&quot;)
+          .select(&quot;order_id&quot;, &quot;channel&quot;))
+summary = orders.groupBy(&quot;channel&quot;).agg(F.count(&quot;*&quot;).alias(&quot;completed_orders&quot;))
+summary.explain()
+summary.show()</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why might a Spark join be slow even with plenty of executors?</li><li>When would you use a broadcast join?</li><li>What happens when you call collect on a large DataFrame?</li><li>What is the difference between execution and storage partitions?</li><li>Why use built-in PySpark expressions before a Python UDF?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://spark.apache.org/docs/latest/sql-programming-guide" target="_blank" rel="noopener noreferrer">Spark SQL and DataFrames guide ↗</a> <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" target="_blank" rel="noopener noreferrer">Spark SQL performance tuning ↗</a></div>
+</section>
+<section class="module" id="s12" data-priority="Very high">
+<div class="sectionhead"><h2>12 · Kafka and event streaming fundamentals</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-1"><span>Topics, partitions and keys</span></label><p>Define topics, brokers and partitions. Choose keys for entity ordering and balanced traffic.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-2"><span>Producers, acknowledgments and durability</span></label><p>Compare acknowledgment levels, replication, retry behavior and idempotent producer semantics.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-3"><span>Consumers, groups and offsets</span></label><p>Understand partition assignment, offsets, rebalances and the difference between reading and committing progress.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-4"><span>Delivery semantics and transactions</span></label><p>Explain at-most-once, at-least-once and the boundaries of exactly-once guarantees.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-5"><span>Retention, compaction and recovery</span></label><p>Compare time-based retention with compaction and plan offset reset or replay procedures.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-6"><span>Lag, schema and error policies</span></label><p>Monitor consumer lag and lag age, validate event versions and govern dead-letter handling.</p></div>
+<h3>Worked reference</h3>
+<p>The sequence assumes an idempotent external sink. Committing later can replay records after a crash, so the event ID must be handled safely.</p>
+<pre><code class="language-text">read event + partition and offset
+validate event schema and stable event ID
+apply event to idempotent sink and wait for durable commit
+commit next offset for the processed partition</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Does Kafka guarantee order across a whole topic?</li><li>What happens if a consumer writes to a sink but crashes before committing its offset?</li><li>Why can extra consumers fail to improve throughput?</li><li>How does compaction differ from normal retention?</li><li>When can you call a Kafka workflow exactly-once?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://kafka.apache.org/design/" target="_blank" rel="noopener noreferrer">Apache Kafka design and delivery semantics ↗</a></div>
+</section>
+<section class="module" id="s13" data-priority="Very high">
+<div class="sectionhead"><h2>13 · Stream processing, event time and checkpoints</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-1"><span>Event time and processing time</span></label><p>Distinguish when a business event happened from when the system handled it. Account for clock and ingestion differences.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-2"><span>Windows and watermarks</span></label><p>Compare tumbling and sliding windows. State how much late data a stateful query can accommodate.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-3"><span>State and checkpoint recovery</span></label><p>Understand keyed state, checkpoint durability and compatibility across restarts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-4"><span>Streaming joins</span></label><p>Use bounded time conditions or suitable dimensions. Consider retained state and unmatched-row behavior.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-5"><span>Sinks, output modes and consistency</span></label><p>Distinguish append, update or complete outputs where supported. Decide how sinks apply corrections and replays.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-6"><span>Backpressure and operations</span></label><p>Measure input and processed rates, time lag, state size and sink capacity. Set controls for reprocessing and late events.</p></div>
+<h3>Worked reference</h3>
+<p>In a Spark lab, create the JSON input directory and use a new, durable checkpoint path. This append query emits finalized windows as the watermark advances with new event-time data.</p>
+<pre><code class="language-python">from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder.appName(&quot;retail-stream&quot;).getOrCreate()
+
+# Each file must contain JSON lines with event_time and channel.
+events = (spark.readStream
+          .schema(&quot;event_time TIMESTAMP, channel STRING&quot;)
+          .json(&quot;/durable/landing/retail-events&quot;)
+          .where(&quot;event_time IS NOT NULL AND channel IS NOT NULL&quot;))
+counts = (
+    events.withWatermark(&quot;event_time&quot;, &quot;15 minutes&quot;)
+    .groupBy(F.window(&quot;event_time&quot;, &quot;5 minutes&quot;), &quot;channel&quot;)
+    .count()
+)
+query = (
+    counts.writeStream
+    .format(&quot;parquet&quot;)
+    .outputMode(&quot;append&quot;)
+    .option(&quot;checkpointLocation&quot;, &quot;/durable/checkpoints/retail-counts&quot;)
+    .start(&quot;/durable/marts/retail-counts&quot;)
+)
+query.awaitTermination()</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What does a streaming watermark do?</li><li>Can a watermark guarantee that late events never change numbers?</li><li>What do you need beyond a checkpoint for safe external writes?</li><li>How would you bound a stream-to-stream join?</li><li>How do you investigate growing stream lag?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://spark.apache.org/docs/latest/streaming/index.html" target="_blank" rel="noopener noreferrer">Spark Structured Streaming ↗</a> <a href="https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html" target="_blank" rel="noopener noreferrer">Spark streaming DataFrame and Dataset APIs ↗</a></div>
+</section>
+<section class="module" id="s14" data-priority="Very high">
+<div class="sectionhead"><h2>14 · Lakehouse tables, Iceberg and Delta Lake</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-1"><span>Lakes, warehouses and lakehouses</span></label><p>Compare flexible object storage, managed analytical engines and table metadata layered on files.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-2"><span>Table metadata, snapshots and commits</span></label><p>Distinguish Parquet files from catalogs, manifests or transaction logs. Explain atomic publication and concurrent changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-3"><span>Schema and partition evolution</span></label><p>Understand compatibility, stable field identity and how old and new partition layouts can coexist.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-4"><span>Time travel and recovery</span></label><p>Use retained versions for comparison and restoration, and distinguish snapshots from durable backups.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-5"><span>Compaction, expiration and delete files</span></label><p>Describe small-file compaction, metadata cleanup and the impact of deletes on scan and maintenance cost.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-6"><span>Format selection and interoperability</span></label><p>Compare Iceberg and Delta features by engine support, update/delete operation and catalog requirements.</p></div>
+<h3>Worked reference</h3>
+<p>This sketch separates new physical files from the logical table snapshot made visible to readers.</p>
+<pre><code class="language-text">writer stages new data files
+writer commits new table metadata against the current snapshot
+reader scans only files referenced by the committed snapshot
+maintenance later compacts eligible files and expires retained history by policy</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is the difference between a Parquet file and an Iceberg or Delta table?</li><li>Why do table formats use snapshots or a transaction log?</li><li>What does partition evolution change?</li><li>Why might good compaction improve query performance?</li><li>Can you always query an old version of a lakehouse table?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://iceberg.apache.org/docs/latest/evolution/" target="_blank" rel="noopener noreferrer">Apache Iceberg schema and partition evolution ↗</a> <a href="https://docs.delta.io/" target="_blank" rel="noopener noreferrer">Delta Lake documentation ↗</a></div>
+</section>
+<section class="module" id="s15" data-priority="Very high">
+<div class="sectionhead"><h2>15 · dbt, incremental models and analytics engineering</h2><span class="tag Very high">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-1"><span>Sources, staging and marts</span></label><p>Use declared sources, staging models and consumer marts with documented grain and dependencies.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-2"><span>Materializations and costs</span></label><p>Compare views, tables, incremental models and ephemeral calculations. Consider recompute time and freshness.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-3"><span>Incremental model behavior</span></label><p>Use the is_incremental condition, stable keys and bounded late-data lookback. Plan safe full rebuilds.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-4"><span>Data tests and unit tests</span></label><p>Use unique, not_null, relationships and custom assertions, plus controlled test fixtures for logic.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-5"><span>Documentation, lineage and review</span></label><p>Document models and fields, trace consumers and review changes against contracts and control totals.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-6"><span>CI and promotion</span></label><p>Run isolated previews and selective builds where appropriate. Pin versions and publish approved artifacts with recovery steps.</p></div>
+<h3>Worked reference</h3>
+<p>This example rereads a one-day overlap to capture delayed updates. Configure the incremental strategy for the adapter and test uniqueness of the merge key.</p>
+<pre><code class="language-sql">{{ config(materialized='incremental', unique_key='event_id') }}
+
+SELECT event_id, order_id, changed_at, status
+FROM {{ ref('stg_order_changes') }}
+{% if is_incremental() %}
+WHERE changed_at &gt;= (
+    SELECT COALESCE(MAX(changed_at), TIMESTAMP '1900-01-01') - INTERVAL '1 day'
+    FROM {{ this }}
+)
+{% endif %}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is the difference between a dbt source and ref?</li><li>What does unique_key do in an incremental model?</li><li>How would you handle late updates in an incremental model?</li><li>How do data tests differ from unit tests in dbt?</li><li>When should you run a full refresh?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.getdbt.com/docs/build/incremental-models" target="_blank" rel="noopener noreferrer">dbt incremental models ↗</a> <a href="https://docs.getdbt.com/docs/build/data-tests" target="_blank" rel="noopener noreferrer">dbt data tests ↗</a></div>
+</section>
+<section class="module" id="s16" data-priority="High">
+<div class="sectionhead"><h2>16 · Data quality, observability and incident response</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-1"><span>Data quality dimensions</span></label><p>Set thresholds for completeness, validity, accuracy, uniqueness and timeliness.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-2"><span>Freshness and volume</span></label><p>Distinguish source lateness, pipeline delay and normal volume changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-3"><span>Schema and business rules</span></label><p>Test required keys, relationships, allowed values and business invariants.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-4"><span>Reconciliation</span></label><p>Compare source and target counts and amounts by key and partition.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-5"><span>Lineage and observability</span></label><p>Attach dataset versions, run IDs, timing, counts and upstream dependencies.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-6"><span>Incident triage and runbooks</span></label><p>Identify scope, prevent spread, recover, and verify the business impact.</p></div>
+<h3>Worked reference</h3>
+<p>This check returns one row per missing source order or mismatched net amount in the selected run.</p>
+<pre><code class="language-sql">-- Run after the Retail Pulse pipeline. Use the same month on both sides.
+SELECT s.order_id, s.net_sales, f.net_cents
+FROM order_finance AS s
+LEFT JOIN de_order_fact AS f ON f.order_id = s.order_id
+WHERE s.order_date &gt;= '2026-03-01'
+  AND s.order_date &lt; '2026-04-01'
+  AND (
+      f.order_id IS NULL
+      OR f.net_cents &lt;&gt; CAST(ROUND(s.net_sales * 100, 0) AS BIGINT)
+  );</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>A job is green but a dashboard is stale. What do you inspect?</li><li>What should block publication?</li><li>Why can matching row counts miss a bad load?</li><li>How would you reduce false volume alerts?</li><li>What evidence closes a data incident?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.getdbt.com/docs/deploy/source-freshness" target="_blank" rel="noopener noreferrer">dbt source freshness ↗</a> <a href="https://docs.getdbt.com/docs/deploy/artifacts" target="_blank" rel="noopener noreferrer">dbt artifacts and lineage metadata ↗</a></div>
+</section>
+<section class="module" id="s17" data-priority="High">
+<div class="sectionhead"><h2>17 · Cloud architecture, scalability and cost</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-1"><span>Compute and storage separation</span></label><p>Map durable object storage, managed compute and warehouse query serving.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-2"><span>Managed data platforms</span></label><p>Understand serverless queries, warehouse capacity and managed Spark.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-3"><span>Cloud service mapping</span></label><p>Compare AWS, Azure and Google Cloud building blocks by function.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-4"><span>Workload isolation and scaling</span></label><p>Keep ad hoc queries, scheduled transforms and backfills within their budgets.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-5"><span>Scan cost and file layout</span></label><p>Measure bytes scanned, shuffle, storage growth and query duration.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-6"><span>Capacity and recovery planning</span></label><p>Estimate volumes, burst rates, retention, RPO and RTO.</p></div>
+<h3>Worked reference</h3>
+<p>A simple daily platform design with explicit storage, execution, serving and owner boundaries.</p>
+<pre><code class="language-text">Source PostgreSQL
+  -&gt; daily export with a fixed interval and recorded manifest
+  -&gt; private object storage, partitioned by business date
+  -&gt; managed SQL or Spark transform with validation
+  -&gt; published warehouse fact and dashboard mart
+  -&gt; freshness monitor and on-call owner
+
+Backfill compute uses a separate capacity limit.
+Validate pruned bytes, load latency and cost per published day.</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>When should I use a warehouse rather than a Spark job?</li><li>What causes a query to scan too much data?</li><li>How do you estimate initial sizing?</li><li>How do you stop backfills affecting a daily SLA?</li><li>What changes between two clouds with the same architecture?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.cloud.google.com/bigquery/docs/best-practices-performance-compute" target="_blank" rel="noopener noreferrer">BigQuery compute performance practices ↗</a> <a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01-domain2.html" target="_blank" rel="noopener noreferrer">AWS data store management ↗</a></div>
+</section>
+<section class="module" id="s18" data-priority="High">
+<div class="sectionhead"><h2>18 · Governance, privacy and production access</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-1"><span>Least privilege and identities</span></label><p>Grant separate read, writer and audit roles to people and services.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-2"><span>Encryption and secret rotation</span></label><p>Use managed secrets and protect data both in transit and at rest.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-3"><span>Classification and masking</span></label><p>Define sensitivity, access, ownership and how fields are presented.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-4"><span>Retention and deletion</span></label><p>Coordinate deletion across data layers, versions, caches and backups.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-5"><span>Catalog and ownership</span></label><p>Record owner, grain, schema, data SLA and approved consumer use.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-6"><span>Disaster recovery and failover</span></label><p>Verify restore from backups and replay with a bounded recovery point.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>Who should be allowed to backfill a production table?</li><li>Is hashing an email enough to make it anonymous?</li><li>How do you implement a deletion request across a pipeline?</li><li>What is the difference between RPO and RTO?</li><li>What belongs in a production data access review?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01-domain4.html" target="_blank" rel="noopener noreferrer">AWS data security and governance objectives ↗</a></div>
+</section>
+<section class="module" id="s19" data-priority="High">
+<div class="sectionhead"><h2>19 · Testing, CI/CD and data system design</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-1"><span>Unit, integration and contract tests</span></label><p>Test transformations with fixtures and verify storage or service boundaries.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-2"><span>CI and deployment gates</span></label><p>Validate SQL and DAGs in CI, then promote reviewed artifacts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-3"><span>Schema migration and rollback</span></label><p>Evolve columns safely and handle already-written state.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-4"><span>Replay and shadow validation</span></label><p>Compare candidate and current results using identical input.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-5"><span>Requirements and tradeoffs</span></label><p>Start design from consumers, grain, data latency, volume and correctness.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-6"><span>Failure scenarios and ownership</span></label><p>Walk through source delays, partial writes, duplicates and lost checkpoints.</p></div>
+<h3>Worked reference</h3>
+<p>A SQL data test returns offending rows. Run after the starter script and fail CI if any row appears.</p>
+<pre><code class="language-sql">SELECT order_id, gross_cents, discount_cents, refund_cents, net_cents
+FROM de_order_fact
+WHERE net_cents &lt;&gt; gross_cents - discount_cents - refund_cents
+   OR net_cents &lt; 0;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How do you test a pipeline that appends records on retries?</li><li>What checks should a PR run for a DAG change?</li><li>How would you ship a renamed field used by multiple teams?</li><li>Design a daily pipeline for a multi-region order dashboard.</li><li>How would you roll back after incorrect data was already delivered?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax" target="_blank" rel="noopener noreferrer">GitHub Actions workflow syntax ↗</a> <a href="https://docs.getdbt.com/docs/build/data-tests" target="_blank" rel="noopener noreferrer">dbt data tests ↗</a></div>
+</section>
+<section class="module" id="s20" data-priority="High">
+<div class="sectionhead"><h2>20 · Portfolio delivery and interview preparation</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-1"><span>Project scope and architecture</span></label><p>State who consumes the pipeline, its SLA and how its layers fit.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-2"><span>Build and reproducibility</span></label><p>Provide seed files, execution commands, expected output and test evidence.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-3"><span>Project demo and metrics</span></label><p>Show one normal run, a rerun and a bounded late-data backfill.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-4"><span>Tradeoff storytelling</span></label><p>Explain a decision, a rejected option, and how the decision would change at scale.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-5"><span>Resume impact statements</span></label><p>Name the outcome and quantify only measurements you can reproduce.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-6"><span>Behavioral examples and review</span></label><p>Prepare stories for reliability, ambiguity, incident recovery and collaboration.</p></div>
+<h3>Worked reference</h3>
+<p>Read the load ledger from the companion SQL script during a project demo.</p>
+<pre><code class="language-sql">SELECT window_start, window_end, order_count, net_cents, completed_at
+FROM de_pipeline_runs
+ORDER BY completed_at DESC, window_start, window_end;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you explain this project in 60 seconds?</li><li>What challenge makes Retail Pulse a useful project?</li><li>What metric would you report on your resume?</li><li>Why did you implement the demo with SQL?</li><li>How do you describe an incident you simulated?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700" target="_blank" rel="noopener noreferrer">Microsoft Fabric Data Engineer study guide ↗</a> <a href="https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01.html" target="_blank" rel="noopener noreferrer">AWS Data Engineer Associate exam guide ↗</a></div>
+</section>
+<section id="coding">
+<h2>21 · Hands-on practice</h2>
+<p>Use Retail Pulse where the task refers to orders or refunds. For distributed tools, start with small fixtures and record the observable result of each task.</p>
+<h3>SQL transforms and warehouse modeling</h3>
+<label class="check"><input type="checkbox" data-id="practice-1"><span>State the grain and composite key of each Retail Pulse table, then verify each claimed key with a duplicate query.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-2"><span>Model an order-line fact and an order fact. Explain which can answer product questions and which supports clean order counts.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-3"><span>Build a date spine for March 2026 and include days with no completed orders in the daily mart.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-4"><span>Pre-aggregate refunds before joining order items, then compare the result with a direct join to show which amounts fan out.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-5"><span>Map an unknown customer to a documented placeholder dimension row in a small synthetic fact fixture.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-6"><span>Build an SCD Type 2 customer-region table and join each fact to the version valid on its order date.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-7"><span>Add a repeated snapshot with two records at the same timestamp and resolve it with a stable tie-breaker.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-8"><span>Pick an index for a bounded order scan in PostgreSQL and compare estimates and actual rows with EXPLAIN ANALYZE.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-9"><span>Define order-month and refund-month views. Explain why the results differ with the same underlying transactions.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-10"><span>Publish a monthly region-channel mart and reconcile all counts and cent amounts against its source fact.</span></label>
+<h3>Python and batch ingestion</h3>
+<label class="check"><input type="checkbox" data-id="practice-11"><span>Write a CSV reader that yields typed rows and quarantines malformed records with line number and reason.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-12"><span>Parse a JSON order with a missing optional field and reject an invalid required field using the same contract.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-13"><span>Use a local fixture to fetch three API pages and confirm that an empty last page ends the extraction.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-14"><span>Simulate an HTTP 429 reply with Retry-After, then test that retries stay within a maximum attempt limit.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-15"><span>Record a SHA-256 checksum, row count, file name and extraction range in a JSON manifest.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-16"><span>Stage output under a temporary name and simulate a crash before publishing the manifest.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-17"><span>Store a high-water timestamp and tie-breaker and demonstrate capture of two records with an equal timestamp.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-18"><span>Detect a missing file in a date-based delivery by comparing the expected manifest with actual files.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-19"><span>Process a test CSV in chunks and measure peak memory across two chunk sizes.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-20"><span>Convert integer cents and timezone-aware datetimes at the input boundary, with tests for bad currency and timezone values.</span></label>
+<h3>Spark, storage and lakehouse</h3>
+<label class="check"><input type="checkbox" data-id="practice-21"><span>Read a small JSON fixture into Spark with an explicit schema and count records that fail parsing.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-22"><span>Write a filtered Spark DataFrame to partitioned Parquet and verify which partitions the query scans.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-23"><span>Use Spark explain to compare physical plans for a broadcast join and a distributed join with the same keys.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-24"><span>Create a skewed join key and compare task time or row counts per output partition before and after a change.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-25"><span>Generate many small output files, compact a bounded partition, and compare file count and query time.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-26"><span>Add a nullable field to a versioned sample schema and verify an older reader can read compatible fields.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-27"><span>Use a sandbox Iceberg or Delta table to add a column and inspect the old and new snapshots.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-28"><span>Demonstrate predicate pushdown with a filter on a Parquet column and inspect the physical plan.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-29"><span>Create Spark unit fixtures for duplicates, null join keys and two refunds on one line.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-30"><span>Compare two partition keys for the Retail Pulse query pattern and list trade-offs in pruning and file counts.</span></label>
+<h3>Orchestration, CDC and streaming</h3>
+<label class="check"><input type="checkbox" data-id="practice-31"><span>Draw an Airflow DAG that lands a fixed daily extract, validates it, builds a fact and publishes a mart.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-32"><span>Run two logical intervals of a small local DAG and verify that each task writes to the intended path.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-33"><span>Simulate a transient API failure and prove task retries cannot publish a duplicate batch.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-34"><span>Backfill two adjacent months, then run them again and verify that other months stay unchanged.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-35"><span>Create a mock CDC snapshot and insert, update, delete envelope sequence and materialize the final current state.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-36"><span>Deliver the same CDC record twice and prove stable change identity prevents a duplicate effect.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-37"><span>Interrupt a sample event consumer after a write and before offset commit. Replay the event into an idempotent sink.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-38"><span>Use a synthetic key distribution to explain Kafka consumer-group parallelism and a hot partition.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-39"><span>Create a late event fixture for a ten-minute window and record how your watermark policy handles it.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-40"><span>Restart a local streaming job from its checkpoint and compare output against a clean replay.</span></label>
+<h3>Quality, operations and portfolio</h3>
+<label class="check"><input type="checkbox" data-id="practice-41"><span>Write data tests for unique fact grain, non-null keys, valid status values and relationships.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-42"><span>Seed a deliberate refund overflow, show publication fails, and verify the last published values still match their controls.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-43"><span>Emit run parameters, a stable input version, record counts, freshness and duration for each batch.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-44"><span>Create a decision table for alert, quarantine and block actions with three failure examples.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-45"><span>Write a runbook for a partial refresh, including detection, owner, replay and post-incident evidence.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-46"><span>Map a private dataset across raw, stage and curated layers and document permissions and masking.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-47"><span>Create a CI job that loads a fresh fixture, runs the pipeline and checks a repeat run and rejection case.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-48"><span>Compare a candidate pipeline run with a published baseline at one order and one month grain.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-49"><span>Estimate data volume and storage growth, then propose a partition layout for a larger Retail Pulse instance.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-50"><span>Record a five-minute walkthrough covering architecture, SQL controls, a backfill and one scaling decision.</span></label>
+</section>
+<section id="sqlpractice">
+<h2>22 · SQL practice</h2>
+<p>Load the project seed and starter before running exercises against published tables. Exercises that ask for a fixture use your own small VALUES dataset. Use your engine's date arithmetic for date spines, and run EXPLAIN ANALYZE in PostgreSQL where specified.</p>
+<h3>Grain, keys and joins</h3>
+<label class="check"><input type="checkbox" data-id="sql-1"><span>Count orders, distinct orders and completed orders. Explain why the three measures can differ.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-2"><span>Use a left join and IS NULL to identify customers with no orders in March 2026.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-3"><span>Find orders with multiple lines. Return order ID and count of item rows, with deterministic sort.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-4"><span>Find lines with two or more refund events, then total those events into one row per line.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-5"><span>Find every product with no completed sale using NOT EXISTS against order items and completed orders.</span></label>
+<h3>Aggregation and invariants</h3>
+<label class="check"><input type="checkbox" data-id="sql-6"><span>Build net cents per line and include rows without refunds. Aggregate to order grain.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-7"><span>Group order counts and net cents by order month and channel with region included as a separate dimension.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-8"><span>Show how summing paid line amounts after a raw refund join can inflate gross sales.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-9"><span>Return each line where total refunds exceed gross less its discount.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-10"><span>Compare mart totals and fact totals for March 2026 and return only mismatched region-channel keys.</span></label>
+<h3>Windows and incremental SQL</h3>
+<label class="check"><input type="checkbox" data-id="sql-11"><span>Rank completed orders within each region by net sales, and explain tie behavior.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-12"><span>Return each customer's first completed order using an order ID tie-breaker for equal dates.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-13"><span>Use LAG to calculate the month-over-month change in net sales by channel.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-14"><span>Create a VALUES fixture with duplicate natural keys and newer update timestamps. Keep exactly one deterministic winner per key.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-15"><span>Create a small update fixture and filter after a saved timestamp and source ID using a composite cursor.</span></label>
+<h3>Dimensional and temporal modeling</h3>
+<label class="check"><input type="checkbox" data-id="sql-16"><span>Create a March calendar with a recursive CTE and left join daily counts so empty dates appear.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-17"><span>Build a versioned customer dimension fixture and assign each order the region valid on its order date.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-18"><span>Return the top three products by completed-order units within each product category with explicit tie behavior.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-19"><span>Compute refund totals by refund month, then compare with totals assigned to the original order month.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-20"><span>Use NOT EXISTS to find completed order IDs covered by the selected interval but missing from the published fact.</span></label>
+<h3>Delivery and reconciliation</h3>
+<label class="check"><input type="checkbox" data-id="sql-21"><span>Use a single interval query to compare source order count and net cents against the published fact.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-22"><span>Compare original and backfilled monthly mart rows using EXCEPT in both directions.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-23"><span>Use a fixture with repeated CDC event IDs and delete flags, then derive current nondeleted rows after retaining the latest event for each order.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-24"><span>Write a validation query that returns every fact row violating its grain or financial invariants.</span></label>
+<label class="check"><input type="checkbox" data-id="sql-25"><span>Find the largest partition by line count and use a PostgreSQL query plan to inspect a filter on that partition.</span></label>
+</section>
+<section id="project">
+<h2>23 · Retail Pulse pipeline project</h2>
+<p>Deliver reliable monthly sales reporting for a retail operations team. Land a source snapshot, build one fact row per completed order and publish a monthly mart by region and channel. When a refund arrives, repair the month of the original order.</p>
+<p><a class="dataset-link" href="data-analyst-retail-pulse.sql" data-handbook-download download>Download the synthetic Retail Pulse seed</a> <a class="dataset-link" href="data-engineer-retail-pipeline.sql" data-handbook-download download>Download the Data Engineer SQL pipeline</a></p>
+<h3>Data flow and acceptance criteria</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Layer</th><th scope="col">Grain and contract</th></tr></thead><tbody>
+<tr><td>Source fixture</td><td>Orders, items, customers and refund events. An item can have several refunds.</td></tr>
+<tr><td>Staging</td><td>One row per completed order line. Aggregate all recorded refunds for each line before joining.</td></tr>
+<tr><td>de_order_fact</td><td>One row per completed order. Preserve the order date, region, channel and amounts in integer cents.</td></tr>
+<tr><td>de_monthly_channel</td><td>One row per order month, region and channel. Publish order count, units and sales components.</td></tr>
+<tr><td>de_pipeline_runs</td><td>One row per successful run. Record the half-open window, order count, net cents and run timestamp.</td></tr>
+</tbody></table></div>
+<h3>1. Load and verify</h3>
+<p>Place both downloads in the same directory. Start SQLite from that directory with <code>sqlite3 -bail retail.db</code>, using a fresh database for the seed. Execute both files in the same shell. In PostgreSQL, run each file once for setup with <code>psql -v ON_ERROR_STOP=1 -d retail_practice -f</code> followed by its filename. Use a single loader for this practice database.</p>
+<pre><code class="language-text">.read data-analyst-retail-pulse.sql
+.read data-engineer-retail-pipeline.sql</code></pre>
+<p>The initial fixture contains 216 orders. Expect 194 completed orders, 61 month-region-channel groups and 2,626,064 net cents (USD 26,260.64). The default load covers November 2025 through May 2026, including an empty May. All recorded refunds are attributed to the original order month. Rerunning the second file with the same inputs preserves both outputs and adds a run ledger row.</p>
+<pre><code class="language-sql">SELECT COUNT(*) AS orders, SUM(net_cents) AS net_cents
+FROM de_order_fact;
+
+SELECT COUNT(*) AS mart_rows, SUM(order_count) AS orders, SUM(net_cents) AS net_cents
+FROM de_monthly_channel;</code></pre>
+<p>To create the input used by the Python and Spark CSV examples, export orders from the same SQLite shell.</p>
+<pre><code class="language-text">.headers on
+.mode csv
+.once orders.csv
+SELECT order_id, customer_id, order_date, channel, status FROM orders;</code></pre>
+<h3>2. Replay a late refund</h3>
+<p>In the practice database, insert the following sample refund once.</p>
+<pre><code class="language-sql">INSERT INTO refunds (refund_id, order_item_id, refund_date, refund_amount)
+VALUES (5001, 14, '2026-04-20', 1.00);</code></pre>
+<p>Edit the window values in a copy of the pipeline to <code>'2026-03-01', '2026-04-01'</code> and run that copy. Order 7 and its March group should fall by 100 cents while the order count and other months stay the same.</p>
+<pre><code class="language-sql">SELECT order_id, order_date, refund_cents, net_cents
+FROM de_order_fact
+WHERE order_id = 7;</code></pre>
+<h3>3. Verify the publication guard</h3>
+<p>In a disposable copy of the practice database, add a refund larger than the corresponding line's paid amount. Run the March load with stop-on-error enabled. The validation should fail and roll back. Reconnect and compare the published rows and ledger count with the previous successful run.</p>
+<h3>4. Package the project</h3>
+<p>Deliver a data-flow diagram, table grains, setup instructions, a validation query, a rerun comparison and one backfill example. Describe a production extension with durable input snapshots, an Airflow schedule, data tests, restricted access and freshness alerts.</p>
+<label class="check"><input type="checkbox" data-id="milestone-1"><span>Document the source schemas, order grain and monthly mart grain.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-2"><span>Load the synthetic Retail Pulse fixture into a clean practice database.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-3"><span>Draw the source, stage, order fact, monthly mart and run ledger flow.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-4"><span>Confirm 194 completed orders and 2626064 cents against the independent control.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-5"><span>Rerun the full interval and prove fact and mart rows are unchanged.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-6"><span>Add a small late refund and backfill the order month with correct control totals.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-7"><span>Verify that a failed validation leaves published output and the success ledger intact.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-8"><span>Document source freshness, access controls and a plan for a late delivery.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-9"><span>Package the seed, SQL, commands, validation queries and runbook with your demo.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-10"><span>Explain what batch, CDC, Spark and managed warehouse options would change at larger scale.</span></label>
+</section>
+<section id="schedule">
+<h2>24 · Study schedules</h2>
+<h3>21-day plan</h3>
+<p>Build from SQL and batch foundations to distributed processing and a verified project demo.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Work</th></tr></thead><tbody>
+<tr><td>1</td><td>Write a Data Engineer role summary and document Retail Pulse source and mart grain.</td></tr>
+<tr><td>2</td><td>Practice filtering, NULL handling, joins and grouping with Retail Pulse.</td></tr>
+<tr><td>3</td><td>Solve refund pre-aggregation and completed-order reconciliation in SQL.</td></tr>
+<tr><td>4</td><td>Practice ROW_NUMBER, LAG, deterministic deduplication and explain plans.</td></tr>
+<tr><td>5</td><td>Build a typed, chunked Python ingestion reader with malformed data tests.</td></tr>
+<tr><td>6</td><td>Review PostgreSQL transactions, indexing, WAL and analytical query patterns.</td></tr>
+<tr><td>7</td><td>Design a star schema and write an as-of join for a versioned dimension.</td></tr>
+<tr><td>8</td><td>Implement a fixed-interval batch extract, manifest and composite checkpoint.</td></tr>
+<tr><td>9</td><td>Model one CDC snapshot plus a change stream with duplicate and delete events.</td></tr>
+<tr><td>10</td><td>Compare CSV, JSONL, Avro and Parquet and choose a storage partition layout.</td></tr>
+<tr><td>11</td><td>Draw an Airflow batch DAG and explain retries and backfills using logical intervals.</td></tr>
+<tr><td>12</td><td>Build a PySpark transform using explicit schemas, a join and a measured query plan.</td></tr>
+<tr><td>13</td><td>Explain Kafka keys, partitions, offsets and guarantees with a failure timeline.</td></tr>
+<tr><td>14</td><td>Implement a tiny event-time window case and test late data and restart behavior.</td></tr>
+<tr><td>15</td><td>Compare Iceberg and Delta table evolution and demonstrate a snapshot lookup.</td></tr>
+<tr><td>16</td><td>Write a dbt staging model, data tests and a bounded incremental strategy.</td></tr>
+<tr><td>17</td><td>Run the Retail Pulse starter and reconcile its fact and monthly mart.</td></tr>
+<tr><td>18</td><td>Simulate a late refund, backfill the correct month and document the controls.</td></tr>
+<tr><td>19</td><td>Compare cloud designs, cost levers, governance and incident recovery.</td></tr>
+<tr><td>20</td><td>Finish the portfolio README, rehearse architecture and solve one timed SQL question.</td></tr>
+<tr><td>21</td><td>Take the 75-minute mock interview and revise gaps using the final checklist.</td></tr>
+</tbody></table></div>
+<h3>Emergency 7-day plan</h3>
+<p>Prioritize core SQL, reliable loading and the project walkthrough. Use the job description to pick a distributed tool for deeper practice.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Work</th></tr></thead><tbody>
+<tr><td>1</td><td>Practice SQL joins, grain and fanout using Retail Pulse source tables.</td></tr>
+<tr><td>2</td><td>Cover window functions, Python ingestion, PostgreSQL and dimensional modeling.</td></tr>
+<tr><td>3</td><td>Build a bounded batch and explain Airflow retries, dbt incrementals and CDC.</td></tr>
+<tr><td>4</td><td>Study Spark shuffles, Parquet, lakehouse snapshots and partition pruning.</td></tr>
+<tr><td>5</td><td>Rehearse Kafka offsets, late data, checkpoints, retry and recovery.</td></tr>
+<tr><td>6</td><td>Run Retail Pulse, prove first load and rerun, and record a one-month backfill demo.</td></tr>
+<tr><td>7</td><td>Complete a design and SQL mock, review project trade-offs and retest weak topics.</td></tr>
+</tbody></table></div>
+<h3>Daily routine</h3>
+<p>Recall a prior failure, study one concept, solve one task and validate the result. Say one interview answer aloud and record the next practice step.</p>
+</section>
+<section id="mock">
+<h2>25 · Mock interview and final review</h2>
+<p>Use this 75-minute practice interview. State your assumptions and show how you verify your decisions.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Duration</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>10 min</td><td>Walk through Retail Pulse from source snapshot to published mart. Explain grain and its main correctness check.</td></tr>
+<tr><td>20 min</td><td>Solve a SQL problem with duplicate events, multiple refunds and a missing optional row. Show validation.</td></tr>
+<tr><td>10 min</td><td>Sketch a Python extractor for a paginated source that occasionally fails and changes schema.</td></tr>
+<tr><td>20 min</td><td>Design a daily regional sales pipeline that can handle late data. Discuss throughput, access, retries, monitoring and recovery.</td></tr>
+<tr><td>10 min</td><td>Debug a staged-versus-published total mismatch. Propose a bounded repair and state what you would measure.</td></tr>
+<tr><td>5 min</td><td>Describe a past decision or incident and review the weakest answer.</td></tr>
+</tbody></table></div>
+<h3>Final readiness checklist</h3>
+<label class="check"><input type="checkbox" data-id="ready-1"><span>I can define source grain, primary key, partition key and consumer SLA.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-2"><span>I can prevent a refund join from inflating gross and discount totals.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-3"><span>I can use a deterministic SQL window for deduplication.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-4"><span>I can explain a transaction, an index and how to inspect a query plan.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-5"><span>I can extract and validate bounded data and store a checkpoint after publication.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-6"><span>I can compare batch, CDC and streaming with explicit latency requirements.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-7"><span>I can diagnose Spark shuffle, skew and small-file overhead.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-8"><span>I can explain Kafka offsets, delivery semantics, watermark and replay boundaries.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-9"><span>I can show an incremental model and prove its keys are unique.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-10"><span>I can trigger an exact backfill and keep unaffected partitions unchanged.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-11"><span>I can explain governance, recovery objectives and the incident runbook.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-12"><span>I can reproduce my project measurements and discuss a scaling trade-off.</span></label>
+</section>
+<p class="muted"><a href="#overview">Back to overview</a></p>
+</main>
+<script>
+(() => {
+  const key = "data-engineer-handbook-v1";
+  const boxes = [...document.querySelectorAll('input[type="checkbox"][data-id]')];
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {
+    // Progress remains usable for the current session.
+  }
+
+  function updateProgress() {
+    const count = boxes.filter((box) => box.checked).length;
+    const percent = Math.round(count / boxes.length * 100);
+    document.querySelector("#percent").textContent = percent + "%";
+    document.querySelector("#bar").style.width = percent + "%";
+    document.querySelector(".progress").setAttribute("aria-valuenow", percent);
+    document.querySelector("#count").textContent = count + " of " + boxes.length + " checklist items complete";
+  }
+
+  function saveProgress() {
+    const state = Object.fromEntries(boxes.filter((box) => box.checked).map((box) => [box.dataset.id, true]));
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // Browsers can disable or exhaust local storage.
+    }
+    updateProgress();
+  }
+
+  for (const box of boxes) {
+    box.checked = saved[box.dataset.id] === true;
+    box.addEventListener("change", saveProgress);
+  }
+  updateProgress();
+
+  document.querySelector("#reset").addEventListener("click", () => {
+    if (!window.confirm("Clear saved Data Engineer checklist progress?")) return;
+    for (const box of boxes) box.checked = false;
+    saveProgress();
+  });
+  document.querySelector("#print").addEventListener("click", () => window.print());
+
+  const search = document.querySelector("#search");
+  const priority = document.querySelector("#priority");
+  const modules = [...document.querySelectorAll("section.module")];
+  function filter() {
+    const term = search.value.toLowerCase().trim();
+    let visible = 0;
+    for (const module of modules) {
+      const matches = (!term || module.textContent.toLowerCase().includes(term))
+        && (!priority.value || module.dataset.priority === priority.value);
+      module.classList.toggle("hidden", !matches);
+      if (matches) visible++;
+    }
+    document.querySelector("#results").textContent = visible + " of " + modules.length + " syllabus modules shown";
+  }
+  search.addEventListener("input", filter);
+  priority.addEventListener("change", filter);
+  filter();
+
+  const days = document.querySelector("#days");
+  const hours = document.querySelector("#hours");
+  function renderAllocation() {
+    const total = Math.max(0, days.valueAsNumber || 0) * Math.max(0, hours.valueAsNumber || 0);
+    document.querySelector("#totalhours").textContent = total.toFixed(1);
+    for (const cell of document.querySelectorAll("[data-share]")) {
+      cell.textContent = (total * Number(cell.dataset.share) / 100).toFixed(1);
+    }
+  }
+  days.addEventListener("input", renderAllocation);
+  hours.addEventListener("input", renderAllocation);
+  renderAllocation();
+})();
+</script>
+</body>
+</html>
