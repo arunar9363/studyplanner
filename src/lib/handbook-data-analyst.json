@@ -1,0 +1,787 @@
+{
+  "s1": {
+    "topics": {
+      "Decision framing": [
+        "Framing ties an analysis to what someone will do after seeing it. A precise question names the population, time range and comparison that matter.",
+        "I ask what decision is blocked, who owns it and what evidence would change their next action."
+      ],
+      "Grain and units": [
+        "Grain is the unit represented by one record. Mixing grains can duplicate counts or create ratios with incompatible denominators.",
+        "Before I join or aggregate, I write down the grain of each table and the grain of the result."
+      ],
+      "Metric contracts": [
+        "A metric contract specifies exactly how a number is calculated and when it is considered comparable across reports.",
+        "I document what counts, what does not, which date controls the report and who approves changes."
+      ],
+      "Baselines and segments": [
+        "A baseline is the reference against which an outcome is judged. Segments can uncover changes masked by the aggregate.",
+        "I compare like-for-like periods, then check segment volume and mix before attributing a change."
+      ],
+      "Data suitability": [
+        "Data is fit for purpose when it covers the target question at the required granularity and freshness.",
+        "I reconcile against a trusted total and call out any validation or coverage gap before publishing."
+      ],
+      "Decision memo": [
+        "A decision memo turns observations into a bounded recommendation with supporting evidence and uncertainty.",
+        "I lead with the decision and show the evidence that supports it, together with the biggest assumption."
+      ]
+    },
+    "answers": {
+      "A stakeholder asks why sales fell. How do you start?": "Confirm what sales means, the comparison period, and whether refunds and canceled orders are included. Reconcile the overall change first, then decompose it into order volume, average order value, segment mix and data freshness.",
+      "What is the difference between a metric and a KPI?": "A metric is a measurement. A KPI is a metric selected to track progress toward a stated objective, with an owner, a time window and a target or decision threshold.",
+      "What belongs in a conversion rate definition?": "Name the eligible population, success event, unit of counting, observation window and deduplication rule. For example, completed buyer sessions divided by all eligible sessions during the same reporting period.",
+      "Why can an overall average move even when every segment is stable?": "The share of observations in each segment can change. Break the overall average into weighted segment averages and compare both the segment values and their weights.",
+      "How do you decide whether to publish a dashboard number?": "Check the grain, metric contract, refresh and known exceptions. Reconcile sample records and source totals, confirm permissions, and display the metric's date coverage and limitations."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Tabular inputs and references": [
+        "A spreadsheet data table represents one observation per row, with consistent types in each column. Absolute references keep fixed ranges stable when copied.",
+        "I build a clean input table before formulas and lock control cells and ranges where needed."
+      ],
+      "Cleaning and parsing": [
+        "Spreadsheet cleaning brings source values to consistent types and formats while recording changes. A blank, a failed conversion and zero represent different cases.",
+        "I leave the raw input intact and use a clear cleaning layer so corrections can be audited."
+      ],
+      "Conditional aggregation": [
+        "Conditional functions calculate over rows that meet criteria. Each condition range must align to the same rows as the measure.",
+        "I use SUMIFS for a reproducible metric and test the filter boundaries against a manually checked slice."
+      ],
+      "Lookups and reconciliation": [
+        "A lookup retrieves a value by a key, usually taking a single match. If the key is duplicated, the result may depend on which match is returned.",
+        "I verify lookup keys are unique and surface unmatched rows instead of silently treating them as zero."
+      ],
+      "Pivot tables and charts": [
+        "A pivot table summarizes source rows by selected dimensions and aggregation rules. Consistent input types and full source coverage are necessary for correct totals.",
+        "I use pivots for quick exploration and compare their totals against a controlled formula or SQL query."
+      ],
+      "Power Query and handoff": [
+        "Power Query saves repeatable transformations, allowing a new input file to be processed in the same sequence. This is easier to audit than manual edits.",
+        "I separate raw data from transformation and reporting tabs, then provide refresh instructions and control totals."
+      ]
+    },
+    "answers": {
+      "When is SUMIFS a better fit than a pivot table?": "Use SUMIFS when you want a fixed result layout driven by explicit criteria, for example a controlled scorecard. Use pivots for exploratory summaries where the user needs to rearrange dimensions.",
+      "How would you debug a lookup that returns blanks or wrong rows?": "Confirm exact matching, compare key types and whitespace, check the lookup table for duplicates, and trace known matching and unmatched rows. Distinguish a missing key from an intentionally blank returned value.",
+      "Why might Excel show Count when you expected Sum in a PivotTable?": "The source field contains values Excel interprets as text or mixed types. Correct the source types, refresh the pivot and verify the aggregation in Value Field Settings.",
+      "How do you make a workbook reusable for a new reporting period?": "Keep input data tabular, use references that expand with the dataset, store date and category filters as parameters, and document refresh checks. Protect raw inputs and reconcile a known period after refreshing.",
+      "How do you detect duplicate customer IDs?": "Use COUNTIF or a pivot count by ID and inspect counts greater than one. Determine whether IDs should be unique at that table's grain before deleting anything."
+    },
+    "example": {
+      "topic": "Conditional aggregation",
+      "language": "excel",
+      "note": "The formula uses two criteria and keeps the ranges locked so it can be filled down. In Excel, the source can also be an expanding table. In this worksheet, B is channel, C is date, D is sales, and H2 and H3 hold the period boundaries."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Relations and selection": [
+        "SELECT chooses which columns and expressions appear in the result. A query can preserve the source row grain or aggregate to a new one.",
+        "I start from the table at the grain closest to my question and select only needed columns."
+      ],
+      "Filters and comparisons": [
+        "A WHERE predicate keeps rows that evaluate to true. Comparisons against NULL can be unknown, so missingness needs explicit conditions.",
+        "I use IS NULL for missingness and test filters on boundary and null cases."
+      ],
+      "Dates and categories": [
+        "A reporting date filter defines which observations are eligible. A half-open interval is easier to compose than an inclusive timestamp end.",
+        "I write reports with a consistent time zone and a half-open date range so adjacent periods do not overlap."
+      ],
+      "Sorting and uniqueness": [
+        "ORDER BY defines output order, and DISTINCT removes identical rows across the selected expressions. Neither corrects upstream key design by itself.",
+        "I specify a tie-breaker for reproducible top-N queries and investigate duplicates before using DISTINCT."
+      ],
+      "Counts and basic math": [
+        "COUNT(*) counts rows, while COUNT(column) ignores NULL values for that expression. Distinct counts count unique non-null values.",
+        "I pick the counting expression to match the business unit and check divide-by-zero behavior explicitly."
+      ],
+      "Reusable query steps": [
+        "A common table expression names an intermediate query result inside a statement. It improves readability without an inherent performance guarantee.",
+        "I separate eligibility, calculation and final aggregation so each step can be checked alone."
+      ]
+    },
+    "answers": {
+      "What is the difference between COUNT(*) and COUNT(customer_id)?": "COUNT(*) counts rows in the query result, including rows with NULL customer_id. COUNT(customer_id) counts only rows where that field is non-null.",
+      "Why does column = NULL not find missing values?": "SQL comparisons against an unknown value evaluate to unknown, and WHERE only keeps true predicates. Use column IS NULL or IS NOT NULL.",
+      "How would you return a reproducible top five channels?": "Group by channel, compute the measure, sort by it descending and add channel as a deterministic tie-breaker before LIMIT 5. Clarify whether ties should expand the output.",
+      "What makes a half-open date window useful?": "It includes values at the start and excludes the next period boundary. This works cleanly for timestamps with fractional seconds and avoids overlap across adjacent runs.",
+      "When is a CTE useful?": "Use a CTE to name and check an intermediate result, such as eligible orders before calculating totals. Inspect the query plan if performance matters."
+    },
+    "example": {
+      "topic": "Dates and categories",
+      "language": "sql",
+      "note": "The query counts completed orders by channel. The half-open date range includes all December dates without including January 1."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Join types": [
+        "A join matches rows using a predicate. A left join preserves unmatched rows from the left side, unless a later filter removes them.",
+        "I choose joins based on whether unmatched records must remain and test both matched and unmatched examples."
+      ],
+      "Cardinality and fanout": [
+        "Fanout occurs when one row matches multiple rows after a join. It can inflate measures that were already aggregated at a coarser grain.",
+        "I test key cardinality and aggregate child data first when the final metric needs the parent grain."
+      ],
+      "Aggregation and conditional measures": [
+        "Aggregation reduces rows to a specified grain. HAVING filters groups, and conditional aggregation computes different measures over the same set of rows.",
+        "I aggregate at the metric grain and calculate ratios from their totals instead of averaging subgroup rates equally."
+      ],
+      "Revenue and refunds": [
+        "In the practice dataset, net sales equal gross line value less line discounts and eligible refunds on completed orders. The date anchor determines which reporting period sees the change.",
+        "I separate refunds from order lines, then reconcile gross sales, discounts and refunds before trusting net totals."
+      ],
+      "Sets and deduplication": [
+        "UNION removes duplicates across selected columns, while UNION ALL preserves them. Either can be correct depending on whether repeated events represent distinct work.",
+        "I define the event identity and choose a reproducible rule, rather than adding DISTINCT to hide unexpected rows."
+      ],
+      "Validation checks": [
+        "Reconciliation checks that detailed rows, aggregates and reference reports agree within an explained tolerance.",
+        "I verify row counts and control totals at each grain and investigate the residual difference."
+      ]
+    },
+    "answers": {
+      "How can a LEFT JOIN behave like an INNER JOIN?": "A WHERE filter on the right table may discard unmatched rows because their right columns are NULL. Keep an eligibility condition in ON when unmatched left records should remain.",
+      "How do you find customers who placed no completed orders?": "Use NOT EXISTS with a subquery matching customer_id and status completed. This keeps customers with no orders and those whose only orders were canceled.\n\n```sql\nSELECT c.customer_id\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM orders o\n    WHERE o.customer_id = c.customer_id AND o.status = 'completed'\n);\n```",
+      "Why not average channel conversion rates?": "Channels can have very different numbers of eligible sessions. Use total converted sessions divided by total eligible sessions unless you explicitly want an equal-weight channel metric.",
+      "How do you join orders, lines and refunds safely?": "Choose the line or order grain first. Aggregate refunds to one row per line, join them to lines, and then aggregate to order if needed. Compare order and refund totals before and after.",
+      "WHERE versus HAVING?": "WHERE filters individual rows before grouping. HAVING filters groups after aggregates have been calculated, for example groups with at least five orders."
+    },
+    "example": {
+      "topic": "Revenue and refunds",
+      "language": "sql",
+      "note": "Refunds are aggregated before the join so multiple refund events cannot multiply an order line. All amounts use the same currency."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Windows and partitions": [
+        "Window functions compute across related rows while keeping the original rows in the result. The partition, order and frame define which rows feed a calculation.",
+        "I decide the desired grain first, then choose ranking, offset or aggregate windows as needed."
+      ],
+      "Trends and offsets": [
+        "LAG and LEAD read earlier or later rows in window order. They follow row order, so a missing calendar period needs separate treatment.",
+        "I add a date spine if the report demands complete calendar periods and protect growth calculations when the prior period is zero."
+      ],
+      "Ranking and latest rows": [
+        "Ranking functions assign positions within a partition. ROW_NUMBER breaks ties into distinct slots, while RANK and DENSE_RANK can preserve ties.",
+        "I clarify whether ties should be included and specify a stable tie-breaker when exactly N rows are required."
+      ],
+      "Cohorts and funnels": [
+        "A cohort groups entities by a common anchor such as first purchase. A funnel counts eligible entities moving through a defined sequence.",
+        "I define the cohort entry, observation cutoff, and order of events before writing the query."
+      ],
+      "Date spines and rolling metrics": [
+        "A date spine supplies one row for every reporting period. A rolling calculation then uses a defined moving window of those periods.",
+        "I fill missing reporting dates explicitly and decide how to handle incomplete windows at the beginning or end."
+      ],
+      "Query debugging and plans": [
+        "A plan explains how the database accesses and combines rows. Cardinality and actual work can reveal inefficient joins or filters.",
+        "I validate correctness first and use EXPLAIN to investigate bottlenecks with realistic data volume."
+      ]
+    },
+    "answers": {
+      "When should you use ROW_NUMBER instead of DENSE_RANK?": "Use ROW_NUMBER when you need exactly one latest row per key or exactly N positions with a stable tie-breaker. Use DENSE_RANK when equal values should share a rank without gaps.",
+      "How do you calculate month-over-month growth safely?": "Aggregate by month, add missing months if required, and use LAG to obtain the prior total. Divide the difference by NULLIF(prior,0), and label incomplete months.",
+      "What is the difference between GROUP BY and a window aggregate?": "GROUP BY collapses rows to one row per group. A window aggregate retains each input row and adds a statistic for its partition or frame.",
+      "How would you get the latest order per customer?": "Rank completed orders by order date descending and order ID descending inside each customer partition, then take ROW_NUMBER = 1. Both fields are needed if dates can tie.\n\n```sql\nWITH ranked AS (\n    SELECT order_id, customer_id, order_date,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id\n               ORDER BY order_date DESC, order_id DESC\n           ) AS position\n    FROM orders\n    WHERE status = 'completed'\n)\nSELECT order_id, customer_id, order_date\nFROM ranked\nWHERE position = 1;\n```",
+      "Why can a rolling seven-row sum fail to mean seven calendar days?": "It counts seven records rather than seven calendar dates. If a day is missing or multiple records share a day, build and join a one-row-per-day spine first."
+    },
+    "example": {
+      "topic": "Trends and offsets",
+      "language": "sql",
+      "note": "Aggregate to month first. LAG then reads the previous available month; add a date spine when months with zero orders must appear."
+    }
+  },
+  "s6": {
+    "topics": {
+      "OLTP and OLAP": [
+        "Operational systems record individual events reliably. Analytical models organize copies of those events for grouped reporting and decision making.",
+        "I avoid assuming an application schema is ready for reporting and create transformations that preserve a clear business grain."
+      ],
+      "Facts and dimensions": [
+        "Facts record measurements or events at a declared grain. Dimensions describe the entities or categories used to filter and group facts.",
+        "I declare one row per event or snapshot and choose dimensions that can join cleanly to that grain."
+      ],
+      "Star schemas and relationships": [
+        "A star schema places a fact table at the center of relationships with dimensions. Unique dimension keys let filters flow without multiplying fact rows.",
+        "I use unique dimension keys and simple relationship directions, then validate each join against known totals."
+      ],
+      "Additive and nonadditive measures": [
+        "A measure is additive when sums remain meaningful across a dimension. Snapshot balances, rates and distinct counts often require a different aggregation rule.",
+        "I define the aggregation rule with the metric, rather than let a report sum every numeric column."
+      ],
+      "Historical changes": [
+        "A slowly changing dimension describes attributes that change over time. A type 1 change replaces the current value; a type 2 change preserves a dated version.",
+        "I ask whether historical events should use current attributes or the attributes effective at the event date."
+      ],
+      "Governed marts": [
+        "A mart is a curated analytical model for a defined audience or purpose. Documented lineage and tests let users trace and trust its outputs.",
+        "I publish a repeatable mart with assumptions, data checks and versioned definitions."
+      ]
+    },
+    "answers": {
+      "What is the difference between a fact and a dimension?": "A fact records an event or measurement at a consistent grain, such as a sale line. A dimension describes entities such as products or dates used to filter and group those facts.",
+      "What makes inventory balances semi-additive?": "You can often add balances across products or sites at one instant, but summing daily snapshots over time double-counts inventory. Use an ending, average or explicitly defined balance.",
+      "How would you preserve a customer's historical region?": "Create type 2 dimension rows with a stable customer identifier, a unique version key and validity dates. Match the order date to the appropriate version and check that intervals do not overlap.",
+      "Why is one-to-many cardinality important in a star schema?": "A unique dimension row can filter many fact rows without duplicating them. Duplicate dimension keys inflate sums and make filtering ambiguous.",
+      "What should a data analyst document about a model?": "The grain, keys, relationships, source lineage, metric definitions, refresh schedule, validation checks and ownership. Document known exceptions and how to raise an issue."
+    },
+    "example": {
+      "topic": "Star schemas and relationships",
+      "language": "sql",
+      "note": "The fact stays at order-line grain. Product is a many-to-one join when product_id is unique in the dimension."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Values and collections": [
+        "A list keeps ordered items, a dictionary maps keys to values and a set stores unique values. Data types also affect how values are compared and calculated.",
+        "I use dictionaries for lookups or grouped counts, sets for unique IDs and explicit types for dates and money."
+      ],
+      "Control flow and functions": [
+        "A function packages a calculation or transformation. Defining its inputs, return value and edge cases makes it reusable and testable.",
+        "I extract repeated calculations into functions and test normal, empty and unexpected inputs."
+      ],
+      "Text, dates and numeric types": [
+        "Files contain text that must be interpreted as dates, numbers or categories. The numeric representation determines how arithmetic rounds.",
+        "I parse with clear assumptions and use a fixed decimal representation or integer minor units for exact currency work."
+      ],
+      "Missing values and errors": [
+        "Missing values and parsing failures have different meanings. Replacing either with zero can change totals and hide data problems.",
+        "I handle known conversion errors explicitly and preserve a count of rejected or missing observations."
+      ],
+      "File inputs and outputs": [
+        "A context manager manages file resources and closes files on exit, including when an exception occurs. Streaming file records keeps memory bounded.",
+        "I keep the raw file unchanged and use standard readers with an explicit encoding and input contract."
+      ],
+      "Reproducible scripts and notebooks": [
+        "A reproducible analysis runs from known inputs through documented code to the same expected outputs. Notebook state can hide dependencies between cells.",
+        "I restart the kernel and run top to bottom before sharing an analysis."
+      ]
+    },
+    "answers": {
+      "Why might you use a set while cleaning identifiers?": "A set keeps distinct values and supports efficient membership checks. Use it for overlap or duplicate detection, but keep the original rows if you need to investigate the duplicates.",
+      "Why should missing sales not be filled with zero automatically?": "A missing sale amount may signal a failed extraction, while a real zero is an observed value. Filling indiscriminately can bias revenue, averages and quality checks.",
+      "What is the advantage of reading a CSV with a generator?": "It reads records one at a time instead of building a list in memory. This supports streaming checks and aggregation when the file is large.",
+      "How do you represent money safely in Python?": "Use integer minor units or Decimal with a declared rounding policy. Convert decimal strings directly, and avoid relying on exact equality of binary floats.",
+      "How do you make a notebook reproducible?": "Keep paths and parameters explicit, capture package versions, preserve input snapshots and run from a fresh kernel. Record assumptions and verify outputs after a clean run."
+    },
+    "example": {
+      "topic": "File inputs and outputs",
+      "language": "python",
+      "note": "Run this beside the exported orders.csv file. The script counts completed orders without loading the whole file into memory."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Loading and profiling": [
+        "A pandas DataFrame holds labeled columns. Input parsing determines categories, dates and numeric types, which in turn affect comparisons and aggregation.",
+        "I inspect row counts, key uniqueness and dtypes before writing more transformations."
+      ],
+      "Filtering and derived columns": [
+        "Filtering selects rows by conditions; derived columns apply calculations to aligned values. Chained operations can obscure which frame changed.",
+        "I use explicit assignments and clear naming so someone can trace where each column came from."
+      ],
+      "Merging and grain checks": [
+        "A DataFrame merge combines rows by keys. The validate option checks expected cardinality, while indicator shows which source supplied each result.",
+        "I declare the expected merge relationship and compare row counts and unmatched keys before aggregation."
+      ],
+      "Groupby and reshaping": [
+        "groupby splits rows by key and applies calculations. agg returns summaries, while transform returns values aligned to the source rows.",
+        "I choose agg for one row per group and transform when each row needs a group-level reference."
+      ],
+      "Missing values and outliers": [
+        "Missing and extreme values can reflect source errors or real observations. Treatment should follow what the data means and how the metric uses it.",
+        "I profile the anomalies before deciding to correct, keep, exclude or impute them."
+      ],
+      "EDA and reproducible outputs": [
+        "Exploratory analysis uses summaries and visual checks to find structure and exceptions before formal conclusions.",
+        "I combine a control-total check, distribution plot and segment comparison before writing a conclusion."
+      ]
+    },
+    "answers": {
+      "How do you prevent a pandas merge from inflating totals?": "Check uniqueness on the expected unique side and use merge with validate such as many_to_one. Inspect unmatched keys and compare line counts and important totals after the merge.",
+      "What is the difference between groupby agg and transform?": "agg returns an aggregate at the group grain. transform keeps one aligned value per original row, such as each row's group mean.",
+      "How would you reshape monthly columns into a tidy table?": "Keep identifiers and use melt to turn month columns into rows with a month column and a value column. Parse the resulting month field to the correct time type.",
+      "What do you check first in a new DataFrame?": "Check shape, dtypes, key uniqueness, missingness, value distributions and plausible date ranges. Reconcile an important total against the source.",
+      "When would you use pivot_table instead of pivot?": "Use pivot when index and column combinations are unique. Use pivot_table with an explicit aggregation when multiple rows can share a combination."
+    },
+    "example": {
+      "topic": "Merging and grain checks",
+      "language": "python",
+      "note": "The merge preserves the order-line grain because orders has one row per order ID. Use exported CSVs from the practice dataset."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Completeness and freshness": [
+        "Completeness measures whether expected records and fields arrived; freshness measures how recent the data is. A fresh partial load can still be misleading.",
+        "I check volume and completeness separately from the latest timestamp before refreshing a KPI."
+      ],
+      "Keys and duplicates": [
+        "A duplicate is a repeated observation at the intended grain. Multiple legitimate events can share a non-unique business attribute.",
+        "I distinguish ingestion duplicates from legitimate repeated activity and choose a deterministic deduplication policy."
+      ],
+      "Nulls and outliers": [
+        "Missingness and outliers affect totals, averages and inference. Their treatment should reflect the reason they occurred, not just a threshold.",
+        "I compare results with and without a defensible treatment and state the impact."
+      ],
+      "Business rule tests": [
+        "A data-quality rule expresses a condition the data should satisfy, such as a valid order state or count. Rules should distinguish failure from a warning where appropriate.",
+        "I turn important business invariants into tests and route failures to an owner."
+      ],
+      "Control totals and audit trail": [
+        "Control totals compare an important measure between stages. An audit trail records what changed and lets a reviewer trace discrepancies.",
+        "I check both counts and amounts across the pipeline, then inspect specific rows driving differences."
+      ],
+      "Incident response": [
+        "A data incident is a break in the expected accuracy or timeliness of outputs. Recovery includes verifying the fix and informing affected users.",
+        "I quarantine unreliable data, notify metric owners, fix the root cause and validate a backfill before restoring reports."
+      ]
+    },
+    "answers": {
+      "How would you investigate a sudden 30% fall in active customers?": "Check source freshness, row volumes and upstream definition changes first. Compare distinct IDs and qualifying events step by step, then segment the change and distinguish a genuine drop from missing data.",
+      "When would you keep an outlier?": "Keep a value when it represents a real observed outcome relevant to the business question. Correct verified errors and show how conclusions change under robust summaries or exclusions.",
+      "How do you validate a migration from one source to another?": "Compare matched keys, row counts, duplicates, freshness and key totals by period and segment. Investigate known differences and use an agreed tolerance before changing consumers.",
+      "What tests would you add to a sales dataset?": "Check unique order-line IDs, relationships to orders and products, allowed status values, valid quantities and dates, discount ranges, and refunds no greater than the eligible line amount.",
+      "What do you communicate during a data quality incident?": "State affected metrics and periods, severity, what users can still rely on, the next update time and planned remediation. Update the notice when backfill and reconciliation are complete."
+    },
+    "example": {
+      "topic": "Control totals and audit trail",
+      "language": "sql",
+      "note": "Round both amounts to cents before comparing them so the check also works with SQLite numeric storage. The seed should return no rows."
+    }
+  },
+  "s10": {
+    "topics": {
+      "Population and samples": [
+        "The population is the group you want conclusions about. A sample is the group actually observed, so poor coverage limits generalization.",
+        "I check whether the sample represents the decision population before extrapolating a result."
+      ],
+      "Center, spread and distributions": [
+        "Center describes a typical outcome and spread describes variation. A few extreme values can strongly shift the mean and standard deviation.",
+        "I pair a typical value with spread and use robust summaries for skewed metrics such as order value."
+      ],
+      "Probability and rates": [
+        "Conditional probability measures the chance of an event among cases where a condition is true. A Bernoulli observation represents a single binary outcome, and a binomial count represents successes across independent trials with the same probability. Check assumptions before using a normal approximation.",
+        "I always say which group a percentage refers to before comparing rates."
+      ],
+      "Weighting and mix": [
+        "Weighted averages combine group outcomes according to their contribution. Changes in weights alone can change the overall average.",
+        "I compute rates from total numerator and denominator and decompose changes into within-group and mix effects."
+      ],
+      "Correlation and confounding": [
+        "Pearson correlation captures linear association, while Spearman compares ranks and can capture monotonic association. A regression slope estimates how the predicted outcome changes with the predictor under a model. Confounding can affect all of these summaries.",
+        "I use correlation to form a hypothesis, then look for a stronger comparison before claiming that an action caused an outcome."
+      ],
+      "Uncertainty and standard error": [
+        "A standard error describes how much an estimate varies across comparable samples. Dependence between observations can reduce effective sample size.",
+        "I report uncertainty and use the right independent unit when calculating a confidence interval."
+      ]
+    },
+    "answers": {
+      "When would you report the median instead of the mean?": "Use the median for a typical value when the distribution is skewed or contains large legitimate extremes. Report the mean too when the overall average drives a financial total or allocation.",
+      "Is a large sample always representative?": "No. A large sample can estimate the wrong population very precisely if selection or coverage is biased. Check how observations entered the dataset.",
+      "What does a standard deviation tell you?": "It measures spread around the mean in the original units. A high value suggests more variability, and it should be interpreted with the shape of the distribution.",
+      "Give an example where correlation does not imply causation.": "Advertising spend and retail sales may both rise during holiday weeks. Seasonality can explain their association, so the historical correlation alone cannot estimate the effect of more advertising.",
+      "How would you compare average order value across two groups?": "Define the same order population and period, report sample sizes and distributions, and compare means or robust summaries with uncertainty. Investigate mix differences before claiming an effect."
+    },
+    "example": {
+      "topic": "Center, spread and distributions",
+      "language": "python",
+      "note": "A single unusually large order shifts the mean much more than the median. Report both if the difference matters to the decision."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Experiment design": [
+        "An A/B experiment assigns comparable units randomly to policies and measures outcomes under each. The design determines which effect is being estimated.",
+        "I define the decision and analysis plan before launch and randomize at a unit that minimizes interference."
+      ],
+      "Primary metrics and guardrails": [
+        "A primary metric drives the decision; guardrails limit undesirable side effects. Intention-to-treat comparisons include eligible units according to their assignment.",
+        "I choose a primary metric and guardrails up front and keep the analysis aligned to random assignment."
+      ],
+      "Confidence intervals and significance": [
+        "A p-value measures how unusual evidence at least this extreme would be under a null model. A 95% confidence-interval procedure would cover the true effect in about 95% of repeated samples under its assumptions. Use a method suited to the metric, such as Welch's t-test for independent means or a proportion comparison for conversions.",
+        "I choose a test for the unit and outcome, then report the difference and interval and judge whether it is large enough to act on."
+      ],
+      "Power, peeking and multiple tests": [
+        "A Type I error rejects a true null hypothesis. A Type II error misses an effect under a specified alternative; power is one minus that error probability. Repeated or unplanned testing can inflate false positives.",
+        "I set the sample size or sequential design before starting and distinguish exploratory subgroup findings from confirmatory results."
+      ],
+      "Experiment quality checks": [
+        "Sample ratio mismatch means observed assignments diverge from the planned allocation beyond ordinary chance. It can signal enrollment or tracking errors.",
+        "I investigate assignment and measurement issues before interpreting any experiment lift."
+      ],
+      "Observational comparisons": [
+        "Observational studies compare groups without random assignment and need additional assumptions to estimate a causal effect. Difference-in-differences relies on a credible parallel-trends assumption.",
+        "I label observational findings as associations unless the comparison design and its assumptions justify a causal claim."
+      ]
+    },
+    "answers": {
+      "A change is statistically significant but has a tiny lift. Would you ship it?": "Compare the interval and expected gain with business value, costs, risks and guardrails. Statistical significance alone does not establish practical importance.",
+      "Can a p-value tell you the probability that the null hypothesis is true?": "No. It measures the probability of evidence at least as extreme under the null model and its assumptions. The difference and uncertainty interval are more useful for a decision.",
+      "What would you do if a 50/50 experiment shows a major assignment imbalance?": "Check exposure definitions, eligibility, deduplication, traffic allocation and instrumentation. Pause the interpretation and resolve the mismatch before trusting the result.",
+      "Why should you avoid stopping at the first significant result?": "Ordinary fixed-sample p-values assume a planned endpoint. Repeated unplanned looks raise the chance of a false positive. Use a documented sequential method for early stopping.",
+      "When is a before-after comparison misleading?": "Seasonality, traffic mix, other releases and broader market changes can all shift the outcome. Use randomization or a credible comparison group and state remaining assumptions."
+    },
+    "example": {
+      "topic": "Primary metrics and guardrails",
+      "language": "sql",
+      "note": "The table contains one row per assigned user and a 0 or 1 outcome in a fixed observation period. Compare sample sizes and conversion rates before estimating lift or significance."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Chart choice": [
+        "A chart encodes data visually. The right choice makes the analytical task easy, such as comparing categories or spotting a time trend.",
+        "I choose the simplest chart that answers the comparison the audience needs to make."
+      ],
+      "Scales, units and uncertainty": [
+        "Scale and framing affect how a chart is read. Unlabeled units, misleading baselines or omitted uncertainty can exaggerate the evidence.",
+        "I make dates and units explicit and use a fair baseline for the visual comparison."
+      ],
+      "Dashboard hierarchy": [
+        "A dashboard supports a set of decisions at a glance and allows limited exploration of drivers. Visual order should reflect priority.",
+        "I place the decision metrics first and add breakdowns that explain where changes came from."
+      ],
+      "Accessible presentation": [
+        "Accessible charts expose conclusions without relying on color or a visual interaction alone. Text summaries and data tables can supplement the chart.",
+        "I test the dashboard without color cues and provide the data or a summary for important charts."
+      ],
+      "Story and annotation": [
+        "A data story guides readers from evidence to a decision. Annotations can identify events or caveats that change interpretation.",
+        "I state what changed, show supporting evidence and mark which causes still need validation."
+      ],
+      "Presentation and review": [
+        "A review checks chart accuracy, reasoning and the audience's ability to use the message. It also catches mismatched totals and definitions.",
+        "I review numbers with the data owner and test whether a fresh reader can identify the decision."
+      ]
+    },
+    "answers": {
+      "What chart would you choose for monthly sales versus target?": "Use a line chart with ordered months and a clearly labelled target line. Use grouped bars for a small number of period comparisons, and label incomplete periods.",
+      "When should a bar chart start at zero?": "Usually start bar lengths at zero because readers compare their lengths. Use a clearly labelled alternative, such as a dot plot, when small differences require a tighter scale.",
+      "How would you make a dashboard accessible?": "Use sufficient contrast, meaningful headings, accessible table summaries and markers beyond color. Test zoom and keyboard navigation where the dashboard supports it.",
+      "How do you explain a large change without overstating causation?": "State the measured change, describe timing and affected segments, and identify plausible drivers as hypotheses. Recommend a next check rather than claiming the driver caused the change.",
+      "What makes a dashboard valuable to stakeholders?": "It supports recurring decisions with reliable definitions, visible freshness, clear priorities and a way to investigate exceptions. Review whether users can act on it."
+    },
+    "example": {
+      "topic": "Chart choice",
+      "language": "python",
+      "note": "The line chart is appropriate because the question is how demand changed over ordered months. These values are illustrative and separate from the practice dataset."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Power Query transformations": [
+        "Power Query prepares data with recorded transformations. The query should keep relevant columns, maintain correct types and avoid unplanned duplicate keys.",
+        "I use Power Query for repeatable preparation and validate each merge against source totals."
+      ],
+      "Semantic model and date table": [
+        "A semantic model defines relationships, measures and fields used by reports. A complete date dimension supports chronological comparisons and calendar logic.",
+        "I specify fact grain and one-to-many relationships, then verify filters and totals on representative slices."
+      ],
+      "Measures and filter context": [
+        "A calculated column is evaluated per row, while a measure is evaluated in the current report filter context. CALCULATE can modify that context.",
+        "I implement reusable KPIs as measures and validate how slicers affect both numerator and denominator."
+      ],
+      "Power Query versus DAX": [
+        "Power Query changes the data loaded into the model. DAX defines calculations inside the model, including measures that respond to report filters.",
+        "I prepare stable fields upstream and keep interactive metric logic in reusable measures."
+      ],
+      "Report performance and refresh": [
+        "Import and DirectQuery use different storage and query paths. Performance depends on source speed, model shape, visuals and refresh needs.",
+        "I measure query timings and choose a refresh and storage approach based on freshness and workload."
+      ],
+      "Access and publication": [
+        "Row-level security restricts which rows report viewers may see based on role filters. It must be tested with the intended viewer roles.",
+        "I test as a viewer, validate filter propagation and limit unnecessary access and export paths."
+      ]
+    },
+    "answers": {
+      "When should you use a DAX measure rather than a calculated column?": "Use a measure for a metric that must respond to filters and aggregates. Use a calculated column for a stable per-row attribute when it belongs in the model and cannot be prepared upstream.",
+      "What does CALCULATE do?": "It evaluates an expression in a modified filter context. For example, it can add a filter for a channel or replace a filter on the same column, depending on how it is written.",
+      "Why does a Power BI total sometimes differ from the sum of visible rows?": "A measure is reevaluated in the total's filter context. Ratios and distinct counts are often intentionally nonadditive; define the correct metric before changing the calculation.",
+      "How would you test row-level security?": "Validate role filters with representative viewer accounts, check relationships and test multiple report slices, drill-through and export permissions. Reconcile allowed totals and confirm forbidden rows cannot be accessed.",
+      "Why choose Import instead of DirectQuery?": "Import often improves interactive performance when scheduled refresh is sufficient. DirectQuery can suit fresher data or storage needs, but query performance depends on the source and report design."
+    },
+    "example": {
+      "topic": "Measures and filter context",
+      "language": "dax",
+      "note": "Import the order-level reporting view as OrderFinance. Check that the completed-order count and total net sales agree with the SQL control totals."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Dimensions, measures and marks": [
+        "Dimensions often group or slice data; measures quantify it. Marks represent aggregated values at the visual's configured grain.",
+        "I inspect the grain of a worksheet before interpreting its marks or totals."
+      ],
+      "Relationships and joins": [
+        "A relationship keeps tables logically separate, while a physical join combines rows. Different shapes can affect aggregation and unmatched records.",
+        "I model relationships at natural grains and verify key uniqueness and totals."
+      ],
+      "Calculations and level of detail": [
+        "A level-of-detail expression evaluates a calculation at a specified grain. Table calculations operate over the marks already present in the view.",
+        "I choose a level of detail based on the required business grain and test its filter behavior."
+      ],
+      "Filter order and parameters": [
+        "Tableau applies operations in a defined order. A top-N result or fixed calculation may depend on whether an eligibility filter is applied earlier.",
+        "I check order of operations when a top-N filter or denominator changes unexpectedly."
+      ],
+      "Dashboard design and actions": [
+        "A dashboard combines worksheets to answer linked questions. Actions should support a workflow such as filtering details from an overview.",
+        "I use dashboard actions to guide investigation and keep the reset path clear."
+      ],
+      "Publishing and performance": [
+        "An extract is a stored snapshot of data; a live connection queries the source as needed. Refresh plans, query latency and security affect the choice.",
+        "I choose a connection mode based on freshness and performance and test as the intended viewer."
+      ]
+    },
+    "answers": {
+      "Why can Tableau show a different top ten after adding a filter?": "Filter order changes the eligible candidate set. If the goal is top ten within a segment, ensure the segment filter is applied before top-N selection, for example through an appropriate context filter.",
+      "What is a FIXED LOD expression?": "It calculates at named dimensions regardless of the view's dimensions. Check the order of filters to know which filters influence the result.",
+      "How do table calculations differ from row-level calculations?": "Row-level calculations operate on underlying records. Table calculations use aggregated marks in the current view and depend on addressing and partitioning.",
+      "What would you do if a Tableau dashboard loads slowly?": "Identify the slow worksheets and query steps, remove unused marks and calculations, check data volume and joins, and compare extract or live performance using a realistic view.",
+      "How would you verify interactive filters before publishing?": "Test expected subsets, empty results, reset behavior, totals and multiple filter combinations. Check whether each intended worksheet updates and whether the result matches source data."
+    },
+    "example": {
+      "topic": "Calculations and level of detail",
+      "language": "tableau",
+      "note": "The expression calculates a customer-level total. Validate it against the source and check which worksheet filters should affect it."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Events and identity": [
+        "Instrumented events record product actions with structured properties. Identity and deduplication decisions determine how many distinct users or sessions are counted.",
+        "I define event contracts, validate identity rules and compare event volume against real user flows."
+      ],
+      "Funnel analysis": [
+        "A funnel measures progression through named stages. Steps, population and observation window control which paths count.",
+        "I set the unit and allowed event order before interpreting a drop-off."
+      ],
+      "Activation and engagement": [
+        "Activation recognizes the first meaningful success for a new user. Engagement tracks useful activity over a specified time window.",
+        "I choose a meaningful action tied to product value and verify the event is reliably tracked."
+      ],
+      "Cohorts and retention": [
+        "Retention measures whether eligible cohort members return during a defined period. Unobserved future periods differ from measured zero retention.",
+        "I compare cohorts at the same age and leave windows incomplete until users have had time to return."
+      ],
+      "Segmentation and mix": [
+        "Segmentation separates a population into relevant subgroups. Changes in segment share can alter the headline without within-segment improvement.",
+        "I show segment rates and weights so the team can see whether behavior or traffic mix changed."
+      ],
+      "Instrumentation QA": [
+        "Instrumentation QA verifies that recorded product events match actual behavior and arrive at expected times and volumes.",
+        "I test key event paths manually and reconcile important outcomes to a trusted source."
+      ]
+    },
+    "answers": {
+      "How do you define week-one retention?": "Define the entry cohort and qualifying return event, then count users who return in the agreed week-one window divided by eligible cohort users. Exclude cohorts without enough follow-up for that window.",
+      "Why did more users add to cart than start a session in a funnel report?": "Check whether steps use different grains or populations, whether events are duplicated, and whether later steps are counted for users who skipped entry. Validate ordered progression using stable identifiers.",
+      "How are DAU and MAU defined?": "They count distinct users who perform a qualifying action during a day or month respectively. Declare what qualifies, the time zone and whether the monthly measure is calendar or rolling.",
+      "How do you investigate lower conversion after a traffic source changes?": "Measure conversion within each source, compare eligible session volumes and check tracking or time-period changes. Quantify how much of the overall shift is source mix versus within-source conversion.",
+      "How do you decide on an activation metric?": "Connect a candidate first-value event to later retention or other outcomes, validate the event and test whether changes in activation represent real improvement rather than easier tracking."
+    },
+    "example": {
+      "topic": "Funnel analysis",
+      "language": "sql",
+      "note": "Each row is one session. The example includes anonymous sessions and calculates overall conversion and cart-reach rates at that same grain."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Revenue, margin and returns": [
+        "Revenue and margin depend on the metric contract. This exercise defines net sales after discounts and refunds and a simplified margin after recorded item cost.",
+        "I state the revenue and cost policy, then reconcile the components rather than report margin as an unexplained percentage."
+      ],
+      "Volume, price and mix": [
+        "A total can change because the number of transactions changes, because their value changes, or because the composition shifts.",
+        "I start with counts and values, then quantify which slices explain the aggregate movement."
+      ],
+      "Time series patterns": [
+        "A time series is a measure ordered in time. Seasonal and calendar effects repeat, while a one-off event or missing source can create unusual changes.",
+        "I align time zones and periods and check seasonality and coverage before interpreting month-over-month movement."
+      ],
+      "Forecasting baselines": [
+        "A baseline forecast sets a benchmark that a more complex method should improve on. A seasonal naive forecast repeats the prior comparable seasonal value.",
+        "I start with a simple baseline and choose additional complexity only if it improves out-of-sample accuracy."
+      ],
+      "Backtesting and metrics": [
+        "Backtesting simulates forecasting in the past using only data available at each forecast origin. Random splits can leak future conditions into training.",
+        "I use rolling forecast origins and measure error at the horizon the decision actually needs."
+      ],
+      "Uncertainty and scenarios": [
+        "Forecasts are estimates based on assumptions and observed variation. Prediction intervals or scenarios communicate the range of plausible outcomes.",
+        "I state the baseline, report a range and identify assumptions that would change the plan."
+      ]
+    },
+    "answers": {
+      "Gross sales went up and margin went down. What would you check?": "Break sales into units and price, estimate discounts and refunds, compare item costs and channel or product mix, and reconcile definitions and timing before drawing a conclusion.",
+      "Why use a naive baseline before a complex forecast?": "It gives a simple comparison for whether complexity improves the actual horizon and error measure. A complex forecast can fit history better without improving future decisions.",
+      "Why should time-series splits preserve order?": "A forecast cannot use future data when predicting the past. Preserve chronology so validation recreates what would have been known at each prediction date.",
+      "What is an issue with MAPE?": "Percentage errors become undefined at zero actual values and unstable near zero. Consider MAE or a business-weighted error that fits the reporting use case.",
+      "How would you distinguish an anomaly from a seasonal pattern?": "Compare with comparable calendar periods and a baseline that includes expected seasonality. Check data freshness and operational events before labeling a shift as an anomaly."
+    },
+    "example": {
+      "topic": "Forecasting baselines",
+      "language": "sql",
+      "note": "This short rolling baseline uses only earlier monthly observations. It is a practice benchmark, not a forecast validated for a real business."
+    }
+  },
+  "s17": {
+    "topics": {
+      "ETL and ELT": [
+        "ETL transforms before loading into its destination; ELT loads data then transforms it in the destination. Layers make lineage and transformations easier to inspect.",
+        "I keep the raw extract and make each transformation repeatable and traceable."
+      ],
+      "Incremental loads and backfills": [
+        "An incremental process handles new or changed data rather than rebuilding everything. A backfill reprocesses a historical range under controlled rules.",
+        "I choose a reliable ordering key, keep an overlap for late data where needed and ensure reruns do not double-count."
+      ],
+      "Analytics engineering and dbt": [
+        "Analytics engineering turns raw inputs into reliable analytical assets using software engineering practices. Tools such as dbt organize SQL models into a dependency graph.",
+        "I publish reusable models with declared dependencies, tests and descriptions so consumers can trace a metric."
+      ],
+      "Data tests and lineage": [
+        "Data tests check properties of materialized data rather than a single function's behavior. Lineage describes how sources and models feed downstream assets.",
+        "I test critical model contracts and review affected reports before deploying a breaking change."
+      ],
+      "Version control and reviews": [
+        "Version control records changes to code and documentation. Reproducibility requires source versions, parameters and repeatable execution as well.",
+        "I review a small diff, rerun control totals and track which inputs and settings powered the answer."
+      ],
+      "Monitoring and recovery": [
+        "Monitoring observes whether a pipeline ran and whether the resulting data remains fit for reporting. A green job status can miss data omissions.",
+        "I monitor both job health and data quality and verify the corrected totals after an incident."
+      ]
+    },
+    "answers": {
+      "What is the difference between staging and curated reporting models?": "Staging models clean, cast and rename source data at its natural grain. Reporting models apply business joins and aggregations for defined consumers.",
+      "How do you make an incremental model safe to rerun?": "Use a stable unique key, idempotent merge or partition replacement, a watermark with documented late-data handling and reconciliation after reruns.",
+      "What are useful first dbt tests?": "Test that primary keys are unique and not null, foreign keys relate to valid dimensions, status fields have allowed values and important business conditions hold.",
+      "How do you decide between a view and a materialized table?": "Consider freshness, repeated query cost, refresh frequency, dependencies and storage. Views can expose current logic; tables can improve repeated reads at the cost of refresh work and possible staleness.",
+      "What would you check after a historical backfill?": "Inspect affected partitions, key uniqueness, row counts, control totals and comparisons with prior reports. Confirm downstream caches and refreshes picked up the intended revisions."
+    },
+    "example": {
+      "topic": "Data tests and lineage",
+      "language": "yaml",
+      "note": "This dbt example assumes a model named order_finance at one completed order per row. Add project-specific checks for business rules such as positive amounts and freshness."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Data minimization": [
+        "Data minimization limits collection and retention to information relevant to the stated purpose. Less sensitive data reduces exposure and operational burden.",
+        "I use the least sensitive fields that answer the question and remove unnecessary identifiers from shared outputs."
+      ],
+      "Access and sharing": [
+        "Access controls restrict who can see or change data. Exports and screenshots can bypass intended viewer filters if sharing is not controlled.",
+        "I check audience permissions and share aggregates or restricted dashboards instead of sending raw rows."
+      ],
+      "Small groups and reidentification": [
+        "Removing direct identifiers does not guarantee anonymity because combinations of values can still identify people. Small cohorts need particular care.",
+        "I aggregate or suppress small groups according to policy and verify what exports and drilldowns expose."
+      ],
+      "Bias and representation": [
+        "Bias can enter through selection, measurement and interpretation. Aggregate accuracy can hide unreliable outcomes for small or excluded groups.",
+        "I examine coverage and error patterns across relevant groups and disclose limitations rather than presenting one global number as universal."
+      ],
+      "Stakeholder alignment": [
+        "Alignment means the team agrees on the decision and the definitions before interpreting a result. Misalignment can make a technically correct analysis unhelpful.",
+        "I confirm decisions and definitions with the owner, share a draft early and resolve conflicting interpretations."
+      ],
+      "Communication under uncertainty": [
+        "Useful communication states what the data supports, how confident the conclusion is and what action or further measurement makes sense.",
+        "I lead with the impact and say what I know, what remains uncertain and what check would resolve it."
+      ]
+    },
+    "answers": {
+      "A stakeholder asks for a spreadsheet of all customer emails. What do you do?": "Clarify the decision and check data access policy. Offer a relevant aggregate or authorized workflow with only required fields, and avoid sharing personal data unnecessarily.",
+      "How can anonymized data still identify a person?": "Rare combinations of attributes can match outside information or make someone unique in a small group. Review field combinations, drill-through and export access before publishing.",
+      "How do you handle two departments using different KPI definitions?": "Document each definition, denominator, time anchor and owner. Agree on a shared reporting definition or label both metrics clearly and show a reconciliation.",
+      "What do you say when a leader wants a causal conclusion from correlation?": "Explain what the observed association supports, name the most plausible confounders and propose a stronger design. Offer a decision with caveats only if the uncertainty is acceptable.",
+      "How do you communicate a disappointing result?": "State the outcome plainly, show the evidence and limitations, and recommend the next reasonable decision or experiment. Separate business impact from speculation."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Frame a portfolio question": [
+        "A strong project solves a specific decision with traceable evidence. A broad dashboard alone does not show why each metric was chosen.",
+        "I state who uses the analysis and what decision it should improve before describing tools."
+      ],
+      "Plan a dataset and metric dictionary": [
+        "A metric dictionary connects business labels to query logic and keeps interpretation consistent across tools.",
+        "I record definitions before building the report and revise them with evidence when data limitations appear."
+      ],
+      "Build and reconcile outputs": [
+        "Reconciliation compares independently computed results at the same grain and filters. It catches silent duplication and inconsistent exclusions.",
+        "I verify detailed and total balances, then keep hand-checked examples for future changes."
+      ],
+      "Build a portfolio dashboard": [
+        "A decision dashboard shows the headline, benchmarks and investigation paths. Visuals and filters should support a specific audience's questions.",
+        "I design around stakeholder decisions and validate filters against the same SQL control data."
+      ],
+      "Present findings and next actions": [
+        "A portfolio finding should be supported by a reproducible query or chart and connected to a reasonable action. It can be valid without a dramatic result.",
+        "I show the evidence and limitations next to the recommendation and give a measurable next step."
+      ],
+      "Publish a reproducible handoff": [
+        "A reproducible handoff lets someone else load the same inputs, run calculations and match key outputs. Clear instructions reduce ambiguity.",
+        "I share a small working project with setup instructions, validation results and known limitations."
+      ]
+    },
+    "answers": {
+      "What makes an analytics portfolio project stand out?": "A clear business decision, well-defined metrics, reproducible inputs and SQL, validation checks, a focused dashboard and a short evidence-based recommendation.",
+      "How should you present a finding from synthetic data?": "Label the data synthetic and describe the simulated scenario and assumptions. Use it to demonstrate methods and checks rather than imply a real business impact.",
+      "How do you verify a dashboard agrees with SQL?": "Compare the same date range, grain, completed status and filters; check distinct orders, net sales and several sample rows. Investigate rounding and differences in scope.",
+      "What should your project README contain?": "Explain the decision, dataset, prerequisites, setup commands, model and metric definitions, reproduction steps, checks, dashboard views and limitations.",
+      "How do you answer a portfolio question about business impact?": "Distinguish what you actually measured from what you would forecast or test. Show reproducible observations and describe how the proposed next step would be validated."
+    },
+    "example": {
+      "topic": "Build and reconcile outputs",
+      "language": "sql",
+      "note": "This control query checks the prepared one-row-per-completed-order view before the numbers are used in the dashboard."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Resume evidence": [
+        "A strong resume bullet connects an action to a real result or deliverable. Numbers are useful only when they can be explained and reproduced.",
+        "I write what I contributed and how I verified it, and state the sample size or measurement context where relevant."
+      ],
+      "SQL interviews": [
+        "SQL interview questions test how you translate business logic into reliable results. An explanation of edge cases can matter as much as syntax.",
+        "I confirm the desired output and test a small case with duplicates or missing values before optimizing."
+      ],
+      "Business case interviews": [
+        "A case interview tests how you structure ambiguity and use evidence to choose between explanations.",
+        "I frame the decision, outline a short investigation and finish with a recommendation and a validation plan."
+      ],
+      "Behavioral stories and STAR": [
+        "STAR structures a response around Situation, Task, Action and Result. The action shows what you actually did and the result shows what followed.",
+        "I explain my own decisions and give a real result or learning rather than an invented impact."
+      ],
+      "Project walkthrough": [
+        "A strong walkthrough connects the problem, the data, the model, the result and the limitations into one clear narrative.",
+        "I can explain a single order from source to final KPI and show how I verified it."
+      ],
+      "Readiness and team questions": [
+        "Interview preparation includes reflecting on what you know, what you need to validate and how the team makes analytics decisions.",
+        "I ask which decisions the role supports and how the team handles competing metric definitions and quality issues."
+      ]
+    },
+    "answers": {
+      "How would you explain your strongest dashboard project?": "Describe the audience and decision, show the metric contract and source model, and explain a validation issue you fixed. End with the observation, limitation and next action.",
+      "Tell me about a time a stakeholder disagreed with your analysis.": "Use a real example. Explain how you clarified definitions or goals, checked evidence together, documented the decision and learned from the disagreement.",
+      "How do you approach an unfamiliar SQL problem in an interview?": "Confirm the result grain and examples, identify allowed functions and edge cases, build the simplest correct query and verify it on a small sample before discussing alternatives.",
+      "What should you do if your analysis uncovered an error in a published number?": "Report it promptly with affected periods and decisions, preserve the existing evidence, repair and reconcile the output, then add a check and publish a clear correction.",
+      "Why should a team hire you for a Data Analyst role?": "Connect the role's needs to real work you can demonstrate, such as validated SQL, clear metrics and stakeholder communication. State your contribution and the evidence that supports it."
+    }
+  }
+}

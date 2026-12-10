@@ -1,4 +1,4 @@
-﻿import { AI_TRACK, SOFTWARE_TRACK } from './tracks'
+﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from './tracks.js'
 
 export const HANDBOOKS = [
   {
@@ -28,10 +28,23 @@ export const HANDBOOKS = [
     storageKey: 'java-software-engineer-handbook-v1',
     checks: 210,
   },
+  {
+    id: 'data-analyst',
+    title: 'Data Analyst',
+    track: DATA_ANALYSIS_TRACK,
+    description: 'Excel, SQL, pandas, statistics, experimentation and BI dashboards.',
+    practice: '50 analytics exercises · 25 SQL exercises',
+    storageKey: 'data-analyst-handbook-v1',
+    checks: 217,
+  },
 ]
 
+export function handbookAssetPath(filename) {
+  return import.meta.env.BASE_URL + 'handbooks/' + filename
+}
+
 export async function fetchHandbook(id, signal) {
-  const response = await fetch(import.meta.env.BASE_URL + 'handbooks/' + id + '.html', { signal })
+  const response = await fetch(handbookAssetPath(id + '.html'), { signal })
   if (!response.ok) throw new Error('Handbook unavailable')
   return response.text()
 }

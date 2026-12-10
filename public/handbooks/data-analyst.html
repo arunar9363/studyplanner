@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Analyst | Interview Preparation Handbook</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#162338;--muted:#53657a;--line:#dce3ec;--accent:#286052;--soft:#eaf4ef;--nav:#172e2a}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--accent);text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:284px;overflow:auto;background:var(--nav);color:#fff;padding:24px 18px}aside h2{font-size:18px;margin:0}aside p{color:#b8c9e0;font-size:12px}nav a{display:block;color:#dce8f8;text-decoration:none;font-size:13px;padding:7px 9px;border-radius:6px;line-height:1.35}nav a:hover{background:#294362}main{margin-left:284px;max-width:1400px;padding:34px clamp(20px,4vw,62px) 80px}.hero{background:linear-gradient(120deg,#172e2a,#2d5c50);color:white;padding:35px;border-radius:16px;margin-bottom:24px}.hero p{color:#dce8f8;max-width:850px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:14px 0}h2{font-size:25px;line-height:1.25;margin:0 0 14px}h3{font-size:18px;margin:25px 0 10px}h4{margin:0}section,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,30px);margin:20px 0;box-shadow:0 2px 8px #16233806}.sectionhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.tag{font-size:12px;font-weight:700;color:#45556d;background:#edf1f6;padding:3px 9px;border-radius:5px}.tag.Critical{color:#9b2828;background:#fce9e9}.tag.Very{color:#935700;background:#fff0d8}.tag.High{color:#235b9b;background:#eaf1fc}.topic{border-top:1px solid var(--line);padding:13px 0}.check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:6px 0}.check input{flex-shrink:0;width:17px;height:17px;margin:5px 0 0;accent-color:#2563a9}.check:has(input:checked) span{color:var(--muted);text-decoration:line-through}.topic .check{font-weight:700;padding:0}.topic p{margin:4px 0 0 27px;color:var(--muted)}.questions{background:var(--soft);padding:16px 20px;border-radius:8px}.questions h3{margin-top:0}.resources{display:flex;gap:8px;flex-wrap:wrap}.resources a{border:1px solid var(--line);padding:5px 10px;border-radius:5px;font-size:13px;text-decoration:none}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}th{background:var(--soft)}pre{background:#172e2a;color:#e5efff;padding:18px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.65}.flow{background:var(--soft);padding:15px;border-radius:8px;margin:12px 0;font-size:14px}.flow b{color:var(--accent);padding:0 5px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=search],input[type=number],select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:var(--paper)}input[type=search]{flex:1;min-width:180px}button{cursor:pointer}button:hover{border-color:var(--accent)}.progress{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:#3478c1;width:0;transition:width .2s}.stats{display:flex;gap:20px;flex-wrap:wrap}.stats strong{font-size:25px;display:block}.muted,small{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hidden{display:none!important}footer{color:var(--muted);font-size:13px}.notice{border-left:3px solid var(--accent);padding:8px 15px;background:var(--soft)}@media(max-width:850px){aside{position:static;width:auto;max-height:280px}main{margin:0;padding:16px}.two{grid-template-columns:1fr}}@media print{aside,.toolbar,button{display:none!important}main{margin:0;padding:0;max-width:none}body{background:white;font-size:11pt}section,.panel{box-shadow:none;border:0;padding:12px 0;break-inside:auto}.topic,.questions,pre{break-inside:avoid}.hero{background:white;color:black;border-bottom:2px solid black;padding:0}.hero p{color:black}.hidden{display:block!important}a{color:black}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<aside><h2>Interview handbook</h2><p>DATA ANALYST · EARLY CAREER</p>
+<nav aria-label="Handbook contents">
+<a href="#overview">Overview &amp; priorities</a>
+<a href="#s1">01 · Data analyst role, KPI definitions and problem framing</a>
+<a href="#s2">02 · Excel and Google Sheets for analysis</a>
+<a href="#s3">03 · SQL fundamentals and reporting queries</a>
+<a href="#s4">04 · SQL joins, aggregation and reconciliation</a>
+<a href="#s5">05 · Advanced SQL and analytical patterns</a>
+<a href="#s6">06 · Data modeling and analytical warehouses</a>
+<a href="#s7">07 · Python foundations for analytics</a>
+<a href="#s8">08 · pandas and exploratory data analysis</a>
+<a href="#s9">09 · Data quality, cleaning and metric reconciliation</a>
+<a href="#s10">10 · Descriptive statistics, probability and sampling</a>
+<a href="#s11">11 · Inference, A/B testing and causal analysis</a>
+<a href="#s12">12 · Data visualization and storytelling</a>
+<a href="#s13">13 · Power BI, Power Query and DAX</a>
+<a href="#s14">14 · Tableau and dashboard design</a>
+<a href="#s15">15 · Product analytics, funnels, cohorts and retention</a>
+<a href="#s16">16 · Business metrics, time series and forecasting</a>
+<a href="#s17">17 · Data pipelines, dbt and reproducible analytics</a>
+<a href="#s18">18 · Privacy, ethics and stakeholder communication</a>
+<a href="#s19">19 · Analytics case studies and portfolio projects</a>
+<a href="#s20">20 · Resume, interview cases and behavioral questions</a>
+<a href="#coding">21 · Hands-on practice</a>
+<a href="#sqlpractice">22 · SQL practice</a>
+<a href="#project">23 · Retail Pulse project</a>
+<a href="#schedule">24 · Study schedules</a>
+<a href="#mock">25 · Mock interview</a>
+</nav></aside>
+<main>
+<header class="hero">
+<div class="eyebrow">Data Analyst · Business Intelligence Analyst</div>
+<h1>Data Analyst<br>Interview Handbook</h1>
+<p>Turn raw data into reliable decisions with spreadsheets, SQL, pandas, statistics and business dashboards.</p>
+<p>Practice with Retail Pulse, a synthetic dataset with customers, orders, returns, sessions and an experiment.</p>
+</header>
+<section id="overview">
+<h2>Start here</h2>
+<p class="notice">Prepare for entry-level Data Analyst and BI Analyst interviews. Start with SQL, spreadsheets and metric definitions. Then add Python and one BI tool. Use the job description to decide how much time to spend on experimentation, Tableau or Power BI.</p>
+<div class="stats">
+  <div><strong>20</strong>syllabus modules</div>
+  <div><strong>50</strong>hands-on exercises</div>
+  <div><strong>25</strong>SQL exercises</div>
+  <div><strong id="percent">0%</strong>checklist complete</div>
+</div>
+<div class="progress" role="progressbar" aria-label="Preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search topics, e.g. SQL, funnels, DAX" aria-label="Search syllabus">
+  <select id="priority" aria-label="Filter priority"><option value="">All priorities</option><option>Critical</option><option>Very high</option><option>High</option><option>Medium</option></select>
+  <button id="reset" type="button">Reset progress</button><button id="print" type="button">Print / Save PDF</button>
+</div>
+<p class="muted" id="results" aria-live="polite"></p>
+<h3>Recommended study allocation</h3>
+<div class="toolbar">
+  <label>Days <input type="number" id="days" min="1" max="365" value="21"></label>
+  <label>Hours/day <input type="number" id="hours" min="0.5" max="24" step="0.5" value="5"></label>
+</div>
+<p><strong id="totalhours">105</strong> total study hours</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Subject</th><th scope="col">Share</th><th scope="col">Hours</th></tr></thead><tbody>
+<tr><td>SQL and reconciliation</td><td>25%</td><td data-share="25"></td></tr>
+<tr><td>Excel and spreadsheets</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Python and data cleaning</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Statistics and experiments</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>BI and visualization</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Business metrics and communication</td><td>8%</td><td data-share="8"></td></tr>
+<tr><td>Portfolio and interview practice</td><td>7%</td><td data-share="7"></td></tr>
+</tbody></table></div>
+<h3>Common interview exercises</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Round</th><th scope="col">What to demonstrate</th></tr></thead><tbody>
+<tr><td>SQL screen</td><td>Correct joins, aggregation, window functions, edge cases and a reconciliation check.</td></tr>
+<tr><td>Spreadsheet or take-home</td><td>Clean an extract, use formulas or pivots, and deliver a repeatable result.</td></tr>
+<tr><td>Business or product case</td><td>Clarify the decision, define metrics, compare segments and prioritize the next investigation.</td></tr>
+<tr><td>Dashboard or portfolio review</td><td>Explain data grain, refresh, filters, validation and how the report supports a decision.</td></tr>
+<tr><td>Statistics and experimentation</td><td>Interpret uncertainty and distinguish a design that estimates an effect from a simple association.</td></tr>
+<tr><td>Behavioral interview</td><td>Describe a real contribution, feedback, ownership and what you learned.</td></tr>
+</tbody></table></div>
+<p class="muted">Checklist progress is saved in this browser. Use the <a href="#project">Retail Pulse practice dataset</a> throughout the handbook.</p>
+<div class="resources"><a href="https://www.onetonline.org/link/summary/15-2051.01" target="_blank" rel="noopener noreferrer">O*NET Business Intelligence Analysts tasks ↗</a> <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300" target="_blank" rel="noopener noreferrer">Microsoft Power BI Data Analyst study guide ↗</a></div>
+</section>
+<section class="module" id="s1" data-priority="Critical">
+<div class="sectionhead"><h2>01 · Data analyst role, KPI definitions and problem framing</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-1"><span>Decision framing</span></label><p>Translate a broad request into an owner, a decision, a comparison period and an actionable question.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-2"><span>Grain and units</span></label><p>State what one row means and distinguish people, sessions, orders and order lines.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-3"><span>Metric contracts</span></label><p>Define numerator, denominator, time zone, inclusion rules, date anchor and freshness target.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-4"><span>Baselines and segments</span></label><p>Compare with an appropriate prior period or target and segment by factors that can change the mix.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-5"><span>Data suitability</span></label><p>Check access, coverage, refresh time, definitions, duplicates and known blind spots before analysis.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-6"><span>Decision memo</span></label><p>Write a headline, evidence, limitations, recommendation and next check.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>A stakeholder asks why sales fell. How do you start?</li><li>What is the difference between a metric and a KPI?</li><li>What belongs in a conversion rate definition?</li><li>Why can an overall average move even when every segment is stable?</li><li>How do you decide whether to publish a dashboard number?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.onetonline.org/link/summary/15-2051.01" target="_blank" rel="noopener noreferrer">O*NET Business Intelligence Analysts tasks ↗</a> <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300" target="_blank" rel="noopener noreferrer">Microsoft Power BI Data Analyst study guide ↗</a></div>
+</section>
+<section class="module" id="s2" data-priority="Critical">
+<div class="sectionhead"><h2>02 · Excel and Google Sheets for analysis</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-1"><span>Tabular inputs and references</span></label><p>Use one header row, clean types and explicit dates. Practice relative, absolute and mixed cell references.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-2"><span>Cleaning and parsing</span></label><p>Use trim, text splitting, date conversion, duplicate checks and validation. Flag errors and missing values separately from zero.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-3"><span>Conditional aggregation</span></label><p>Practice SUMIFS, COUNTIFS, AVERAGEIFS and date-range criteria with same-sized ranges.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-4"><span>Lookups and reconciliation</span></label><p>Use exact-match XLOOKUP or INDEX with MATCH. Check missing keys, duplicates, and mismatched text versus numbers.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-5"><span>Pivot tables and charts</span></label><p>Group dates, choose sums or counts deliberately, add filters and reconcile subtotals.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-6"><span>Power Query and handoff</span></label><p>Import and transform data with recorded steps. Separate inputs, calculations and outputs and document refresh and validation.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-excel">=SUMIFS($D$2:$D$501,$B$2:$B$501,F2,$C$2:$C$501,&quot;&gt;=&quot;&amp;$H$2,$C$2:$C$501,&quot;&lt;&quot;&amp;$H$3)</code></pre>
+<p class="muted">The formula uses two criteria and keeps the ranges locked so it can be filled down. In Excel, the source can also be an expanding table. In this worksheet, B is channel, C is date, D is sales, and H2 and H3 hold the period boundaries.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>When is SUMIFS a better fit than a pivot table?</li><li>How would you debug a lookup that returns blanks or wrong rows?</li><li>Why might Excel show Count when you expected Sum in a PivotTable?</li><li>How do you make a workbook reusable for a new reporting period?</li><li>How do you detect duplicate customer IDs?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://support.microsoft.com/en-us/excel/get-started/create-a-pivottable-to-analyze-worksheet-data" target="_blank" rel="noopener noreferrer">Microsoft Excel PivotTables ↗</a> <a href="https://support.google.com/docs/answer/1272900?hl=en" target="_blank" rel="noopener noreferrer">Google Sheets pivot tables ↗</a> <a href="https://learn.microsoft.com/en-us/power-query/power-query-what-is-power-query" target="_blank" rel="noopener noreferrer">Microsoft Power Query overview ↗</a></div>
+</section>
+<section class="module" id="s3" data-priority="Critical">
+<div class="sectionhead"><h2>03 · SQL fundamentals and reporting queries</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-1"><span>Relations and selection</span></label><p>Select named columns, alias expressions and state the result grain before querying.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-2"><span>Filters and comparisons</span></label><p>Use WHERE, IN, LIKE, AND, OR and parentheses. Distinguish NULL from zero or empty strings.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-3"><span>Dates and categories</span></label><p>Filter dates with inclusive starts and exclusive ends. Group dates in a stated calendar and use CASE for business categories.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-4"><span>Sorting and uniqueness</span></label><p>Use ORDER BY and stable tie-breakers. Apply DISTINCT only when the result should be unique at its selected columns.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-5"><span>Counts and basic math</span></label><p>Compare COUNT(*), COUNT(column) and COUNT(DISTINCT column). Protect ratios with NULLIF and use a suitable numeric type.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-6"><span>Reusable query steps</span></label><p>Use CTEs to name a calculation, narrow the rows and make validation easier.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT channel, COUNT(*) AS completed_orders
+FROM orders
+WHERE status = 'completed'
+  AND order_date &gt;= DATE '2025-12-01'
+  AND order_date &lt; DATE '2026-01-01'
+GROUP BY channel
+ORDER BY completed_orders DESC, channel;</code></pre>
+<p class="muted">The query counts completed orders by channel. The half-open date range includes all December dates without including January 1.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is the difference between COUNT(*) and COUNT(customer_id)?</li><li>Why does column = NULL not find missing values?</li><li>How would you return a reproducible top five channels?</li><li>What makes a half-open date window useful?</li><li>When is a CTE useful?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.postgresql.org/docs/current/tutorial.html" target="_blank" rel="noopener noreferrer">PostgreSQL SQL tutorial ↗</a></div>
+</section>
+<section class="module" id="s4" data-priority="Critical">
+<div class="sectionhead"><h2>04 · SQL joins, aggregation and reconciliation</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-1"><span>Join types</span></label><p>Practice INNER, LEFT, anti-joins with NOT EXISTS and the effect of predicates placed in ON versus WHERE.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-2"><span>Cardinality and fanout</span></label><p>Check uniqueness per key, compare row counts and recognize one-to-many and many-to-many relationships.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-3"><span>Aggregation and conditional measures</span></label><p>Use GROUP BY, HAVING, CASE and weighted ratios. Build proper denominators across segments.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-4"><span>Revenue and refunds</span></label><p>Reconcile gross sales, line discounts, partial refunds and completed versus canceled orders.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-5"><span>Sets and deduplication</span></label><p>Compare UNION and UNION ALL. Use a deterministic rule before dropping repeated rows.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-6"><span>Validation checks</span></label><p>Compare pre-join and post-join totals, unmatched rows, distinct keys and a sample of records.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">WITH refund_totals AS (
+    SELECT order_item_id, SUM(refund_amount) AS refunded
+    FROM refunds
+    GROUP BY order_item_id
+)
+SELECT o.channel,
+       SUM(i.quantity * i.unit_price - i.discount_amount
+           - COALESCE(r.refunded, 0)) AS net_sales
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+LEFT JOIN refund_totals r ON r.order_item_id = i.order_item_id
+WHERE o.status = 'completed'
+GROUP BY o.channel;</code></pre>
+<p class="muted">Refunds are aggregated before the join so multiple refund events cannot multiply an order line. All amounts use the same currency.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>How can a LEFT JOIN behave like an INNER JOIN?</li><li>How do you find customers who placed no completed orders?</li><li>Why not average channel conversion rates?</li><li>How do you join orders, lines and refunds safely?</li><li>WHERE versus HAVING?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.postgresql.org/docs/current/tutorial.html" target="_blank" rel="noopener noreferrer">PostgreSQL SQL tutorial ↗</a></div>
+</section>
+<section class="module" id="s5" data-priority="Critical">
+<div class="sectionhead"><h2>05 · Advanced SQL and analytical patterns</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-1"><span>Windows and partitions</span></label><p>Use OVER, PARTITION BY, ORDER BY and explicit frames. Contrast window calculations with GROUP BY.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-2"><span>Trends and offsets</span></label><p>Practice LAG, LEAD, month-over-month change and cumulative measures. Distinguish missing dates from zero activity.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-3"><span>Ranking and latest rows</span></label><p>Compare ROW_NUMBER, RANK and DENSE_RANK. Use deterministic tie-breakers for latest-record and top-N logic.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-4"><span>Cohorts and funnels</span></label><p>Build an eligible population first. Use first qualifying event, elapsed periods and ordered funnel stages.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-5"><span>Date spines and rolling metrics</span></label><p>Fill missing dates, build seven-day windows and separate row frames from calendar intervals.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-6"><span>Query debugging and plans</span></label><p>Read query plans, filter early where semantically correct and test counts before optimizing.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">WITH monthly AS (
+    SELECT DATE_TRUNC('month', order_date)::date AS month,
+           COUNT(*) AS completed_orders
+    FROM orders
+    WHERE status = 'completed'
+    GROUP BY 1
+), changes AS (
+    SELECT *, LAG(completed_orders) OVER (ORDER BY month) AS prior_orders
+    FROM monthly
+)
+SELECT month, completed_orders, prior_orders,
+       100.0 * (completed_orders - prior_orders) / NULLIF(prior_orders, 0) AS growth_pct
+FROM changes
+ORDER BY month;</code></pre>
+<p class="muted">Aggregate to month first. LAG then reads the previous available month; add a date spine when months with zero orders must appear.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>When should you use ROW_NUMBER instead of DENSE_RANK?</li><li>How do you calculate month-over-month growth safely?</li><li>What is the difference between GROUP BY and a window aggregate?</li><li>How would you get the latest order per customer?</li><li>Why can a rolling seven-row sum fail to mean seven calendar days?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.postgresql.org/docs/current/tutorial-window.html" target="_blank" rel="noopener noreferrer">PostgreSQL window functions ↗</a></div>
+</section>
+<section class="module" id="s6" data-priority="Very high">
+<div class="sectionhead"><h2>06 · Data modeling and analytical warehouses</h2><span class="tag Very">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-1"><span>OLTP and OLAP</span></label><p>Compare transaction workflows, reporting scans, normalized application schemas and analytical marts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-2"><span>Facts and dimensions</span></label><p>Define fact events, descriptive dimensions and their keys. Compare transactions with snapshots.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-3"><span>Star schemas and relationships</span></label><p>Model a line-level fact with one-to-many relationships from customer, product and date dimensions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-4"><span>Additive and nonadditive measures</span></label><p>Compare sales, inventory balances, rates and distinct customers across time and segments.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-5"><span>Historical changes</span></label><p>Understand surrogate keys, type 1 overwrites and type 2 historical rows. Use validity dates for event comparisons.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-6"><span>Governed marts</span></label><p>Document model owner, lineage, refresh, grain and data tests. Reuse metric views across reports.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT p.category,
+       SUM(i.quantity * i.unit_price - i.discount_amount) AS sales_before_refunds
+FROM order_items i
+JOIN products p ON p.product_id = i.product_id
+JOIN orders o ON o.order_id = i.order_id
+WHERE o.status = 'completed'
+GROUP BY p.category;</code></pre>
+<p class="muted">The fact stays at order-line grain. Product is a many-to-one join when product_id is unique in the dimension.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is the difference between a fact and a dimension?</li><li>What makes inventory balances semi-additive?</li><li>How would you preserve a customer's historical region?</li><li>Why is one-to-many cardinality important in a star schema?</li><li>What should a data analyst document about a model?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema" target="_blank" rel="noopener noreferrer">Microsoft star-schema guidance ↗</a></div>
+</section>
+<section class="module" id="s7" data-priority="High">
+<div class="sectionhead"><h2>07 · Python foundations for analytics</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-1"><span>Values and collections</span></label><p>Practice strings, numbers, dates, lists, dictionaries and sets. Choose a structure for lookup or grouping.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-2"><span>Control flow and functions</span></label><p>Use conditions, loops, comprehensions and small functions with testable inputs and outputs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-3"><span>Text, dates and numeric types</span></label><p>Parse explicit date formats, normalize categories and distinguish binary floating point from decimal arithmetic.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-4"><span>Missing values and errors</span></label><p>Handle None, blanks and malformed rows. Catch specific errors and record the rejected record source.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-5"><span>File inputs and outputs</span></label><p>Read CSV and JSON and write derived files without changing the raw extract. Use encodings and context managers.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-6"><span>Reproducible scripts and notebooks</span></label><p>Use clear paths, parameters, versioned dependencies and a clean run order.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-python">from collections import Counter
+import csv
+
+completed = Counter()
+with open(&quot;orders.csv&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as source:
+    for row in csv.DictReader(source):
+        if row[&quot;status&quot;] == &quot;completed&quot;:
+            completed[row[&quot;channel&quot;]] += 1
+print(completed)</code></pre>
+<p class="muted">Run this beside the exported orders.csv file. The script counts completed orders without loading the whole file into memory.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why might you use a set while cleaning identifiers?</li><li>Why should missing sales not be filled with zero automatically?</li><li>What is the advantage of reading a CSV with a generator?</li><li>How do you represent money safely in Python?</li><li>How do you make a notebook reproducible?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer">The Python Tutorial ↗</a></div>
+</section>
+<section class="module" id="s8" data-priority="Critical">
+<div class="sectionhead"><h2>08 · pandas and exploratory data analysis</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-1"><span>Loading and profiling</span></label><p>Read CSV or spreadsheet inputs, set explicit dtypes and inspect shape, unique keys, missingness and summary statistics.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-2"><span>Filtering and derived columns</span></label><p>Use loc, boolean masks, datetime accessors, assign and clear copies.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-3"><span>Merging and grain checks</span></label><p>Use merge with validate and indicator, check unmatched keys and set expected relationship cardinality.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-4"><span>Groupby and reshaping</span></label><p>Use groupby, agg, transform, pivot_table and melt. Distinguish a new group grain from an aligned per-row statistic.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-5"><span>Missing values and outliers</span></label><p>Check missingness by group, investigate outliers and avoid dropping or filling records blindly.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-6"><span>EDA and reproducible outputs</span></label><p>Explore distributions, slices and time trends with concise tables and trusted graphs. Record transformations and assumptions.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-python">import pandas as pd
+
+orders = pd.read_csv(&quot;orders.csv&quot;, parse_dates=[&quot;order_date&quot;])
+lines = pd.read_csv(&quot;order_items.csv&quot;)
+joined = lines.merge(orders, on=&quot;order_id&quot;, validate=&quot;many_to_one&quot;)
+completed = joined.loc[joined[&quot;status&quot;].eq(&quot;completed&quot;)].copy()
+completed[&quot;gross_sales&quot;] = completed[&quot;quantity&quot;] * completed[&quot;unit_price&quot;]
+print(completed.groupby(&quot;channel&quot;, as_index=False)[&quot;gross_sales&quot;].sum())</code></pre>
+<p class="muted">The merge preserves the order-line grain because orders has one row per order ID. Use exported CSVs from the practice dataset.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>How do you prevent a pandas merge from inflating totals?</li><li>What is the difference between groupby agg and transform?</li><li>How would you reshape monthly columns into a tidy table?</li><li>What do you check first in a new DataFrame?</li><li>When would you use pivot_table instead of pivot?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html" target="_blank" rel="noopener noreferrer">pandas getting started tutorials ↗</a> <a href="https://www.itl.nist.gov/div898/handbook/eda/eda.htm" target="_blank" rel="noopener noreferrer">NIST exploratory data analysis ↗</a></div>
+</section>
+<section class="module" id="s9" data-priority="Critical">
+<div class="sectionhead"><h2>09 · Data quality, cleaning and metric reconciliation</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-1"><span>Completeness and freshness</span></label><p>Check expected reporting periods, source coverage, null rates and late data. Record which date controls availability.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-2"><span>Keys and duplicates</span></label><p>Verify primary keys, foreign keys, natural event identity and valid late updates.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-3"><span>Nulls and outliers</span></label><p>Identify patterns in missing values and inspect extreme values against context. Document imputation or exclusion.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-4"><span>Business rule tests</span></label><p>Check allowed categories, ranges, positive quantities, foreign keys and temporal consistency.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-5"><span>Control totals and audit trail</span></label><p>Reconcile before and after joins or cleaning. Keep timestamps, source versions and row-level checks for investigation.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-6"><span>Incident response</span></label><p>Isolate failing partitions, determine downstream impact, repair and rerun, and communicate confidence and next refresh time.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT i.order_item_id, SUM(r.refund_amount) AS refunded
+FROM order_items i
+JOIN refunds r ON r.order_item_id = i.order_item_id
+GROUP BY i.order_item_id, i.quantity, i.unit_price, i.discount_amount
+HAVING ROUND(SUM(r.refund_amount), 2)
+    &gt; ROUND(i.quantity * i.unit_price - i.discount_amount, 2);</code></pre>
+<p class="muted">Round both amounts to cents before comparing them so the check also works with SQLite numeric storage. The seed should return no rows.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you investigate a sudden 30% fall in active customers?</li><li>When would you keep an outlier?</li><li>How do you validate a migration from one source to another?</li><li>What tests would you add to a sales dataset?</li><li>What do you communicate during a data quality incident?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://docs.getdbt.com/docs/build/data-tests" target="_blank" rel="noopener noreferrer">dbt data tests ↗</a> <a href="https://www.itl.nist.gov/div898/handbook/eda/eda.htm" target="_blank" rel="noopener noreferrer">NIST exploratory data analysis ↗</a></div>
+</section>
+<section class="module" id="s10" data-priority="Very high">
+<div class="sectionhead"><h2>10 · Descriptive statistics, probability and sampling</h2><span class="tag Very">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-1"><span>Population and samples</span></label><p>Define the target population and how observations were sampled. Check coverage, selection bias and missing groups.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-2"><span>Center, spread and distributions</span></label><p>Compare mean, median, quantiles, variance, standard deviation and interquartile range using skewed examples.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-3"><span>Probability and rates</span></label><p>Use conditional probability, base rates and expected values. Compare binary outcomes, binomial counts and the normal approximation with a conversion example.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-4"><span>Weighting and mix</span></label><p>Distinguish weighted averages from simple averages. Check whether aggregate trends reflect changing subgroup weights.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-5"><span>Correlation and confounding</span></label><p>Use scatter plots, Pearson and Spearman correlation, and a basic regression slope. Consider timing, confounders and reverse causality.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-6"><span>Uncertainty and standard error</span></label><p>Recognize sampling variation, effective sample size, clustering and confidence interval interpretation.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-python">from statistics import mean, median
+
+order_values = [22, 24, 25, 28, 31, 185]
+print(round(mean(order_values), 2))
+print(median(order_values))</code></pre>
+<p class="muted">A single unusually large order shifts the mean much more than the median. Report both if the difference matters to the decision.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>When would you report the median instead of the mean?</li><li>Is a large sample always representative?</li><li>What does a standard deviation tell you?</li><li>Give an example where correlation does not imply causation.</li><li>How would you compare average order value across two groups?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.itl.nist.gov/div898/handbook/eda/eda.htm" target="_blank" rel="noopener noreferrer">NIST exploratory data analysis and distributions ↗</a></div>
+</section>
+<section class="module" id="s11" data-priority="Very high">
+<div class="sectionhead"><h2>11 · Inference, A/B testing and causal analysis</h2><span class="tag Very">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-1"><span>Experiment design</span></label><p>Define a hypothesis, randomization unit, eligibility, minimum meaningful effect, observation window and stopping rule.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-2"><span>Primary metrics and guardrails</span></label><p>Choose one main outcome and supporting indicators such as refunds, latency or complaints. Evaluate on assigned populations.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-3"><span>Confidence intervals and significance</span></label><p>Interpret hypotheses, p-values, confidence intervals and practical effect sizes. Compare a two-sample test of means with a comparison of conversion proportions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-4"><span>Power, peeking and multiple tests</span></label><p>Explain Type I and Type II errors. Plan sample size from baseline, variation and minimum detectable effect. Use an approved sequential method if stopping early.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-5"><span>Experiment quality checks</span></label><p>Check sample ratio mismatch, instrumentation, time alignment, exposure rules and cross-group contamination.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-6"><span>Observational comparisons</span></label><p>Understand confounding and common limitations of before-after and difference-in-differences designs.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT variant,
+       COUNT(*) AS assigned_users,
+       SUM(converted) AS converted_users,
+       100.0 * SUM(converted) / NULLIF(COUNT(*), 0) AS conversion_pct
+FROM experiment_users
+GROUP BY variant
+ORDER BY variant;</code></pre>
+<p class="muted">The table contains one row per assigned user and a 0 or 1 outcome in a fixed observation period. Compare sample sizes and conversion rates before estimating lift or significance.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>A change is statistically significant but has a tiny lift. Would you ship it?</li><li>Can a p-value tell you the probability that the null hypothesis is true?</li><li>What would you do if a 50/50 experiment shows a major assignment imbalance?</li><li>Why should you avoid stopping at the first significant result?</li><li>When is a before-after comparison misleading?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/" target="_blank" rel="noopener noreferrer">Microsoft Research Experimentation Platform ↗</a> <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm" target="_blank" rel="noopener noreferrer">NIST two-sample t-test ↗</a></div>
+</section>
+<section class="module" id="s12" data-priority="Very high">
+<div class="sectionhead"><h2>12 · Data visualization and storytelling</h2><span class="tag Very">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-1"><span>Chart choice</span></label><p>Match comparisons, trends, distributions or relationships to bar, line, histogram or scatter plots.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-2"><span>Scales, units and uncertainty</span></label><p>Label units, use honest axes and show uncertainty where it matters. Inspect effects of zero baselines and truncated periods.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-3"><span>Dashboard hierarchy</span></label><p>Start with a few clear KPIs and provide breakdowns, targets and drill paths. Keep filters and freshness visible.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-4"><span>Accessible presentation</span></label><p>Use readable text, high contrast, labels or shapes in addition to color, and an accessible summary for key charts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-5"><span>Story and annotation</span></label><p>Lead with a finding, annotate meaningful changes, and separate observations, possible causes and recommendations.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-6"><span>Presentation and review</span></label><p>Tailor detail to the audience and test whether someone can explain the key conclusion without coaching.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+months = [&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;]
+orders = [110, 120, 107, 141]
+plt.plot(months, orders, marker=&quot;o&quot;, label=&quot;Completed orders&quot;)
+plt.axhline(125, linestyle=&quot;--&quot;, label=&quot;Target&quot;)
+plt.ylabel(&quot;Orders&quot;)
+plt.title(&quot;Completed orders by month&quot;)
+plt.legend()
+plt.tight_layout()
+plt.show()</code></pre>
+<p class="muted">The line chart is appropriate because the question is how demand changed over ordered months. These values are illustrative and separate from the practice dataset.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>What chart would you choose for monthly sales versus target?</li><li>When should a bar chart start at zero?</li><li>How would you make a dashboard accessible?</li><li>How do you explain a large change without overstating causation?</li><li>What makes a dashboard valuable to stakeholders?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.w3.org/WAI/tutorials/images/complex/" target="_blank" rel="noopener noreferrer">W3C accessible charts and complex images ↗</a> <a href="https://www.itl.nist.gov/div898/handbook/eda/eda.htm" target="_blank" rel="noopener noreferrer">NIST exploratory data analysis ↗</a></div>
+</section>
+<section class="module" id="s13" data-priority="Very high">
+<div class="sectionhead"><h2>13 · Power BI, Power Query and DAX</h2><span class="tag Very">Very high</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-1"><span>Power Query transformations</span></label><p>Connect to sources, profile columns, merge or append tables and apply reproducible type and cleaning steps.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-2"><span>Semantic model and date table</span></label><p>Build relationships from dimensions to facts and use a calendar table for consistent period filters.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-3"><span>Measures and filter context</span></label><p>Compare calculated columns and measures. Use SUM, DISTINCTCOUNT, DIVIDE and CALCULATE with deliberate context.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-4"><span>Power Query versus DAX</span></label><p>Choose transformation time or query time according to whether the calculation is a stable row attribute or a filter-responsive measure.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-5"><span>Report performance and refresh</span></label><p>Compare Import and DirectQuery trade-offs, control visual count and document refresh and source credentials.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-6"><span>Access and publication</span></label><p>Set workspace access, test row-level security and verify that sensitive data and exports follow policy.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-dax">Net Sales = SUM(OrderFinance[net_sales])
+Completed Orders = DISTINCTCOUNT(OrderFinance[order_id])
+Average Order Value = DIVIDE([Net Sales], [Completed Orders])
+Web Net Sales = CALCULATE([Net Sales], OrderFinance[channel] = &quot;web&quot;)</code></pre>
+<p class="muted">Import the order-level reporting view as OrderFinance. Check that the completed-order count and total net sales agree with the SQL control totals.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>When should you use a DAX measure rather than a calculated column?</li><li>What does CALCULATE do?</li><li>Why does a Power BI total sometimes differ from the sum of visible rows?</li><li>How would you test row-level security?</li><li>Why choose Import instead of DirectQuery?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300" target="_blank" rel="noopener noreferrer">Microsoft Power BI Data Analyst study guide ↗</a> <a href="https://learn.microsoft.com/en-us/dax/calculate-function-dax" target="_blank" rel="noopener noreferrer">Microsoft DAX CALCULATE ↗</a> <a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema" target="_blank" rel="noopener noreferrer">Microsoft star-schema guidance ↗</a></div>
+</section>
+<section class="module" id="s14" data-priority="High">
+<div class="sectionhead"><h2>14 · Tableau and dashboard design</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-1"><span>Dimensions, measures and marks</span></label><p>Classify fields, choose meaningful mark types and verify the level of detail of each mark.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-2"><span>Relationships and joins</span></label><p>Compare logical relationships with physical joins and check for duplication across grains.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-3"><span>Calculations and level of detail</span></label><p>Practice row-level fields, aggregate calculations, table calculations and FIXED level-of-detail expressions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-4"><span>Filter order and parameters</span></label><p>Understand context, dimension filters and table calculation filters. Use parameters for meaningful controls.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-5"><span>Dashboard design and actions</span></label><p>Build a focused dashboard with clear filters, drill actions, tooltips and readable mobile layouts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-6"><span>Publishing and performance</span></label><p>Compare extracts and live connections, control dashboard complexity and verify refresh and access settings.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-tableau">{ FIXED [Customer ID] : SUM([Net Sales]) }</code></pre>
+<p class="muted">The expression calculates a customer-level total. Validate it against the source and check which worksheet filters should affect it.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why can Tableau show a different top ten after adding a filter?</li><li>What is a FIXED LOD expression?</li><li>How do table calculations differ from row-level calculations?</li><li>What would you do if a Tableau dashboard loads slowly?</li><li>How would you verify interactive filters before publishing?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://help.tableau.com/current/pro/desktop/en-us/order_of_operations.htm" target="_blank" rel="noopener noreferrer">Tableau order of operations ↗</a></div>
+</section>
+<section class="module" id="s15" data-priority="Critical">
+<div class="sectionhead"><h2>15 · Product analytics, funnels, cohorts and retention</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-1"><span>Events and identity</span></label><p>Define event names, timestamp, user or session identifiers and deduplication. Design analytics for anonymous and signed-in activity.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-2"><span>Funnel analysis</span></label><p>Define ordered stages, eligibility and a conversion window. Compare open and closed funnels only when definitions match.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-3"><span>Activation and engagement</span></label><p>Choose a first-value event and measure useful repeat activity instead of relying only on page views.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-4"><span>Cohorts and retention</span></label><p>Group users by a meaningful starting period, define return activity and handle incomplete follow-up windows.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-5"><span>Segmentation and mix</span></label><p>Compare by channel, region, device or customer type. Separate within-segment changes from compositional shifts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-6"><span>Instrumentation QA</span></label><p>Check event uniqueness, timestamps, time zone, ingestion delays and test traffic. Validate metrics against downstream outcomes.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT channel, COUNT(*) AS sessions,
+       SUM(cart_reached) AS cart_sessions,
+       SUM(purchased) AS purchasing_sessions,
+       100.0 * SUM(purchased) / NULLIF(COUNT(*), 0) AS conversion_pct
+FROM sessions
+GROUP BY channel
+ORDER BY channel;</code></pre>
+<p class="muted">Each row is one session. The example includes anonymous sessions and calculates overall conversion and cart-reach rates at that same grain.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>How do you define week-one retention?</li><li>Why did more users add to cart than start a session in a funnel report?</li><li>How are DAU and MAU defined?</li><li>How do you investigate lower conversion after a traffic source changes?</li><li>How do you decide on an activation metric?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://support.google.com/analytics/answer/9327974?hl=en" target="_blank" rel="noopener noreferrer">Google Analytics funnel exploration ↗</a> <a href="https://www.postgresql.org/docs/current/tutorial-window.html" target="_blank" rel="noopener noreferrer">PostgreSQL window functions ↗</a></div>
+</section>
+<section class="module" id="s16" data-priority="High">
+<div class="sectionhead"><h2>16 · Business metrics, time series and forecasting</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-1"><span>Revenue, margin and returns</span></label><p>Reconcile orders, units, gross sales, discounts, refunds and recorded item cost. Distinguish rates from absolute values.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-2"><span>Volume, price and mix</span></label><p>Decompose a period change into volume, average value, channel mix and relative contribution.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-3"><span>Time series patterns</span></label><p>Identify trend, seasonality, one-time events and missing periods. Compare like-for-like calendar periods.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-4"><span>Forecasting baselines</span></label><p>Compare last value, seasonal naive and moving-average predictions before selecting a more complex method.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-5"><span>Backtesting and metrics</span></label><p>Use time-ordered validation, MAE or another business-aligned error and checks for leakage.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-6"><span>Uncertainty and scenarios</span></label><p>Present ranges, assumptions and scenario outcomes. Avoid precision unsupported by limited or unstable data.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">WITH monthly AS (
+    SELECT DATE_TRUNC('month', order_date)::date AS month, SUM(net_sales) AS net_sales
+    FROM order_finance
+    GROUP BY 1
+)
+SELECT month, net_sales,
+       AVG(net_sales) OVER (
+           ORDER BY month ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING
+       ) AS trailing_baseline
+FROM monthly
+ORDER BY month;</code></pre>
+<p class="muted">This short rolling baseline uses only earlier monthly observations. It is a practice benchmark, not a forecast validated for a real business.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>Gross sales went up and margin went down. What would you check?</li><li>Why use a naive baseline before a complex forecast?</li><li>Why should time-series splits preserve order?</li><li>What is an issue with MAPE?</li><li>How would you distinguish an anomaly from a seasonal pattern?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://otexts.com/fpp3/toolbox.html" target="_blank" rel="noopener noreferrer">Forecasting: Principles and Practice, forecaster’s toolbox ↗</a></div>
+</section>
+<section class="module" id="s17" data-priority="High">
+<div class="sectionhead"><h2>17 · Data pipelines, dbt and reproducible analytics</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-1"><span>ETL and ELT</span></label><p>Trace extraction, loading and transformation. Separate raw, staging and reporting layers.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-2"><span>Incremental loads and backfills</span></label><p>Use watermarks, deduplication keys and a policy for late-arriving records. Check results after reruns.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-3"><span>Analytics engineering and dbt</span></label><p>Use versioned SQL models, model dependencies, tests and generated documentation.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-4"><span>Data tests and lineage</span></label><p>Test uniqueness, missing keys and valid values. Trace downstream impact when a model or metric definition changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-5"><span>Version control and reviews</span></label><p>Keep analysis in Git, use meaningful diffs and record the assumptions and datasets behind results.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-6"><span>Monitoring and recovery</span></label><p>Set freshness and volume checks, document ownership and validate reruns or rollbacks.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-yaml">version: 2
+models:
+  - name: order_finance
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null</code></pre>
+<p class="muted">This dbt example assumes a model named order_finance at one completed order per row. Add project-specific checks for business rules such as positive amounts and freshness.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is the difference between staging and curated reporting models?</li><li>How do you make an incremental model safe to rerun?</li><li>What are useful first dbt tests?</li><li>How do you decide between a view and a materialized table?</li><li>What would you check after a historical backfill?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://docs.getdbt.com/docs/build/data-tests" target="_blank" rel="noopener noreferrer">dbt data tests ↗</a> <a href="https://www.postgresql.org/docs/current/tutorial.html" target="_blank" rel="noopener noreferrer">PostgreSQL SQL tutorial ↗</a></div>
+</section>
+<section class="module" id="s18" data-priority="High">
+<div class="sectionhead"><h2>18 · Privacy, ethics and stakeholder communication</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-1"><span>Data minimization</span></label><p>Collect only fields needed for the analysis and avoid unnecessary exports of identifying data.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-2"><span>Access and sharing</span></label><p>Use least-privilege permissions, access reviews and safe export defaults for data and dashboards.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-3"><span>Small groups and reidentification</span></label><p>Evaluate the risk of revealing individuals through tiny counts, drill-through or combined attributes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-4"><span>Bias and representation</span></label><p>Check sample coverage, proxy features and how decisions affect groups. Communicate uncertainty about underrepresented segments.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-5"><span>Stakeholder alignment</span></label><p>Clarify decision owner, success metric, timeline and what will change after delivery. Use concrete trade-offs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-6"><span>Communication under uncertainty</span></label><p>Write a finding, supporting evidence, caveats, recommendation, owner and next step. Separate fact from hypothesis.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>A stakeholder asks for a spreadsheet of all customer emails. What do you do?</li><li>How can anonymized data still identify a person?</li><li>How do you handle two departments using different KPI definitions?</li><li>What do you say when a leader wants a causal conclusion from correlation?</li><li>How do you communicate a disappointing result?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300" target="_blank" rel="noopener noreferrer">Microsoft Power BI security and management skills ↗</a> <a href="https://www.onetonline.org/link/summary/15-2051.01" target="_blank" rel="noopener noreferrer">O*NET employment tasks ↗</a></div>
+</section>
+<section class="module" id="s19" data-priority="High">
+<div class="sectionhead"><h2>19 · Analytics case studies and portfolio projects</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-1"><span>Frame a portfolio question</span></label><p>Pick a measurable decision, a stakeholder and a constrained public or synthetic dataset. Explain what success means.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-2"><span>Plan a dataset and metric dictionary</span></label><p>Write the source table grain, joins, exclusions, date conventions and formula for each KPI.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-3"><span>Build and reconcile outputs</span></label><p>Create a reusable reporting model and reconcile counts and money across SQL, spreadsheets and BI.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-4"><span>Build a portfolio dashboard</span></label><p>Show clear metrics, drivers and uncertainty. Let users filter by region, channel and relevant dates without hiding coverage.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-5"><span>Present findings and next actions</span></label><p>Write an evidence-backed memo and discuss limitations, alternatives and possible follow-up experiments.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-6"><span>Publish a reproducible handoff</span></label><p>Include source or seed, setup steps, saved queries, dashboard screenshots, checks and caveats. Avoid real private data.</p></div>
+<h3>Worked reference</h3>
+<pre><code class="language-sql">SELECT COUNT(*) AS completed_orders,
+       SUM(gross_sales) AS gross_sales,
+       SUM(discount_amount) AS discounts,
+       SUM(refunded) AS refunds,
+       SUM(net_sales) AS net_sales
+FROM order_finance;</code></pre>
+<p class="muted">This control query checks the prepared one-row-per-completed-order view before the numbers are used in the dashboard.</p>
+<div class="questions"><h3>Interview practice</h3><ol><li>What makes an analytics portfolio project stand out?</li><li>How should you present a finding from synthetic data?</li><li>How do you verify a dashboard agrees with SQL?</li><li>What should your project README contain?</li><li>How do you answer a portfolio question about business impact?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema" target="_blank" rel="noopener noreferrer">Microsoft modeling guidance ↗</a> <a href="https://www.w3.org/WAI/tutorials/images/complex/" target="_blank" rel="noopener noreferrer">W3C accessible charts ↗</a></div>
+</section>
+<section class="module" id="s20" data-priority="High">
+<div class="sectionhead"><h2>20 · Resume, interview cases and behavioral questions</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-1"><span>Resume evidence</span></label><p>Describe your real ownership, tools, checks and measured outcome with enough context to defend each claim.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-2"><span>SQL interviews</span></label><p>State grain and keys, handle NULLs and ties, write a correct query and validate with a small example.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-3"><span>Business case interviews</span></label><p>Ask clarifying questions, list hypotheses, check data quality and prioritize one high-value next step.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-4"><span>Behavioral stories and STAR</span></label><p>Prepare genuine examples for ambiguity, stakeholder disagreement, error recovery and ownership.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-5"><span>Project walkthrough</span></label><p>Trace source to dashboard, explain a trade-off and show a validation check that changed your work.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-6"><span>Readiness and team questions</span></label><p>Practice aloud, review mistakes and prepare questions about metrics ownership, data quality and planning.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you explain your strongest dashboard project?</li><li>Tell me about a time a stakeholder disagreed with your analysis.</li><li>How do you approach an unfamiliar SQL problem in an interview?</li><li>What should you do if your analysis uncovered an error in a published number?</li><li>Why should a team hire you for a Data Analyst role?</li></ol></div>
+<h3>Learning resources</h3><div class="resources"><a href="https://www.onetonline.org/link/summary/15-2051.01" target="_blank" rel="noopener noreferrer">O*NET Business Intelligence Analysts role profile ↗</a></div>
+</section>
+<section id="coding">
+<h2>21 · Hands-on analytics practice</h2>
+<p>Use the Retail Pulse dataset as a baseline. Work through each task before reading related explanations. Keep the query, a validation check and one sentence describing the decision the result supports.</p>
+<h3>Spreadsheet practice</h3>
+<label class="check"><input type="checkbox" data-id="practice1-1"><span>Import the orders CSV and confirm date and numeric fields have consistent types.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-2"><span>Create a completed-order flag without changing the source sheet.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-3"><span>Flag data with leading or trailing spaces and build a cleaned channel column.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-4"><span>Count December orders with COUNTIFS using an inclusive start and exclusive end.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-5"><span>Summarize completed-order net sales by channel with SUMIFS from the order_finance export.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-6"><span>Use XLOOKUP or INDEX and MATCH to attach a product category by product ID.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-7"><span>Flag duplicate line IDs and distinguish them from repeated order IDs.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-8"><span>Build a monthly completed-order PivotTable and reconcile the grand total.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-9"><span>Create a month and channel pivot chart with an explicitly labelled unit and filters.</span></label>
+<label class="check"><input type="checkbox" data-id="practice1-10"><span>Build a spreadsheet scorecard with separate source, calculation and output tabs.</span></label>
+<h3>Python and pandas</h3>
+<label class="check"><input type="checkbox" data-id="practice2-1"><span>Load the practice CSVs with explicit date and identifier types and record shape and dtypes.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-2"><span>Check unique IDs in customers, orders, products and order_items.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-3"><span>Find orders with unmatched customers using merge with indicator.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-4"><span>Join order lines to orders using a many-to-one validation and reconcile row counts.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-5"><span>Aggregate refunds by line and calculate net sales on completed order lines.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-6"><span>Group by month and channel, then unstack channel into columns without dropping missing months silently.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-7"><span>Melt the wide monthly table back into one row per month and channel.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-8"><span>Compute total and median order value by region at order grain.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-9"><span>Create a date spine and a trailing seven-day sales series.</span></label>
+<label class="check"><input type="checkbox" data-id="practice2-10"><span>Write a CSV report with one row per month and channel and include its metric definitions.</span></label>
+<h3>Data quality and reconciliation</h3>
+<label class="check"><input type="checkbox" data-id="practice3-1"><span>Take a baseline snapshot of row counts and net sales before joining anything.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-2"><span>Add a duplicate to a copy of the order_items export and prove your check detects it.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-3"><span>Add a missing category to a copy of the products export and report its coverage impact.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-4"><span>Find lines whose total refunds exceed their amount after discount.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-5"><span>Check that order dates follow the customer's signup date.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-6"><span>Separate canceled orders from completed orders and verify both categories still reconcile.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-7"><span>Investigate whether null customer IDs in sessions are expected for guests.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-8"><span>Identify days with no events and distinguish known zero activity from a partial extract.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-9"><span>Compare source and dashboard totals over the same date filter and document any rounding difference.</span></label>
+<label class="check"><input type="checkbox" data-id="practice3-10"><span>Write an incident note for an intentionally missing input partition and define recovery checks.</span></label>
+<h3>Dashboards and storytelling</h3>
+<label class="check"><input type="checkbox" data-id="practice4-1"><span>Sketch a one-page retail scorecard aimed at a weekly merchandising meeting.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-2"><span>Create a date table and connect it to the order_finance model at day grain.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-3"><span>Write reusable measures for net sales, completed orders and average order value.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-4"><span>Build a line chart and annotate a visibly incomplete last period.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-5"><span>Create a sorted bar chart that compares region or channel contributions.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-6"><span>Add a detail view that explains a chosen segment without changing the primary KPI definition.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-7"><span>Verify a date-and-channel slicer against a matching SQL query.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-8"><span>Check readability at narrow widths, with high zoom and without color cues.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-9"><span>Write a one-paragraph memo with a supported finding, caveat and next action.</span></label>
+<label class="check"><input type="checkbox" data-id="practice4-10"><span>Give a five-minute walkthrough of a decision dashboard and show its validation evidence.</span></label>
+<h3>Stats, experiments and business decisions</h3>
+<label class="check"><input type="checkbox" data-id="practice5-1"><span>Compare the mean, median and interquartile range of completed order values.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-2"><span>Compute pooled conversion by summing eligible sessions and purchasing sessions.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-3"><span>Compare channel conversion rates and session shares across two complete periods.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-4"><span>Calculate cart-reach and conversion rates for guest and known customers separately.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-5"><span>Compare assigned experiment group sizes with the planned 50/50 split.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-6"><span>Calculate absolute conversion lift in percentage points and a relative lift under a stated baseline.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-7"><span>Define a primary metric and two guardrails before interpreting any experiment outcome.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-8"><span>Build a simple trailing average baseline for monthly sales and backtest only complete periods.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-9"><span>Quantify how refunds and line discounts contribute to net sales by channel.</span></label>
+<label class="check"><input type="checkbox" data-id="practice5-10"><span>Write a recommendation for one follow-up investigation, including the evidence that would change it.</span></label>
+</section>
+<section id="sqlpractice">
+<h2>22 · SQL practice tracker</h2>
+<p>Run these in PostgreSQL against the Retail Pulse tables and view. Define the output grain, expected joins and NULL behavior before writing each query.</p>
+<h3>Selection and aggregation</h3>
+<label class="check"><input type="checkbox" data-id="sql1-1"><span>List completed orders in December 2025 using a half-open date range.</span></label>
+<label class="check"><input type="checkbox" data-id="sql1-2"><span>Count orders by status and channel and reconcile the sum with the orders table.</span></label>
+<label class="check"><input type="checkbox" data-id="sql1-3"><span>Return distinct customers who placed a completed order in December 2025.</span></label>
+<label class="check"><input type="checkbox" data-id="sql1-4"><span>Compare COUNT(*) and COUNT(customer_id) in the sessions table and explain the difference.</span></label>
+<label class="check"><input type="checkbox" data-id="sql1-5"><span>List the five customers with the most completed orders and define a stable tie-breaker.</span></label>
+<h3>Joins and financial reconciliation</h3>
+<label class="check"><input type="checkbox" data-id="sql2-1"><span>Join orders to customers and show completed orders by region, including customers with zero completed orders in a separate result.</span></label>
+<label class="check"><input type="checkbox" data-id="sql2-2"><span>Find customers who have never placed a completed order using NOT EXISTS.</span></label>
+<label class="check"><input type="checkbox" data-id="sql2-3"><span>Aggregate refunds to one row per order_item_id before joining to order lines.</span></label>
+<label class="check"><input type="checkbox" data-id="sql2-4"><span>Compute total gross sales, discounts, refunds and net sales for completed orders and compare with order_finance.</span></label>
+<label class="check"><input type="checkbox" data-id="sql2-5"><span>Compare order-line counts before and after joining products and report any unmatched product IDs.</span></label>
+<h3>Windows and time</h3>
+<label class="check"><input type="checkbox" data-id="sql3-1"><span>Rank products within category by completed line sales before refunds, keeping tied products at the same rank.</span></label>
+<label class="check"><input type="checkbox" data-id="sql3-2"><span>Return the latest completed order per customer using ROW_NUMBER and order_id as a tie-breaker.</span></label>
+<label class="check"><input type="checkbox" data-id="sql3-3"><span>Build a monthly completed-order summary and calculate prior month counts with LAG.</span></label>
+<label class="check"><input type="checkbox" data-id="sql3-4"><span>Create a daily date spine in PostgreSQL and fill absent order dates with zero for completed-order counts.</span></label>
+<label class="check"><input type="checkbox" data-id="sql3-5"><span>Calculate a seven-day trailing net-sales sum after converting order totals to one row per day.</span></label>
+<h3>Funnels and cohorts</h3>
+<label class="check"><input type="checkbox" data-id="sql4-1"><span>Calculate session-to-purchase and cart-reach rates by channel using the same denominator.</span></label>
+<label class="check"><input type="checkbox" data-id="sql4-2"><span>Calculate the purchase rate among sessions that reached the cart and explicitly label the denominator.</span></label>
+<label class="check"><input type="checkbox" data-id="sql4-3"><span>Compare sales performance for customers' first purchase month, using the first completed order.</span></label>
+<label class="check"><input type="checkbox" data-id="sql4-4"><span>Build a first-purchase cohort and count distinct repeat buyers in the following calendar month.</span></label>
+<label class="check"><input type="checkbox" data-id="sql4-5"><span>Compute experiment conversions and assignment counts by variant and compare conversion rates.</span></label>
+<h3>Business cases and checks</h3>
+<label class="check"><input type="checkbox" data-id="sql5-1"><span>Calculate average order value by channel using order_finance and explain why order grain matters.</span></label>
+<label class="check"><input type="checkbox" data-id="sql5-2"><span>Use the order_finance view to decompose a monthly net-sales change into order count and average order value.</span></label>
+<label class="check"><input type="checkbox" data-id="sql5-3"><span>Find order lines whose cumulative refunds exceed their paid line amount.</span></label>
+<label class="check"><input type="checkbox" data-id="sql5-4"><span>Identify customers whose orders occur before their signup date and explain the expected result.</span></label>
+<label class="check"><input type="checkbox" data-id="sql5-5"><span>Compute monthly net sales and estimated margin after recorded item cost and report incomplete months separately.</span></label>
+</section>
+<section id="project">
+<h2>23 · Portfolio project: Retail Pulse</h2>
+<p>A fictional retailer wants a repeatable weekly revenue and conversion scorecard. Explain where net sales moved, which channel or category drove the change, and what should be measured next.</p>
+<div class="flow">Synthetic orders and sessions <b>→</b> SQL reconciliation <b>→</b> Excel or pandas cross-check <b>→</b> Power BI or Tableau dashboard <b>→</b> decision memo</div>
+<h3>Dataset setup</h3>
+<p><a class="dataset-link" href="data-analyst-retail-pulse.sql" data-handbook-download download>Download the Retail Pulse SQL dataset</a>. Run the full script once in an empty PostgreSQL database. The seed also works in SQLite for basic exploration; examples using functions such as DATE_TRUNC use PostgreSQL syntax.</p>
+<p>The rows are generated for practice and contain no real customer data. All amounts are USD and the dates are reporting dates. To use Excel or pandas, export a table or view to CSV. With psql, the following commands save three reusable files in the current directory.</p>
+<pre><code class="language-sql">\copy orders TO 'orders.csv' CSV HEADER
+\copy order_items TO 'order_items.csv' CSV HEADER
+\copy (SELECT * FROM order_finance) TO 'order_finance.csv' CSV HEADER</code></pre>
+<div class="tablewrap"><table><thead><tr><th scope="col">Table or view</th><th scope="col">Grain and fields</th></tr></thead><tbody>
+<tr><td>customers</td><td>One customer per customer_id, with signup_date and region.</td></tr>
+<tr><td>products</td><td>One product per product_id, with category, product name and list price.</td></tr>
+<tr><td>orders</td><td>One order per order_id, with customer, date, channel and completed or canceled status.</td></tr>
+<tr><td>order_items</td><td>One order line per order_item_id, with quantity, unit price, unit cost and a whole-line discount.</td></tr>
+<tr><td>refunds</td><td>One refund event per refund_id, linked to a line. Some lines have more than one refund.</td></tr>
+<tr><td>sessions</td><td>One session per session_id, with channel, date, cart and purchase flags. Guests have no customer ID. This is a separate practice dataset from the order system.</td></tr>
+<tr><td>experiment_users</td><td>One assigned customer per row, with assignment date, control or test variant and a fixed-window conversion flag.</td></tr>
+<tr><td>order_finance</td><td>One completed order per row, with gross sales, line discounts, refunds, recorded item cost and net sales.</td></tr>
+</tbody></table></div>
+<h3>Metric dictionary</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Metric</th><th scope="col">Definition</th></tr></thead><tbody>
+<tr><td>Completed orders</td><td>Count unique completed order IDs over the selected order dates.</td></tr>
+<tr><td>Gross sales</td><td>Sum quantity times unit price on completed lines.</td></tr>
+<tr><td>Net sales</td><td>Gross sales less line discounts and all recorded line refunds. In order_finance the refunds are attributed to the original order date; analyze refund_date separately for cash timing.</td></tr>
+<tr><td>Average order value</td><td>Net sales divided by completed order count. Return blank or NULL when no orders qualify.</td></tr>
+<tr><td>Estimated item margin</td><td>Net sales less all recorded item cost for completed lines. The sample does not include tax, shipping or recovered inventory cost.</td></tr>
+<tr><td>Session conversion</td><td>Purchasing sessions divided by every eligible session. Keep session conversion separate from the order-count measure.</td></tr>
+</tbody></table></div>
+<h3>Control totals for the complete seed</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Expected result</th></tr></thead><tbody>
+<tr><td>Customers and orders</td><td>60 customers, 216 orders, 194 completed</td></tr>
+<tr><td>Order lines and refund events</td><td>420 lines, 57 refunds</td></tr>
+<tr><td>Gross sales</td><td>28603.80</td></tr>
+<tr><td>Discounts and refunds</td><td>806.45 discounts, 1536.71 refunds</td></tr>
+<tr><td>Net sales and estimated item margin</td><td>26260.64 net sales, 12382.64 estimated item margin</td></tr>
+<tr><td>Sessions and experiment assignments</td><td>420 sessions, 60 assigned customers</td></tr>
+</tbody></table></div>
+<h3>Implementation milestones</h3>
+<label class="check"><input type="checkbox" data-id="project-1"><span>Load the synthetic seed into an isolated database and record the grain and keys of each table.</span></label>
+<label class="check"><input type="checkbox" data-id="project-2"><span>Write a metric dictionary covering eligible orders, dates, discounts, refund timing and margin assumptions.</span></label>
+<label class="check"><input type="checkbox" data-id="project-3"><span>Validate identities, monetary ranges, date ordering and orphan records before building a report.</span></label>
+<label class="check"><input type="checkbox" data-id="project-4"><span>Review the order_finance view and reconcile gross sales, discounts, refunds, net sales and recorded cost.</span></label>
+<label class="check"><input type="checkbox" data-id="project-5"><span>Create a monthly and channel summary and investigate one noticeable change using relevant segments.</span></label>
+<label class="check"><input type="checkbox" data-id="project-6"><span>Calculate session conversion and show its denominator separately from completed-order counts.</span></label>
+<label class="check"><input type="checkbox" data-id="project-7"><span>Use the experiment data to compare assignment counts and conversion, then explain why the small practice sample is insufficient for a real rollout decision.</span></label>
+<label class="check"><input type="checkbox" data-id="project-8"><span>Build a Power BI or Tableau dashboard with a date filter, three clear KPIs, a trend chart and a category or channel breakdown.</span></label>
+<label class="check"><input type="checkbox" data-id="project-9"><span>Write a one-page decision memo with a supported finding, a limitation and a next step.</span></label>
+<label class="check"><input type="checkbox" data-id="project-10"><span>Publish a reproducible handoff with setup, SQL, validation results and dashboard screenshots. Label all sample data synthetic.</span></label>
+</section>
+<section id="schedule">
+<h2>24 · Study schedules</h2>
+<h3>21-day plan</h3>
+<p>Use this for a full preparation cycle. Pair the daily topic with a hands-on exercise, answer practice and a short written review.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Primary focus</th></tr></thead><tbody>
+<tr><td>1</td><td>Define a business question, metric dictionary and control totals. Inspect the practice dataset and its grains.</td></tr>
+<tr><td>2</td><td>Practice spreadsheet types, date parsing, formulas and duplicate checks. Build a clean inputs sheet.</td></tr>
+<tr><td>3</td><td>Use lookup formulas, conditional aggregation and a pivot, then reconcile a monthly total.</td></tr>
+<tr><td>4</td><td>Practice SQL selection, dates, NULL handling and grouping on orders and sessions.</td></tr>
+<tr><td>5</td><td>Practice joins, anti-joins and key checks. Find buyers and customers with zero completed orders.</td></tr>
+<tr><td>6</td><td>Build a refunds pre-aggregation and validate gross sales, discounts, refunds and net sales.</td></tr>
+<tr><td>7</td><td>Use window functions for ranking and last order per customer. Explain tie handling aloud.</td></tr>
+<tr><td>8</td><td>Build a date spine, trailing measure and month-over-month summary. Review missing dates and partial months.</td></tr>
+<tr><td>9</td><td>Design a star schema and explicitly document fact grain, relationships and additive measures.</td></tr>
+<tr><td>10</td><td>Practice Python collections, functions, exceptions and CSV input. Export the sample tables.</td></tr>
+<tr><td>11</td><td>Use pandas filtering, merges, grouping and reshaping, then reconcile pandas totals with SQL.</td></tr>
+<tr><td>12</td><td>Perform data quality checks, EDA and an error investigation on a deliberately altered copy.</td></tr>
+<tr><td>13</td><td>Practice descriptive statistics, sampling bias, weighted rates and mix effects.</td></tr>
+<tr><td>14</td><td>Design and evaluate an A/B scenario. Check assignments, conversion, uncertainty and guardrails.</td></tr>
+<tr><td>15</td><td>Define funnel, retention and cohorts with explicit units, observation windows and segment weights.</td></tr>
+<tr><td>16</td><td>Choose charts for trends, comparisons and distributions. Write and review a data-story draft.</td></tr>
+<tr><td>17</td><td>Build a Power BI model with Power Query, a calendar, relationships and DAX measures.</td></tr>
+<tr><td>18</td><td>Build a Tableau view or a comparable dashboard and verify filters, drill-downs and accessibility.</td></tr>
+<tr><td>19</td><td>Practice forecast baselines, metric lineage and pipeline tests. Document privacy and sharing checks.</td></tr>
+<tr><td>20</td><td>Finish the Retail Pulse project with validated totals, a dashboard, a metric dictionary and a memo.</td></tr>
+<tr><td>21</td><td>Run a timed mock interview, revisit missed SQL cases and rehearse your project and behavioral examples.</td></tr>
+</tbody></table></div>
+<h3>Emergency 7-day plan</h3>
+<p>Focus on useful fundamentals and finish one validated project. Re-rank topics against the role description.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Primary focus</th></tr></thead><tbody>
+<tr><td>1</td><td>Define the case, review Excel formulas and pivots, and write a metric dictionary.</td></tr>
+<tr><td>2</td><td>Practice SQL filtering, NULLs, aggregation, joins and net-sales reconciliation.</td></tr>
+<tr><td>3</td><td>Practice windows, dates, latest records, ranking and ratio validation.</td></tr>
+<tr><td>4</td><td>Build pandas merge and groupby summaries. Validate source quality and investigate a discrepancy.</td></tr>
+<tr><td>5</td><td>Review descriptive statistics, A/B tests, funnel metrics and cohort retention.</td></tr>
+<tr><td>6</td><td>Build one Power BI or Tableau dashboard, reconcile filters and write a short stakeholder memo.</td></tr>
+<tr><td>7</td><td>Walk through your project, complete a timed SQL and business case, and practice behavioral answers.</td></tr>
+</tbody></table></div>
+<h3>Daily routine</h3>
+<p>Start by recalling a prior mistake. Study one concept, solve one SQL or analysis task with validation, explain one answer aloud, and note a concrete next step for the project.</p>
+</section>
+<section id="mock">
+<h2>25 · Mock interview and final review</h2>
+<p>Use this original 75-minute practice session and explain your assumptions out loud.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Duration</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>10 min</td><td>Walk through Retail Pulse from metric definition to validated dashboard.</td></tr>
+<tr><td>20 min</td><td>Solve one SQL join or window problem and validate grain and edge cases.</td></tr>
+<tr><td>10 min</td><td>Clean a spreadsheet extract or compare a pivot and control total.</td></tr>
+<tr><td>10 min</td><td>Interpret an A/B or cohort result and explain uncertainty.</td></tr>
+<tr><td>15 min</td><td>Work through a dashboard or sales-drop case. End with a recommendation.</td></tr>
+<tr><td>10 min</td><td>Answer a behavioral question, then review correctness, communication and the weakest topic.</td></tr>
+</tbody></table></div>
+<h3>Final readiness checklist</h3>
+<label class="check"><input type="checkbox" data-id="ready-1"><span>I can define the grain, numerator, denominator, time range and exclusions for a KPI.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-2"><span>I can resolve a spreadsheet lookup issue and reconcile a PivotTable total.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-3"><span>I can explain NULL, COUNT, WHERE and HAVING with a small dataset.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-4"><span>I can detect fanout and pre-aggregate refunds before joining.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-5"><span>I can use window functions for latest records, ranking and period comparisons.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-6"><span>I can validate a pandas merge and explain why a group average can mislead.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-7"><span>I can investigate missing records, outliers and duplicate keys without blindly deleting data.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-8"><span>I can explain an experiment's interval, guardrails and sample-ratio mismatch.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-9"><span>I can build a readable dashboard and validate its totals under filters.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-10"><span>I can discuss why correlation alone does not establish a causal effect.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-11"><span>I can reproduce every published project number from my inputs and queries.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-12"><span>I can explain one real trade-off, one limitation and one next step in my project.</span></label>
+</section>
+<p class="muted"><a href="#overview">Back to overview</a></p>
+</main>
+<script>
+(() => {
+  const key = "data-analyst-handbook-v1";
+  const boxes = [...document.querySelectorAll('input[type="checkbox"][data-id]')];
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {
+    // Progress remains usable for the current session.
+  }
+
+  function updateProgress() {
+    const count = boxes.filter((box) => box.checked).length;
+    const percent = Math.round(count / boxes.length * 100);
+    document.querySelector("#percent").textContent = percent + "%";
+    document.querySelector("#bar").style.width = percent + "%";
+    document.querySelector(".progress").setAttribute("aria-valuenow", percent);
+    document.querySelector("#count").textContent = count + " of " + boxes.length + " checklist items complete";
+  }
+
+  function saveProgress() {
+    const state = Object.fromEntries(boxes.filter((box) => box.checked).map((box) => [box.dataset.id, true]));
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // Browsers can disable or exhaust local storage.
+    }
+    updateProgress();
+  }
+
+  for (const box of boxes) {
+    box.checked = saved[box.dataset.id] === true;
+    box.addEventListener("change", saveProgress);
+  }
+  updateProgress();
+
+  document.querySelector("#reset").addEventListener("click", () => {
+    if (!window.confirm("Clear saved Data Analyst checklist progress?")) return;
+    for (const box of boxes) box.checked = false;
+    saveProgress();
+  });
+  document.querySelector("#print").addEventListener("click", () => window.print());
+
+  const search = document.querySelector("#search");
+  const priority = document.querySelector("#priority");
+  const modules = [...document.querySelectorAll("section.module")];
+  function filter() {
+    const term = search.value.toLowerCase().trim();
+    let visible = 0;
+    for (const module of modules) {
+      const matches = (!term || module.textContent.toLowerCase().includes(term))
+        && (!priority.value || module.dataset.priority === priority.value);
+      module.classList.toggle("hidden", !matches);
+      if (matches) visible++;
+    }
+    document.querySelector("#results").textContent = visible + " of " + modules.length + " syllabus modules shown";
+  }
+  search.addEventListener("input", filter);
+  priority.addEventListener("change", filter);
+  filter();
+
+  const days = document.querySelector("#days");
+  const hours = document.querySelector("#hours");
+  function renderAllocation() {
+    const total = Math.max(0, days.valueAsNumber || 0) * Math.max(0, hours.valueAsNumber || 0);
+    document.querySelector("#totalhours").textContent = total.toFixed(1);
+    for (const cell of document.querySelectorAll("[data-share]")) {
+      cell.textContent = (total * Number(cell.dataset.share) / 100).toFixed(1);
+    }
+  }
+  days.addEventListener("input", renderAllocation);
+  hours.addEventListener("input", renderAllocation);
+  renderAllocation();
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@ StudyDesk is a learning workspace for software engineering and AI engineering, b
 
 Open Handbooks from the StudyDesk sidebar. The AI Engineer and AI Full Stack Engineer handbooks retain their supplied HTML, including the study plans, exercises, checklist and hours calculator. The Java Software Engineer handbook adapts the Java, DSA and SQL practice into a general backend interview guide with Spring Boot, a transactional inventory project and Java-focused 21-day and 7-day plans.
 
+The Data Analyst handbook covers Excel, SQL, Python and pandas, statistics, experimentation, Power BI, Tableau and business metrics. Its 21-day and 7-day roadmaps link to the Data Analysis track. The Retail Pulse project includes a downloadable synthetic SQL dataset and reconciliation totals.
+
 At the end of each numbered chapter, open **Prompt for GPT or Claude** to copy an English tutoring prompt for that chapter.
 
 Checklist progress is saved per handbook in the browser. Use Open full page for a standalone view or the handbook’s Print / Save PDF button for a printable copy.

@@ -1,8 +1,9 @@
 ﻿export const SOFTWARE_TRACK = 'Software Engineering'
 export const AI_TRACK = 'AI Engineering'
+export const DATA_ANALYSIS_TRACK = 'Data Analysis'
 export const GENERAL_TRACK = 'General'
 
-export const LEARNING_TRACKS = [SOFTWARE_TRACK, AI_TRACK]
+export const LEARNING_TRACKS = [SOFTWARE_TRACK, AI_TRACK, DATA_ANALYSIS_TRACK]
 export const TRACKS = [...LEARNING_TRACKS, GENERAL_TRACK]
 
 export function normalizeTrack(value) {

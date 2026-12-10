@@ -474,7 +474,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .handbook-shelf-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
 .handbook-shelf-heading h2 { font: 400 35px/1 var(--serif); }
 .home-shelf { margin-bottom: 24px; padding-top: 15px; border-top: 1px solid var(--line-strong); }
-.handbook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.handbook-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .handbook-card {
   --cover: #2d4257;
   --cover-paper: #fbf1dd;
@@ -489,6 +489,7 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 }
 .handbook-card[data-book="ai-full-stack-engineer"] { --cover: #753f35; }
 .handbook-card[data-book="java-software-engineer"] { --cover: #394b47; }
+.handbook-card[data-book="data-analyst"] { --cover: #4b465f; }
 .handbook-cover {
   display: flex;
   flex-direction: column;
@@ -628,6 +629,9 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .about-post-meta time { align-self: start; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .about-post p { margin-top: 9px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+@media (min-width: 1220px) {
+  .handbook-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1200px) {
   .about-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

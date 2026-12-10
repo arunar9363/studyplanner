@@ -1,4 +1,4 @@
-﻿import { AI_TRACK, SOFTWARE_TRACK } from './tracks'
+﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from './tracks'
 
 export const practice = {
   [SOFTWARE_TRACK]: {
@@ -122,6 +122,68 @@ export const practice = {
         options: ['Only the size of the vector index', 'Only the number of generated tokens', 'Whether each cited passage supports the answer', 'Only how many citations the answer includes'],
         answerIndex: 2,
         explanation: 'Check whether each passage supports the claim it cites. The number of citations alone does not tell you whether they provide evidence.',
+      },
+    ],
+  },
+  [DATA_ANALYSIS_TRACK]: {
+    'SQL and joins': [
+      {
+        question: 'What should you do before joining multiple refund events to order lines for a sales total?',
+        options: ['Use DISTINCT on total sales', 'Aggregate refunds to the order-line key', 'Join only the largest refund', 'Replace missing refunds before joining keys'],
+        answerIndex: 1,
+        explanation: 'Aggregate refunds to one row per order line. This retains all refund amounts without multiplying the value of an order line.',
+      },
+      {
+        question: 'Which SQL operation keeps individual rows while adding each row’s group average?',
+        options: ['GROUP BY', 'UNION', 'A window function', 'LIMIT'],
+        answerIndex: 2,
+        explanation: 'A window function such as AVG(amount) OVER (PARTITION BY channel) adds the channel mean to every row, without collapsing rows.',
+      },
+      {
+        question: 'Which filter keeps channels with at least ten completed orders after grouping?',
+        options: ['HAVING COUNT(*) >= 10', 'WHERE COUNT(*) >= 10', 'ORDER BY COUNT(*)', 'LIMIT 10'],
+        answerIndex: 0,
+        explanation: 'HAVING filters aggregate groups. Filter to completed orders before grouping if the source also contains canceled orders.',
+      },
+    ],
+    'Cleaning and reconciliation': [
+      {
+        question: 'What does a pandas merge with validate="many_to_one" check?',
+        options: ['No rows are missing', 'Each left key matches at least one row', 'Every row has identical dtypes', 'Right-side merge keys are unique'],
+        answerIndex: 3,
+        explanation: 'many_to_one requires unique keys on the right side for the selected merge columns. Check unmatched rows separately.',
+      },
+      {
+        question: 'A pivot shows Count instead of Sum for sales. What should you check first?',
+        options: ['The workbook filename', 'Whether sales values are stored as text', 'Whether the chart has a legend', 'The row height'],
+        answerIndex: 1,
+        explanation: 'Correct mixed or text types in the source and refresh the pivot. Verify the value field now uses the intended sum.',
+      },
+      {
+        question: 'What is the best immediate check after a one-to-many join unexpectedly changes revenue?',
+        options: ['Compare row counts, line IDs and value totals before and after the join', 'Round the sales total', 'Reorder the columns', 'Remove all rows with duplicates'],
+        answerIndex: 0,
+        explanation: 'Compare the result at the expected grain. Inspect which IDs repeated and whether those repeated rows represent legitimate observations or join fanout.',
+      },
+    ],
+    'Metrics and experiments': [
+      {
+        question: 'How should you combine conversion rates for two channels with different session counts?',
+        options: ['Take the midpoint', 'Take the higher rate', 'Divide total purchasing sessions by total eligible sessions', 'Add both rates'],
+        answerIndex: 2,
+        explanation: 'Sum the numerators and denominators separately. An unweighted average assumes the channels contribute equally.',
+      },
+      {
+        question: 'Which quantity describes the size of an experiment’s estimated effect?',
+        options: ['Number of reports built', 'Size of the estimated difference with a confidence interval', 'The p-value by itself', 'The dashboard’s chart color'],
+        answerIndex: 1,
+        explanation: 'Report the estimated effect and its uncertainty. A p-value alone does not show whether the change is large enough to matter.',
+      },
+      {
+        question: 'What is a useful first step when a dashboard’s KPI suddenly drops?',
+        options: ['Check freshness, row volume and metric definitions', 'Remove the latest period', 'Declare a business cause immediately', 'Change the y-axis'],
+        answerIndex: 0,
+        explanation: 'Check whether data collection or definitions changed before investigating real shifts in behavior. Then decompose the KPI by time and segment.',
       },
     ],
   },

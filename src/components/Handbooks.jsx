@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
 import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url'
 import readerStyles from '../handbook-reader.css?raw'
-import { fetchHandbook, HANDBOOKS } from '../lib/handbooks'
+import { fetchHandbook, HANDBOOKS, handbookAssetPath } from '../lib/handbooks'
 import { getReadingPath, markReadingAnchors, restoreReadingPosition } from '../lib/handbookPosition'
 import { addHandbookPrompts } from '../lib/handbookPrompts'
 import { PageHeading } from './ui'
@@ -70,6 +70,10 @@ function buildReader(source, theme, book) {
   const font = new URL(serifFont, window.location.href).href
   style.textContent = '@font-face{font-family:Instrument Serif;src:url("' + font + '") format("woff2");font-display:swap}' + readerStyles.trimStart()
   document.head.append(style)
+
+  for (const link of document.querySelectorAll('a[data-handbook-download]')) {
+    link.href = new URL(handbookAssetPath(link.getAttribute('href')), window.location.href).href
+  }
 
   const details = document.createElement('details')
   details.className = 'chapter-outline'

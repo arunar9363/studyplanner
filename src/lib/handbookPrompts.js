@@ -84,10 +84,39 @@ const javaSoftwareEngineer = {
   mock: "Run the handbook's 75-minute Java mock interview. Cover my project, Java and concurrency, coding, SQL, Spring or JPA, debugging, delivery, and behavioral questions. Wait for each answer before moving on. Evaluate my code, correctness, and trade-offs, then suggest two topics to revisit with short exercises.",
 }
 
+const dataAnalyst = {
+  s1: 'Use a retailer asking why sales fell. Help me define the decision owner, result grain, baseline, eligibility rules and which evidence would change the recommendation.',
+  s2: 'Use a small orders table to teach exact-match lookups, SUMIFS, duplicate checks and a PivotTable. Ask me to reconcile the pivot total against an independent calculation.',
+  s3: 'Walk me through a SQL report of completed orders by channel. Make me explain NULL handling, stable ordering, conditional counts and the start and end dates.',
+  s4: 'Give me a few orders, lines and refund events. Ask me to spot fanout, pre-aggregate refunds and verify gross and net sales manually.',
+  s5: 'Give me a latest-order, month-over-month or top-N problem. Ask me to define ties and missing dates and choose a suitable window function before showing the answer.',
+  s6: 'Review a retail star schema. Ask me to state fact grain, key cardinality, date filters, handling of historical changes and an aggregation rule for inventory.',
+  s7: 'Build a small Python script that reads orders from CSV, counts status or channel values and handles malformed inputs. Explain money types and reproducibility.',
+  s8: 'Guide me through a pandas analysis of orders and items. Check dtypes and key uniqueness, validate a merge, regroup or reshape data and reconcile the result.',
+  s9: 'Give me a sales quality incident with suspected late records, duplicates or invalid refunds. Ask me to design tests and explain how I would communicate impact and verify a fix.',
+  s10: 'Use a skewed order-value example and two unequal channels. Ask me to pick summaries, calculate a pooled rate and discuss sampling bias or confounding.',
+  s11: 'Design a checkout experiment with eligibility, randomization unit, primary metric, guardrails and a stopping rule. Ask me to interpret lift, uncertainty and a sample ratio mismatch.',
+  s12: 'Give me an ambiguous chart request and ask me to select and defend a chart, accessible labels and a one-sentence takeaway. Ask how I would validate the comparison.',
+  s13: 'Review a Power BI retail model. Ask me to compare Power Query and DAX, design a date relationship, write net sales and order value measures and validate filters and row-level security.',
+  s14: 'Give me a Tableau top-N or denominator question. Ask me to explain FIXED level of detail, context filters, mark grain and how I would test the dashboard behavior.',
+  s15: 'Ask me to define a purchase funnel or repeat-buyer cohort. Require the eligibility, event order, time window and handling of incomplete observation periods.',
+  s16: 'Give me a business case involving revenue, margin or monthly forecasting. Ask me to separate volume and mix, choose a baseline and explain how to validate it.',
+  s17: 'Review a source-to-report pipeline. Ask me to design staging, versioned models, data tests, a late-data policy and a safe backfill.',
+  s18: 'Role-play a stakeholder asking for identifiable data or a causal conclusion. Ask me to propose a safe aggregate, state what the evidence supports and agree on next steps.',
+  s19: 'Coach me through the Retail Pulse project. Ask which milestone I am on and ask for the grain, metric dictionary, source totals and one recommendation I can support with evidence.',
+  s20: 'Run an entry-level Data Analyst interview segment using a SQL problem, an ambiguous metric question and a real behavioral example. Give specific feedback on correctness, evidence and clarity.',
+  coding: 'Ask me to choose one hands-on exercise from the handbook. Give me an input contract and success checks, then wait for my attempt before giving feedback.',
+  sqlpractice: 'Ask me to pick a Retail Pulse SQL exercise. Use the documented table schema, confirm the result grain and edge cases, then wait for my query and help me verify the output.',
+  project: 'Help me finish the Retail Pulse portfolio project. Ask which deliverable I have, verify the dataset and metric contract, and give me one next milestone with a reconciliation check.',
+  schedule: 'Ask whether I am following the 21-day or 7-day plan and how much time I have. Use that day from the handbook to plan concept study, a validation task and spoken interview practice.',
+  mock: 'Run the 75-minute Data Analyst mock interview from the handbook. Include a project walkthrough, a SQL task, spreadsheet or dashboard validation, an experiment or cohort case and a behavioral question. Ask one at a time and summarize the highest-priority improvements.',
+}
+
 const notesByBook = {
   'ai-engineer': aiEngineer,
   'ai-full-stack-engineer': aiFullStackEngineer,
   'java-software-engineer': javaSoftwareEngineer,
+  'data-analyst': dataAnalyst,
 }
 
 function makeTutorPrompt(book, title, instruction, isModule) {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, FileText, Layers, ListChecks, RotateCcw } from 'lucide-react'
 import { PageHeading, TrackPicker } from './ui'
 import { practice } from '../lib/practice'
-import { AI_TRACK, SOFTWARE_TRACK } from '../lib/tracks'
+import { AI_TRACK, DATA_ANALYSIS_TRACK, SOFTWARE_TRACK } from '../lib/tracks'
 import { requestStudy } from '../services/studyApi'
 
 const StudyResponse = lazy(() => import('./StudyResponse'))
@@ -26,6 +26,12 @@ const examples = {
     cards: 'E.g. Embeddings and semantic search',
     doubt: 'E.g. How can I tell whether retrieval is causing incorrect answers?',
     notes: 'Paste your experiment notes, evaluation results, or model design notes.',
+  },
+  [DATA_ANALYSIS_TRACK]: {
+    quiz: 'E.g. SQL window functions and ranking',
+    cards: 'E.g. Data quality and reconciliation',
+    doubt: 'E.g. How do I check whether a join inflated sales totals?',
+    notes: 'Paste your metric definitions, analysis notes, or experiment results.',
   },
 }
 

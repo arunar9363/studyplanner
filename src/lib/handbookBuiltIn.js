@@ -1,6 +1,7 @@
 import aiEngineer from './handbook-ai-engineer.json' with { type: 'json' }
 import fullStack from './handbook-ai-full-stack-engineer.json' with { type: 'json' }
 import javaEngineer from './handbook-java-software-engineer.json' with { type: 'json' }
+import dataAnalyst from './handbook-data-analyst.json' with { type: 'json' }
 import { TUTOR_CODE_EXAMPLE_META } from './handbookTutor.js'
 
 const handbookContent = new Map([
@@ -19,6 +20,7 @@ const handbookContent = new Map([
     s20: aiEngineer.s20,
   }],
   ['Java Software Engineer', javaEngineer],
+  ['Data Analyst', dataAnalyst],
 ])
 
 const javascriptAnswers = new Map([

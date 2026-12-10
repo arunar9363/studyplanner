@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Markdown from 'react-markdown'
 import { getBuiltInHandbookReply } from '../src/lib/handbookBuiltIn.js'
+import { HANDBOOKS } from '../src/lib/handbooks.js'
+import { DATA_ANALYSIS_TRACK, normalizeLearningTrack } from '../src/lib/tracks.js'
 import { createStudyHandler } from './studyAssistant.js'
 
-const books = {
-  'ai-engineer': 'AI Engineer',
-  'ai-full-stack-engineer': 'AI Full Stack Engineer',
-  'java-software-engineer': 'Java Software Engineer',
-}
+const books = Object.fromEntries(HANDBOOKS.map(({ id, title }) => [id, title]))
 
 function htmlText(html) {
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -90,4 +89,53 @@ test('follow-up doubts still use Groq with the prepared lesson in chat history',
   })
   assert.deepEqual(followUp, { status: 200, data: { result: 'Here is another example.' } })
   assert.equal(askGroq.mock.callCount(), 1)
+})
+
+test('Data Analyst publishes both roadmaps and every item in its preparation checklist', async () => {
+  const book = HANDBOOKS.find(({ id }) => id === 'data-analyst')
+  assert.equal(book.track, DATA_ANALYSIS_TRACK)
+  assert.equal(normalizeLearningTrack(book.track), book.track)
+  const html = await readFile(new URL('../public/handbooks/data-analyst.html', import.meta.url), 'utf8')
+  const ids = Array.from(html.matchAll(/<input type="checkbox" data-id="([^"]+)"/g), ([, id]) => id)
+  assert.equal(ids.length, book.checks)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.equal(ids.filter((id) => id.startsWith('practice')).length, 50)
+  assert.equal(ids.filter((id) => id.startsWith('sql')).length, 25)
+
+  for (const [title, count] of [['21-day plan', 21], ['Emergency 7-day plan', 7]]) {
+    const table = html.match(new RegExp(`<h3>${title}</h3>\\s*<p>[^<]+</p>\\s*<div class="tablewrap">([\\s\\S]+?)</div>`))[1]
+    const days = Array.from(table.matchAll(/<tr><td>(\d+)<\/td><td>[^<]+<\/td><\/tr>/g), ([, day]) => Number(day))
+    assert.deepEqual(days, Array.from({ length: count }, (_, index) => index + 1))
+  }
+  assert.match(html, /<h3>Daily routine<\/h3>\s*<p>[^<]+<\/p>/)
+  assert.match(html, /href="data-analyst-retail-pulse\.sql" data-handbook-download download/)
+})
+
+test('Retail Pulse seed loads and reconciles to the handbook controls', async () => {
+  const sql = await readFile(new URL('../public/handbooks/data-analyst-retail-pulse.sql', import.meta.url), 'utf8')
+  const dataQuality = (await publishedChapters('data-analyst')).find(({ title }) => title.startsWith('09 ·'))
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec(sql)
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+    const totals = db.prepare(`
+      SELECT COUNT(*) AS orders, COUNT(DISTINCT order_id) AS distinct_orders,
+             ROUND(SUM(gross_sales), 2) AS gross_sales,
+             ROUND(SUM(discount_amount), 2) AS discounts,
+             ROUND(SUM(refunded), 2) AS refunds,
+             ROUND(SUM(net_sales), 2) AS sales,
+             ROUND(SUM(net_sales - recorded_item_cost), 2) AS margin
+      FROM order_finance
+    `).get()
+    assert.deepEqual({ ...totals }, {
+      orders: 194, distinct_orders: 194, gross_sales: 28603.80, discounts: 806.45,
+      refunds: 1536.71, sales: 26260.64, margin: 12382.64,
+    })
+    const invalidRefunds = db.prepare(dataQuality.reference).all()
+    assert.deepEqual(invalidRefunds, [])
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM sessions').get().count, 420)
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM experiment_users').get().count, 60)
+  } finally {
+    db.close()
+  }
 })
