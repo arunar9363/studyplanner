@@ -7,7 +7,12 @@ import { createFeedbackHandler } from './server/feedback.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['GROQ_', 'MONGODB_'])
-  const handler = createStudyHandler({ apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL })
+  const handler = createStudyHandler({
+    apiKey: env.GROQ_API_KEY,
+    apiKey2: env.GROQ_API_KEY_2,
+    apiKey3: env.GROQ_API_KEY_3,
+    model: env.GROQ_MODEL,
+  })
   const onRender = process.env.RENDER === 'true'
   const store = createProgressStore({
     mongoUri: env.MONGODB_URI,

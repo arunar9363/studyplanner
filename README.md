@@ -39,12 +39,14 @@ Create a key in the [Groq console](https://console.groq.com/keys). In the projec
 GROQ_API_KEY=your_groq_key
 ```
 
+You can also set `GROQ_API_KEY_2` and `GROQ_API_KEY_3` for backup credentials from projects in your Groq organization. StudyDesk tries the configured keys in order and skips rate-limited keys until their retry time. Groq's organization-wide quota still applies. [Groq project rate limits](https://console.groq.com/docs/projects#rate-limit-management)
+
 Restart the dev server. StudyDesk uses `openai/gpt-oss-20b` by default. Set `GROQ_MODEL` to a [Groq model with strict structured outputs](https://console.groq.com/docs/structured-outputs#models-with-strict-mode-strict-true) if you prefer another.
 
 Use Study tools for topic-specific quizzes, flashcards, explanations, and notes summaries tailored to your selected engineering track. You can also request feedback on a saved journal entry. Only submitted text is sent to Groq.
 
 In each numbered handbook chapter, **See explanations for these topics** and **See interview answers** open the same chapter tutor. You can ask follow-ups in its chat. Tutor requests send Groq the chapter material and recent messages.
 
-Vercel serves the production endpoint from `api/study.js`. Add `GROQ_API_KEY` to the server environment for a private deployment. Anyone with access to an enabled endpoint can consume its Groq quota. Static hosting can serve the planner and built-in practice from `dist`.
+On Render or Vercel, set the primary and any backup keys in the service's server environment. Vercel serves the endpoint from `api/study.js`. Anyone with access to an enabled endpoint can consume its Groq quota. Static hosting can serve the planner and built-in practice from `dist`.
 
 If the old hardcoded Gemini key is still active, revoke it in Google AI Studio.

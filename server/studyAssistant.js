@@ -79,8 +79,12 @@ function readCollection(text, mode) {
   return items
 }
 
-function send(response, status, body) {
-  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+function send(response, status, body, retryAfter) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...(retryAfter && { 'Retry-After': retryAfter }),
+  })
   response.end(JSON.stringify(body))
 }
 
@@ -101,7 +105,15 @@ async function requestData(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 
-export function createStudyHandler({ apiKey, model }) {
+function retryDelayMs(response) {
+  const header = response.headers.get('retry-after')
+  const seconds = Number(header)
+  return (header && Number.isFinite(seconds) && seconds >= 0 ? Math.max(1, seconds) : 15) * 1000
+}
+
+export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
+  const keys = [...new Set([apiKey, apiKey2, apiKey3].map((key) => key?.trim()).filter(Boolean))]
+  const credentials = keys.map((key) => ({ key, retryAt: 0 }))
   const modelId = model?.trim() || 'openai/gpt-oss-20b'
   return async function study(request, response) {
     if (request.method !== 'POST') {
@@ -114,7 +126,7 @@ export function createStudyHandler({ apiKey, model }) {
     if (!(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
       return send(response, 415, { error: 'Send a JSON request.' })
     }
-    if (!apiKey?.trim()) return send(response, 503, { error: 'Add GROQ_API_KEY to the server environment to use AI study tools. Built-in practice is available.' })
+    if (!credentials.length) return send(response, 503, { error: 'Add GROQ_API_KEY to the server environment to use AI study tools. Built-in practice is available.' })
 
     let input
     try {
@@ -137,7 +149,36 @@ export function createStudyHandler({ apiKey, model }) {
     const timeout = 25_000
     const deadline = Date.now() + timeout
     const signal = AbortSignal.timeout(timeout)
+    const rejectedKeys = new Set()
     let rateLimitRetried = false
+
+    async function requestGroq(body) {
+      for (const credential of credentials) {
+        signal.throwIfAborted()
+        if (rejectedKeys.has(credential) || credential.retryAt > Date.now()) continue
+
+        const result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + credential.key },
+          body,
+          signal,
+        })
+        if (result.status === 429) {
+          credential.retryAt = Math.max(credential.retryAt, Date.now() + retryDelayMs(result))
+        } else if (result.status === 401 || result.status === 403) {
+          rejectedKeys.add(credential)
+        } else {
+          return result
+        }
+        await result.body?.cancel().catch(() => {})
+      }
+
+      signal.throwIfAborted()
+      const retryAt = Math.min(...credentials.filter((key) => !rejectedKeys.has(key)).map((key) => key.retryAt))
+      if (retryAt === Infinity) return new Response(null, { status: 401 })
+      const retryAfter = Math.max(1, Math.ceil((retryAt - Date.now()) / 1000))
+      return new Response(null, { status: 429, headers: { 'Retry-After': retryAfter } })
+    }
 
     async function complete({
       messages, tokens = 4096, schema, attempts = schema && tutor?.batches ? 1 : schema || tutor ? 2 : 1,
@@ -161,12 +202,7 @@ export function createStudyHandler({ apiKey, model }) {
 
         let result
         try {
-          result = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.trim() },
-            body: JSON.stringify(payload),
-            signal,
-          })
+          result = await requestGroq(JSON.stringify(payload))
         } catch {
           if (signal.aborted) break
           return { status: 502, error: 'Groq could not be reached. Please try again.' }
@@ -176,16 +212,13 @@ export function createStudyHandler({ apiKey, model }) {
           if (result.status === 429) {
             const retryAfter = Number(result.headers.get('retry-after'))
             const retryDelay = retryAfter * 1000
-            if (tutor && !rateLimitRetried && retryDelay > 0 && retryDelay <= 10_000 && Date.now() + retryDelay + 4000 < deadline) {
+            if (tutor && !rateLimitRetried && retryDelay <= 10_000 && Date.now() + retryDelay + 4000 < deadline) {
               rateLimitRetried = true
               await wait(retryDelay, undefined, { signal }).catch(() => {})
               attempt--
               continue
             }
-            const delayMessage = tutor && Number.isFinite(retryAfter) && retryAfter > 0
-              ? ' Try again in ' + Math.ceil(retryAfter) + ' seconds.'
-              : ' Wait a moment and try again.'
-            return { status: 429, error: 'Groq is at its usage limit.' + delayMessage }
+            return { status: 429, retryAfter, error: 'AI study tools are busy. Try again in ' + retryAfter + ' seconds.' }
           }
           if (result.status === 400 && schema) {
             const body = await result.json().catch(() => null)
@@ -227,24 +260,24 @@ export function createStudyHandler({ apiKey, model }) {
             sections.push(part.result)
             continue
           }
-          if (!part.incomplete) return send(response, part.status, { error: part.error })
+          if (!part.incomplete) return send(response, part.status, { error: part.error }, part.retryAfter)
         }
 
         for (const section of batch.sections) {
-          const { status, result, error } = await complete(
+          const { status, result, error, retryAfter } = await complete(
             prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer, tutor.action),
           )
-          if (status !== 200) return send(response, status, { error })
+          if (status !== 200) return send(response, status, { error }, retryAfter)
           sections.push(result)
         }
       }
       return send(response, 200, { result: sections.join('\n\n') })
     }
 
-    const { status, result, error } = await complete(
+    const { status, result, error, retryAfter } = await complete(
       tutor ?? { messages: [{ role: 'user', content: text.trim() }], schema: config.schema },
       (answer) => config.schema ? readCollection(answer, mode) : answer.trim(),
     )
-    return send(response, status, status === 200 ? { result } : { error })
+    return send(response, status, status === 200 ? { result } : { error }, retryAfter)
   }
 }
