@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Users } from 'lucide-react'
 import { createProgressProfile, generateShareKey, loadFriendProgress, openProgressProfile } from '../lib/progress'
 import { NEW_SHARE_KEY_LENGTH, NEW_SHARE_KEY_PATTERN, SHARE_KEY_PATTERN } from '../lib/shareKey'
+import { currentOrigin, transferPath } from '../lib/siteOrigins'
 import { formatMinutes } from '../lib/study'
 
 const metrics = [
@@ -61,6 +62,9 @@ export function ProgressProfileSetup({ name, summary, revision, onSave }) {
             changeKey('')
           }}>{opening ? 'Create a new profile' : 'Open an existing profile'}</button>
         </form>
+        {window.location.origin === currentOrigin && (
+          <a className="text-button" href={transferPath}>Restore data from the previous StudyDesk URL</a>
+        )}
       </section>
     </main>
   )

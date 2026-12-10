@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { FEEDBACK_CATEGORIES, FEEDBACK_FEED_LIMIT, FEEDBACK_LIMIT } from '../src/lib/feedback.js'
 import { isShareKey } from '../src/lib/shareKey.js'
+import { currentOrigin } from '../src/lib/siteOrigins.js'
 
 const requestIdPattern = /^[a-z0-9-]{8,64}$/
 
@@ -52,7 +53,7 @@ export function createFeedbackHandler(store, { behindProxy = false } = {}) {
         response.setHeader('Allow', 'GET, POST')
         return reply(response, 405, { error: 'Method not allowed.' })
       }
-      if (request.headers['sec-fetch-site'] === 'cross-site') {
+      if (request.headers['sec-fetch-site'] === 'cross-site' && request.headers.origin !== currentOrigin) {
         return reply(response, 403, { error: 'Open StudyDesk to post feedback.' })
       }
       if (!(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {

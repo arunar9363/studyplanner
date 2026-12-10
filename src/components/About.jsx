@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ChartNoAxesCombined, CircleCheck, CodeXml, Heart, Layers, Lightbulb, MessageSquarePlus, Send, SlidersHorizontal, Wrench } from 'lucide-react'
 import { FEEDBACK_CATEGORIES, FEEDBACK_FEED_LIMIT, FEEDBACK_LIMIT } from '../lib/feedback'
+import { studyApiUrl } from '../lib/siteOrigins'
 import { makeId } from '../lib/study'
 import { PageHeading } from './ui'
 
@@ -26,7 +27,7 @@ const buildSteps = [
 ]
 
 async function requestFeedback(signal, payload) {
-  const response = await fetch('/api/feedback', {
+  const response = await fetch(studyApiUrl('/api/feedback'), {
     ...(payload && {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

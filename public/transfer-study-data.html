@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Restore StudyDesk data</title>
+  <style>
+    body { margin: 0; padding: 1.25rem; background: #f0eee5; color: #292b2d; font: 1rem/1.5 system-ui, sans-serif; }
+    main { margin: min(12vh, 6rem) auto; max-width: 30rem; padding: 1.5rem; background: #faf8f1; border: 1px solid #cdc6b6; border-radius: .5rem; }
+    h1 { margin: 0; font: 2rem/1.1 Georgia, serif; }
+    button { padding: .65rem 1rem; font: inherit; color: white; background: #324353; border: 0; border-radius: .25rem; cursor: pointer; }
+    a { color: #324353; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Restore StudyDesk data</h1>
+    <p id="instructions">Open this page on StudyDesk to restore your saved work.</p>
+    <button id="transfer" type="button" hidden></button>
+    <p id="status" role="status"></p>
+    <p><a id="back" href="https://studydesk-eng.onrender.com/">Go to StudyDesk</a></p>
+  </main>
+  <script>
+    const previousOrigin = 'https://studyplanner-zv7u.onrender.com';
+    const currentOrigin = 'https://studydesk-eng.onrender.com';
+    const messageType = 'studydesk-transfer-v1';
+    const instructions = document.getElementById('instructions');
+    const button = document.getElementById('transfer');
+    const status = document.getElementById('status');
+
+    function isStudyDeskKey(key) {
+      return key === 'studydesk.workspace' || key === 'studydesk.progress-owner' || /^[a-z]+(?:-[a-z]+)*-handbook-v1$/.test(key);
+    }
+
+    if (location.origin === previousOrigin && window.opener) {
+      instructions.textContent = 'Copy the planner, journal, share profile and handbook progress saved in this browser to the new StudyDesk URL.';
+      button.hidden = false;
+      button.textContent = 'Send saved data';
+      button.addEventListener('click', () => {
+        try {
+          const entries = Object.keys(localStorage).filter(isStudyDeskKey).map(key => [key, localStorage.getItem(key)]);
+          window.opener.postMessage({ type: messageType, entries }, currentOrigin);
+          status.textContent = 'Return to the new StudyDesk tab to see the result.';
+        } catch {
+          status.textContent = 'Allow browser storage for the previous site and try again.';
+        }
+      });
+    }
+
+    if (location.origin === currentOrigin) {
+      let popup;
+      instructions.textContent = 'Use the browser you used on the previous StudyDesk site. Your saved data is copied directly between the two tabs.';
+      button.hidden = false;
+      button.textContent = 'Open previous StudyDesk';
+      button.addEventListener('click', () => {
+        popup = window.open(previousOrigin + location.pathname, 'studydesk-restore');
+        status.textContent = popup ? 'Choose Send saved data in the window that opens.' : 'Allow pop-ups for this site and try again.';
+      });
+
+      window.addEventListener('message', event => {
+        if (!popup || event.source !== popup || event.origin !== previousOrigin || event.data?.type !== messageType) return;
+
+        const entries = event.data.entries;
+        if (!Array.isArray(entries) || !entries.every(entry => Array.isArray(entry) &&
+          typeof entry[0] === 'string' && isStudyDeskKey(entry[0]) && typeof entry[1] === 'string')) return;
+        if (!entries.length) {
+          status.textContent = 'No saved StudyDesk data was found on the previous URL in this browser.';
+          return;
+        }
+
+        const written = [];
+        try {
+          if (entries.some(([key, value]) => localStorage.getItem(key) !== null && localStorage.getItem(key) !== value)) {
+            status.textContent = 'This browser already has different StudyDesk data at the new URL. Restore into a browser profile with no data at the new URL.';
+            return;
+          }
+          for (const [key, value] of entries) {
+            if (localStorage.getItem(key) !== null) continue;
+            localStorage.setItem(key, value);
+            written.push(key);
+          }
+        } catch {
+          for (const key of written) localStorage.removeItem(key);
+          status.textContent = 'The browser could not save the restored data. Check your storage settings and try again.';
+          return;
+        }
+        popup.close();
+        location.replace('/');
+      });
+    }
+  </script>
+</body>
+</html>

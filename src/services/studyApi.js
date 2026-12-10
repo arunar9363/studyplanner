@@ -1,5 +1,7 @@
+import { studyApiUrl } from '../lib/siteOrigins'
+
 async function sendStudyRequest(data, signal) {
-  const response = await fetch('/api/study', {
+  const response = await fetch(studyApiUrl('/api/study'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),

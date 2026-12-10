@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NEW_SHARE_KEY_LENGTH } from './shareKey'
+import { studyApiUrl } from './siteOrigins'
 import { totalMinutes } from './study'
 
 const ownerKey = 'studydesk.progress-owner'
@@ -32,7 +33,7 @@ async function requestProgress(key, options) {
   const query = new URLSearchParams({ key })
   let response
   try {
-    response = await fetch('/api/progress?' + query, {
+    response = await fetch(studyApiUrl('/api/progress?' + query), {
       ...options,
       signal: AbortSignal.timeout(15_000),
     })

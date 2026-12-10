@@ -4,6 +4,7 @@ import { createStudyHandler } from './server/studyAssistant.js'
 import { createProgressHandler } from './server/progress.js'
 import { createProgressStore } from './server/progressStore.js'
 import { createFeedbackHandler } from './server/feedback.js'
+import { createSiteMigrationMiddleware } from './server/siteMigration.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['GROQ_', 'MONGODB_'])
@@ -24,6 +25,10 @@ export default defineConfig(({ mode }) => {
   const progress = createProgressHandler({ behindProxy: onRender }, store)
   const feedback = createFeedbackHandler(store, { behindProxy: onRender })
   const attach = (server) => {
+    server.middlewares.use(createSiteMigrationMiddleware({
+      renderHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
+      redirect: process.env.STUDYDESK_REDIRECT === 'true',
+    }))
     server.middlewares.use('/api/study', handler)
     server.middlewares.use('/api/progress', progress)
     server.middlewares.use('/api/feedback', feedback)
