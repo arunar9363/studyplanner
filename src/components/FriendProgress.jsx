@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Users } from 'lucide-react'
-import { loadFriendProgress, openProgressProfile } from '../lib/progress'
+import { createProgressProfile, generateShareKey, loadFriendProgress, openProgressProfile } from '../lib/progress'
+import { NEW_SHARE_KEY_LENGTH, NEW_SHARE_KEY_PATTERN, SHARE_KEY_PATTERN } from '../lib/shareKey'
 import { formatMinutes } from '../lib/study'
 
 const metrics = [
@@ -10,18 +11,24 @@ const metrics = [
 ]
 
 export function ProgressProfileSetup({ name, summary, revision, onSave }) {
+  const [opening, setOpening] = useState(false)
+  const [key, setKey] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
+  function changeKey(value) {
+    setKey(value)
+    setError('')
+  }
+
   async function submit(event) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const name = fields.get('name').trim()
-    const key = fields.get('key').trim()
+    const displayName = new FormData(event.currentTarget).get('name').trim()
+    const saveProfile = opening ? openProgressProfile : createProgressProfile
     setSaving(true)
     setError('')
     try {
-      onSave(await openProgressProfile(key, name, summary, revision))
+      onSave(await saveProfile(key.trim(), displayName, summary, revision))
     } catch (error) {
       setError(error.message)
       setSaving(false)
@@ -35,13 +42,24 @@ export function ProgressProfileSetup({ name, summary, revision, onSave }) {
           <img className="brand-mark" src="/studydesk.png" width="36" height="36" alt="" />
           <strong>StudyDesk</strong>
         </div>
-        <h1 id="profile-entry-title">Open your study profile</h1>
+        <h1 id="profile-entry-title">{opening ? 'Open your study profile' : 'Create your study profile'}</h1>
         <form className="form-stack" onSubmit={submit} aria-busy={saving}>
-          <p className="field-note">Use the same display name and four-digit share key to open an existing profile, or choose a new key to get started.</p>
+          <p className="field-note">{opening ? 'Enter your saved display name and 4- or 6-digit share key.' : 'Choose or generate a 6-digit share key.'}</p>
           <label>Display name<input name="name" autoComplete="nickname" defaultValue={name} maxLength={36} pattern=".*\S.*" required disabled={saving} /></label>
-          <label>Your four-digit key<input name="key" inputMode="numeric" autoComplete="off" placeholder="e.g. 0427" pattern="[0-9]{4}" maxLength={4} required disabled={saving} /></label>
+          <label>Share key
+            <input name="key" value={key} onChange={(event) => changeKey(event.target.value)} inputMode="numeric" autoComplete="off"
+              placeholder={opening ? '4 or 6 digits' : '6 digits'} pattern={opening ? SHARE_KEY_PATTERN : NEW_SHARE_KEY_PATTERN}
+              maxLength={NEW_SHARE_KEY_LENGTH} required disabled={saving} />
+          </label>
+          {!opening && <button className="button button-outline" type="button" onClick={() => changeKey(generateShareKey())} disabled={saving}>Generate key</button>}
           {error && <p className="notice notice-danger" role="alert">{error}</p>}
-          <button className="button button-primary" disabled={saving}>{saving ? 'Opening…' : 'Continue'}</button>
+          <button className="button button-primary" disabled={saving}>
+            {opening ? (saving ? 'Opening…' : 'Open profile') : (saving ? 'Creating…' : 'Create profile')}
+          </button>
+          <button className="text-button" type="button" disabled={saving} onClick={() => {
+            setOpening(!opening)
+            changeKey('')
+          }}>{opening ? 'Create a new profile' : 'Open an existing profile'}</button>
         </form>
       </section>
     </main>
@@ -85,7 +103,7 @@ export function FriendComparison({ ownKey, savedProfile, summary, sync }) {
         {savedProfile && <p className="field-note">Your saved all-time totals are below. New activity is saved on this device.</p>}
         {sync.error && <div className="notice notice-danger" role="status">{sync.error} <button className="text-button" type="button" onClick={sync.retry}>Retry sync</button></div>}
         <form className="form-stack comparison-form" onSubmit={compare}>
-          <label>Friend’s key<input name="friendKey" inputMode="numeric" autoComplete="off" placeholder="e.g. 0427" pattern="[0-9]{4}" maxLength={4} required disabled={loading} /></label>
+          <label>Friend’s key<input name="friendKey" inputMode="numeric" autoComplete="off" placeholder="4 or 6 digits" pattern={SHARE_KEY_PATTERN} maxLength={NEW_SHARE_KEY_LENGTH} required disabled={loading} /></label>
           <button className="button button-primary" disabled={loading}>{loading ? 'Comparing…' : 'Compare'}</button>
         </form>
         {error && <p className="notice notice-danger" role="alert">{error}</p>}

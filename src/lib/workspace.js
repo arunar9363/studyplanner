@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isShareKey } from './shareKey'
 import { newTimer } from './study'
 import { normalizeLearningTrack, normalizeTrack, SOFTWARE_TRACK } from './tracks'
 
@@ -34,7 +35,7 @@ function refresh() {
         tasks: Array.isArray(saved.tasks) ? saved.tasks.map(withTrack) : [],
         sessions: Array.isArray(saved.sessions) ? saved.sessions.map(withTrack) : [],
         journal: Array.isArray(saved.journal) ? saved.journal : [],
-        progressCode: typeof saved.progressCode === 'string' && /^\d{4}$/.test(saved.progressCode) ? saved.progressCode : '',
+        progressCode: isShareKey(saved.progressCode) ? saved.progressCode : '',
         savedProgressSummary: ['focusMinutes', 'completedTasks', 'studySessions'].every((metric) =>
           Number.isSafeInteger(savedProgressSummary?.[metric]) && savedProgressSummary[metric] >= 0) ? savedProgressSummary : null,
         progressRevision: Number.isSafeInteger(saved.progressRevision) ? saved.progressRevision : 0,

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
+import { isNewShareKey, isShareKey } from '../src/lib/shareKey.js'
 import { createProgressStore } from './progressStore.js'
 
-const keyPattern = /^\d{4}$/
 const tokenPattern = /^[a-f0-9]{64}$/
 const metrics = ['focusMinutes', 'completedTasks', 'studySessions']
 
@@ -43,7 +43,7 @@ export function createProgressHandler(options, store = createProgressStore(optio
 
   return async (request, response) => {
     const code = new URL(request.url, 'http://localhost').searchParams.get('key') || ''
-    if (!keyPattern.test(code)) return reply(response, 400, { error: 'Enter exactly four digits.' })
+    if (!isShareKey(code)) return reply(response, 400, { error: 'Enter a 4- or 6-digit share key.' })
 
     try {
       if (request.method === 'GET') {
@@ -75,10 +75,18 @@ export function createProgressHandler(options, store = createProgressStore(optio
       }
 
       const ownerHash = createHash('sha256').update(token).digest('hex')
-      const saved = await store.publish({ code, ownerHash, name, summary, revision })
-      return saved
-        ? reply(response, 200, { saved: true })
-        : reply(response, 409, { error: 'That key is already in use. Choose another four digits.' })
+      const existingOnly = payload.existingOnly === true
+      const allowCreate = !existingOnly && isNewShareKey(code)
+      const result = await store.publish({ code, ownerHash, name, summary, revision, allowCreate })
+      if (result === 'missing') {
+        return existingOnly
+          ? reply(response, 404, { error: 'No study profile found for this key.' })
+          : reply(response, 400, { error: 'New share keys must be exactly 6 digits.' })
+      }
+      if (result === 'conflict') {
+        return reply(response, 409, { error: 'This key is already in use. Use another key.' })
+      }
+      return reply(response, 200, { saved: true })
     } catch (error) {
       console.error('StudyDesk progress request failed:', error.name, error.code || 'no-code')
       return reply(response, 503, { error: 'Progress sharing is unavailable right now. You can keep studying locally.' })

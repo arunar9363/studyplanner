@@ -29,12 +29,13 @@ function openMongo(uri, databaseName, username, password) {
       const profile = await findProfile(code)
       return profile && { name: profile.name, summary: profile.summary }
     },
-    async publish({ code, ownerHash, name, summary, revision }) {
+    async publish({ code, ownerHash, name, summary, revision, allowCreate }) {
       let profile = await findProfile(code)
       if (!profile) {
+        if (!allowCreate) return 'missing'
         try {
           await collection.insertOne({ _id: code, code, ownerHash, name, summary, revision })
-          return true
+          return 'saved'
         } catch (error) {
           if (error.code !== 11000) throw error
           profile = await findProfile(code)
@@ -42,14 +43,14 @@ function openMongo(uri, databaseName, username, password) {
         }
       }
 
-      if (profile.ownerHash !== ownerHash) return false
+      if (profile.ownerHash !== ownerHash) return 'conflict'
       if (profile.revision < revision) {
         await collection.updateOne(
           { _id: profile._id, ownerHash, revision: { $lt: revision } },
           { $set: { name, summary, revision } },
         )
       }
-      return true
+      return 'saved'
     },
     async listFeedback(limit) {
       return feedback.find().sort({ postedAt: -1, _id: -1 }).limit(limit).toArray()
@@ -80,7 +81,8 @@ async function openLocal(databaseFile) {
   database.exec('CREATE TABLE IF NOT EXISTS studydesk_feedback (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, message TEXT NOT NULL, posted_at TEXT NOT NULL)')
   const find = database.prepare('SELECT name, summary FROM studydesk_progress WHERE code = ?')
   const publish = database.prepare('INSERT INTO studydesk_progress (code, owner_hash, name, summary, revision) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET name=excluded.name, summary=excluded.summary, revision=excluded.revision WHERE studydesk_progress.owner_hash=excluded.owner_hash AND studydesk_progress.revision < excluded.revision')
-  const owned = database.prepare('SELECT code FROM studydesk_progress WHERE code = ? AND owner_hash = ?')
+  const findOwner = database.prepare('SELECT owner_hash FROM studydesk_progress WHERE code = ?')
+  const update = database.prepare('UPDATE studydesk_progress SET name = ?, summary = ?, revision = ? WHERE code = ? AND owner_hash = ? AND revision < ?')
   const feedbackFields = 'id AS _id, name, category, message, posted_at AS postedAt'
   const latestFeedback = database.prepare('SELECT ' + feedbackFields + ' FROM studydesk_feedback ORDER BY posted_at DESC, id DESC LIMIT ?')
   const findFeedback = database.prepare('SELECT ' + feedbackFields + ' FROM studydesk_feedback WHERE id = ?')
@@ -93,14 +95,18 @@ async function openLocal(databaseFile) {
       const row = find.get(code)
       return row && { name: row.name, summary: JSON.parse(row.summary) }
     },
-    async publish({ code, ownerHash, name, summary, revision }) {
-      try {
-        publish.run(code, ownerHash, name, JSON.stringify(summary), revision)
-      } catch (error) {
-        if (error.code === 'ERR_SQLITE_CONSTRAINT_PRIMARYKEY') return false
-        throw error
+    async publish({ code, ownerHash, name, summary, revision, allowCreate }) {
+      const totals = JSON.stringify(summary)
+      if (allowCreate) {
+        publish.run(code, ownerHash, name, totals, revision)
+        return findOwner.get(code)?.owner_hash === ownerHash ? 'saved' : 'conflict'
       }
-      return Boolean(owned.get(code, ownerHash))
+
+      const profile = findOwner.get(code)
+      if (!profile) return 'missing'
+      if (profile.owner_hash !== ownerHash) return 'conflict'
+      update.run(name, totals, revision, code, ownerHash, revision)
+      return 'saved'
     },
     async listFeedback(limit) {
       return latestFeedback.all(limit)

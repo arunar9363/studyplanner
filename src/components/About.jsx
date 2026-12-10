@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ChartNoAxesCombined, CodeXml, Heart, Layers, Lightbulb, MessageSquarePlus, Send, SlidersHorizontal, Wrench } from 'lucide-react'
+import { BookOpen, ChartNoAxesCombined, CircleCheck, CodeXml, Heart, Layers, Lightbulb, MessageSquarePlus, Send, SlidersHorizontal, Wrench } from 'lucide-react'
 import { FEEDBACK_CATEGORIES, FEEDBACK_FEED_LIMIT, FEEDBACK_LIMIT } from '../lib/feedback'
 import { makeId } from '../lib/study'
 import { PageHeading } from './ui'
@@ -112,7 +112,7 @@ export default function About({ profileKey, profileName }) {
       setPosts((current) => [post, ...current.filter(({ id }) => id !== post.id)].slice(0, FEEDBACK_FEED_LIMIT))
       setMessage('')
       lastDraft.current = null
-      setResult({ message: 'Feedback posted. Thank you!' })
+      setResult({ message: 'Thank you for submitting your valuable feedback!' })
       if (loadError) retryFeed()
     } catch (error) {
       if (!controller.signal.aborted) setResult({ message: error.message, error: true })
@@ -163,10 +163,20 @@ export default function About({ profileKey, profileName }) {
               <small>{FEEDBACK_LIMIT.toLocaleString('en-IN')} characters maximum</small>
             </label>
             <p className="field-note">Other StudyDesk users can see your post under the name <strong>{profileName}</strong>.</p>
-            {result && <p className={result.error ? 'notice notice-danger' : 'session-success'} role={result.error ? 'alert' : 'status'}>{result.message}</p>}
-            <button className="button button-primary" disabled={saving || loading || !message.trim()}>
-              {saving ? 'Posting…' : 'Post feedback'} <Send size={16} aria-hidden="true" />
-            </button>
+            {result?.error && <p className="notice notice-danger" role="alert">{result.message}</p>}
+            <div>
+              <div role="status">
+                {result && !result.error && (
+                  <div className="notice about-feedback-success feedback-tone">
+                    <CircleCheck size={22} aria-hidden="true" />
+                    <strong>{result.message}</strong>
+                  </div>
+                )}
+              </div>
+              <button className="button button-primary" disabled={saving || loading || !message.trim()}>
+                {saving ? 'Posting…' : 'Post feedback'} <Send size={16} aria-hidden="true" />
+              </button>
+            </div>
           </form>
         </section>
       </div>

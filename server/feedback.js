@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { FEEDBACK_CATEGORIES, FEEDBACK_FEED_LIMIT, FEEDBACK_LIMIT } from '../src/lib/feedback.js'
+import { isShareKey } from '../src/lib/shareKey.js'
 
-const shareKeyPattern = /^\d{4}$/
 const requestIdPattern = /^[a-z0-9-]{8,64}$/
 
 function reply(response, status, body) {
@@ -60,7 +60,7 @@ export function createFeedbackHandler(store, { behindProxy = false } = {}) {
       }
       const { profileKey, profileName, requestId, category, message } = await readFeedback(request).catch(() => null) || {}
       const text = typeof message === 'string' ? message.trim() : ''
-      if (typeof profileKey !== 'string' || !shareKeyPattern.test(profileKey)
+      if (!isShareKey(profileKey)
         || typeof profileName !== 'string' || !profileName.trim() || profileName.length > 36
         || typeof requestId !== 'string' || !requestIdPattern.test(requestId)
         || typeof category !== 'string' || !Object.hasOwn(FEEDBACK_CATEGORIES, category)

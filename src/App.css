@@ -604,8 +604,19 @@ progress::-moz-progress-bar { background: var(--accent-mid); }
 .about-category:has(input:focus-visible) { outline: 2px solid var(--accent-mid); outline-offset: 2px; }
 .about-category:has(input:focus-visible) input { outline: none; }
 .about-category:has(input:disabled) { cursor: not-allowed; opacity: .6; }
-.about-feedback-form .button { justify-self: start; }
-.about-feedback-form .session-success { font-size: 13px; }
+.about-feedback-success {
+  --feedback-hue: 148deg;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  border: 1px solid var(--feedback-edge);
+  border-inline-start: 3px solid var(--feedback-ink);
+  color: var(--feedback-ink);
+  background: var(--feedback-bg);
+  font-size: 14px;
+}
+.about-feedback-success > svg { flex: 0 0 auto; }
 .about-feed-note { padding: 15px 20px 19px; color: var(--muted); font-size: 14px; }
 .about-feed-note .text-button { margin-top: 7px; }
 .about-post-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 12px; padding: 15px 20px 20px; }

@@ -1,7 +1,19 @@
 import { useEffect, useState } from 'react'
+import { NEW_SHARE_KEY_LENGTH } from './shareKey'
 import { totalMinutes } from './study'
 
 const ownerKey = 'studydesk.progress-owner'
+
+export function generateShareKey() {
+  const keySpace = 10 ** NEW_SHARE_KEY_LENGTH
+  const limit = Math.floor(2 ** 32 / keySpace) * keySpace
+  const random = new Uint32Array(1)
+  // Discard the partial interval so each share key has the same chance.
+  do {
+    crypto.getRandomValues(random)
+  } while (random[0] >= limit)
+  return String(random[0] % keySpace).padStart(NEW_SHARE_KEY_LENGTH, '0')
+}
 
 function readOwnerToken() {
   try {
@@ -42,11 +54,11 @@ export function summarizeProgress(tasks, sessions) {
   }
 }
 
-function publishProgress(key, name, summary, revision) {
+function publishProgress(key, name, summary, revision, { existingOnly = false } = {}) {
   return requestProgress(key, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + readOwnerToken() },
-    body: JSON.stringify({ name, summary, revision }),
+    body: JSON.stringify({ name, summary, revision, existingOnly }),
   })
 }
 
@@ -54,15 +66,20 @@ export function loadFriendProgress(key) {
   return requestProgress(key)
 }
 
+export async function createProgressProfile(key, name, summary, revision) {
+  await publishProgress(key, name, summary, revision)
+  return { key, name }
+}
+
 export async function openProgressProfile(key, name, summary, revision) {
   try {
-    await publishProgress(key, name, summary, revision)
+    await publishProgress(key, name, summary, revision, { existingOnly: true })
     return { key, name }
   } catch (error) {
     if (error.status !== 409) throw error
     const profile = await loadFriendProgress(key)
     if (profile.name.toLowerCase() !== name.toLowerCase()) {
-      throw new Error('Use the display name saved with this key, or choose a new key.', { cause: error })
+      throw new Error('Use the display name saved with this key.', { cause: error })
     }
     return { key, name: profile.name, savedSummary: profile.summary }
   }
