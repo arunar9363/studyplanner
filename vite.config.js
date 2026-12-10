@@ -5,6 +5,7 @@ import { createProgressHandler } from './server/progress.js'
 import { createProgressStore } from './server/progressStore.js'
 import { createFeedbackHandler } from './server/feedback.js'
 import { createSiteMigrationMiddleware } from './server/siteMigration.js'
+import { previousHostname } from './src/lib/siteOrigins.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['GROQ_', 'MONGODB_'])
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
     model: env.GROQ_MODEL,
   })
   const onRender = process.env.RENDER === 'true'
+  const renderHostname = process.env.RENDER_EXTERNAL_HOSTNAME
   const store = createProgressStore({
     mongoUri: env.MONGODB_URI,
     mongoDatabase: env.MONGODB_DATABASE || 'StudyPlanner',
@@ -26,7 +28,7 @@ export default defineConfig(({ mode }) => {
   const feedback = createFeedbackHandler(store, { behindProxy: onRender })
   const attach = (server) => {
     server.middlewares.use(createSiteMigrationMiddleware({
-      renderHostname: process.env.RENDER_EXTERNAL_HOSTNAME,
+      renderHostname,
       redirect: process.env.STUDYDESK_REDIRECT === 'true',
     }))
     server.middlewares.use('/api/study', handler)
@@ -35,6 +37,8 @@ export default defineConfig(({ mode }) => {
   }
   return {
     envPrefix: 'STUDYDESK_PUBLIC_',
+    // Let the API middleware answer preflights on the previous URL.
+    preview: { cors: renderHostname === previousHostname ? false : undefined },
     plugins: [react(), { name: 'studydesk-api', configureServer: attach, configurePreviewServer: attach }],
   }
 })

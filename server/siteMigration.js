@@ -1,10 +1,8 @@
-import { currentOrigin, previousOrigin, transferPath } from '../src/lib/siteOrigins.js'
-
-const previousHost = new URL(previousOrigin).hostname
+import { currentOrigin, previousHostname, transferPath } from '../src/lib/siteOrigins.js'
 
 export function createSiteMigrationMiddleware({ renderHostname, redirect }) {
   return (request, response, next) => {
-    if (renderHostname !== previousHost || !request.url?.startsWith('/')) return next()
+    if (renderHostname !== previousHostname || !request.url?.startsWith('/')) return next()
 
     const path = request.url.split('?')[0]
     if (path.startsWith('/api/')) {
