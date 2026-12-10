@@ -232,6 +232,7 @@ pre.chapter-prompt-text { margin: 10px 0; padding: 10px 12px; white-space: pre-w
 .chapter-tutor math[display='block'] { text-align: start; }
 .chapter-tutor-status { color: var(--reading-muted); font-size: 13px; }
 .chapter-tutor-error { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px clamp(14px, 2vw, 24px); color: var(--reading-rust); background: var(--reading-soft); }
+.chapter-tutor-error button:disabled { cursor: not-allowed; opacity: .55; }
 .chapter-tutor-form { display: grid; gap: 7px; border-top: 1px solid var(--reading-rule); padding: 14px clamp(14px, 2vw, 24px); }
 .chapter-tutor-form label { color: var(--reading-ink); font-size: 13px; font-weight: 700; }
 .chapter-tutor-form textarea {

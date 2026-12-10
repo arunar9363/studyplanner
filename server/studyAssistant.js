@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
+import { getBuiltInHandbookReply } from '../src/lib/handbookBuiltIn.js'
 import { GENERAL_TRACK, normalizeTrack } from '../src/lib/tracks.js'
 import {
   formatHandbookSection, HANDBOOK_TUTOR_INSTRUCTION, prepareHandbookBatchRetry, prepareHandbookSection,
@@ -111,10 +113,32 @@ function retryDelayMs(response) {
   return (header && Number.isFinite(seconds) && seconds >= 0 ? Math.max(1, seconds) : 15) * 1000
 }
 
+function createChapterCache() {
+  const saved = new Map()
+  const pending = new Map()
+  return async (key, generate) => {
+    const entry = saved.get(key)
+    if (entry?.expiresAt > Date.now()) return entry.reply
+    saved.delete(key)
+    if (pending.has(key)) return pending.get(key)
+
+    const work = Promise.resolve().then(generate).then((reply) => {
+      if (reply.status === 200) {
+        if (saved.size >= 256) saved.delete(saved.keys().next().value)
+        saved.set(key, { reply, expiresAt: Date.now() + 60 * 60 * 1000 })
+      }
+      return reply
+    }).finally(() => pending.delete(key))
+    pending.set(key, work)
+    return work
+  }
+}
+
 export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
   const keys = [...new Set([apiKey, apiKey2, apiKey3].map((key) => key?.trim()).filter(Boolean))]
   const credentials = keys.map((key) => ({ key, retryAt: 0 }))
   const modelId = model?.trim() || 'openai/gpt-oss-20b'
+  const cachedChapterReply = createChapterCache()
   return async function study(request, response) {
     if (request.method !== 'POST') {
       response.setHeader('Allow', 'POST')
@@ -126,8 +150,6 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
     if (!(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
       return send(response, 415, { error: 'Send a JSON request.' })
     }
-    if (!credentials.length) return send(response, 503, { error: 'Add GROQ_API_KEY to the server environment to use AI study tools. Built-in practice is available.' })
-
     let input
     try {
       input = await requestData(request)
@@ -141,6 +163,11 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
     if (!config || (!tutor && (!isText(text) || text.length > config.limit))) {
       return send(response, 400, { error: 'Enter text within the character limit and try again.' })
     }
+    if (tutor?.batches) {
+      const builtIn = getBuiltInHandbookReply(input.chapter, tutor.action)
+      if (builtIn) return send(response, 200, { result: builtIn })
+    }
+    if (!credentials.length) return send(response, 503, { error: 'Add GROQ_API_KEY to the server environment to use AI study tools. Built-in practice is available.' })
 
     const learningTrack = normalizeTrack(track)
     const instruction = learningTrack === GENERAL_TRACK
@@ -151,6 +178,7 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
     const signal = AbortSignal.timeout(timeout)
     const rejectedKeys = new Set()
     let rateLimitRetried = false
+    let gatewayRetried = false
 
     async function requestGroq(body) {
       for (const credential of credentials) {
@@ -218,8 +246,17 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
               attempt--
               continue
             }
-            return { status: 429, retryAfter, error: 'AI study tools are busy. Try again in ' + retryAfter + ' seconds.' }
+            return { status: 429, retryAfter, error: `AI study tools are busy. Try again in ${retryAfter}s.` }
           }
+          if (tutor?.batches && !gatewayRetried && [502, 503].includes(result.status)
+            && !result.headers.has('Retry-After') && Date.now() + 4000 < deadline) {
+            gatewayRetried = true
+            await result.body?.cancel().catch(() => {})
+            await wait(350, undefined, { signal }).catch(() => {})
+            attempt--
+            continue
+          }
+          if (result.status === 422 && schema && tutor?.batches) continue
           if (result.status === 400 && schema) {
             const body = await result.json().catch(() => null)
             if (signal.aborted) break
@@ -246,30 +283,34 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
       return { status: 502, error: 'Groq returned an incomplete response. Please try again.', incomplete: true }
     }
 
+    async function generateChapterBatch(batch) {
+      if (batch.sections.length > 1) {
+        const readSections = (answer) => readHandbookSections(answer, batch.sections, tutor.action)
+        let part = await complete(batch, readSections)
+        if (part.incomplete) {
+          const readRetry = tutor.action === 'explain' ? readSections : (answer) => readHandbookMarkdown(answer, batch.sections)
+          part = await complete(prepareHandbookBatchRetry(tutor, batch), readRetry)
+        }
+        if (!part.incomplete) return part
+      }
+      const sections = []
+      for (const section of batch.sections) {
+        const part = await complete(
+          prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer, tutor.action),
+        )
+        if (part.status !== 200) return part
+        sections.push(part.result)
+      }
+      return { status: 200, result: sections.join('\n\n') }
+    }
+
     if (tutor?.batches) {
       const sections = []
       for (const batch of tutor.batches) {
-        if (batch.sections.length > 1) {
-          const readSections = (answer) => readHandbookSections(answer, batch.sections, tutor.action)
-          let part = await complete(batch, readSections)
-          if (part.incomplete) {
-            const readRetry = tutor.action === 'explain' ? readSections : (answer) => readHandbookMarkdown(answer, batch.sections)
-            part = await complete(prepareHandbookBatchRetry(tutor, batch), readRetry)
-          }
-          if (part.status === 200) {
-            sections.push(part.result)
-            continue
-          }
-          if (!part.incomplete) return send(response, part.status, { error: part.error }, part.retryAfter)
-        }
-
-        for (const section of batch.sections) {
-          const { status, result, error, retryAfter } = await complete(
-            prepareHandbookSection(tutor, section), (answer) => formatHandbookSection(section.title, answer, tutor.action),
-          )
-          if (status !== 200) return send(response, status, { error }, retryAfter)
-          sections.push(result)
-        }
+        const key = createHash('sha256').update(JSON.stringify([instruction, tutor.action, batch.messages])).digest('hex')
+        const part = await cachedChapterReply(key, () => generateChapterBatch(batch))
+        if (part.status !== 200) return send(response, part.status, { error: part.error }, part.retryAfter)
+        sections.push(part.result)
       }
       return send(response, 200, { result: sections.join('\n\n') })
     }

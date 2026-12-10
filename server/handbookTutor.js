@@ -52,6 +52,7 @@ const actions = {
   },
   answers: {
     sectionTokens: 375,
+    sectionsPerRequest: 6,
     prompt: 'Answer every listed interview question in order. Start with an interview-ready answer and explain why it works with a concrete example or trade-off. Aim for 80 to 120 words per answer, with short code when the question calls for it.',
   },
   chat: { tokens: 2000 },
@@ -81,7 +82,7 @@ function chapterBatches(action, entries, context) {
     title: action === 'explain' ? entry.split(' — ')[0] : (index + 1) + '. ' + entry,
     entry,
   }))
-  const batchCount = Math.ceil(sections.length / SECTIONS_PER_REQUEST)
+  const batchCount = Math.ceil(sections.length / (config.sectionsPerRequest ?? SECTIONS_PER_REQUEST))
   return Array.from({ length: batchCount }, (_, index) => {
     const start = Math.floor(index * sections.length / batchCount)
     const end = Math.floor((index + 1) * sections.length / batchCount)
