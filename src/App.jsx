@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   BookOpen, CalendarDays, ClipboardList, Info, LayoutGrid, Library, Map, Menu, Moon,
-  NotebookPen, Settings, Sun, Timer, TrendingUp,
+  NotebookPen, PanelLeftClose, PanelLeftOpen, Settings, Sun, Timer, TrendingUp,
 } from 'lucide-react'
 import Dashboard from './components/Dashboard'
 import Planner, { TaskEditor } from './components/Planner'
@@ -45,12 +45,13 @@ function getRoute() {
   }
 }
 
-function Navigation({ page, onNavigate }) {
+function Navigation({ page, onNavigate, compact = false }) {
   return (
     <nav className="sidebar-nav" aria-label="Workspace">
       {pages.map(({ id, label, icon: Icon }) => (
-        <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined} onClick={onNavigate}>
-          <Icon size={18} strokeWidth={1.8} />{label}
+        <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined}
+          title={compact ? label : undefined} onClick={onNavigate}>
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" /><span className="sidebar-label">{label}</span>
         </a>
       ))}
     </nav>
@@ -92,6 +93,11 @@ function App() {
   })
   const profileName = progressSync.profile?.name ?? settings.name
   const dark = settings.theme === 'dark'
+  const sidebarCollapsed = settings.sidebarCollapsed === true
+  const sidebarAction = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const SidebarIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose
+  const timerStatus = timer.mode === 'focus' ? 'Focus session in progress' : 'Break in progress'
+  const storageStatus = storageError ? 'Storage unavailable' : 'Stored on this device'
   const initials = profileName ? profileName.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase() : 'S'
 
   useEffect(() => {
@@ -144,26 +150,40 @@ function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-sidebar-collapsed={sidebarCollapsed}>
       <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content').focus() }}>Skip to content</a>
-      <aside className="sidebar">
-        <a className="brand" href="#overview">
+      <aside className="sidebar" id="workspace-sidebar">
+        <a className="brand" href="#overview" title={sidebarCollapsed ? 'StudyDesk home' : undefined}>
           <img className="brand-mark" src="/studydesk.png" width="47" height="47" alt="" />
-          <span><strong>StudyDesk</strong><small>Engineering planner</small></span>
+          <span className="sidebar-label"><strong>StudyDesk</strong><small>Engineering planner</small></span>
         </a>
         <div className="sidebar-body">
-          <Navigation page={page} />
+          <Navigation page={page} compact={sidebarCollapsed} />
         </div>
         <div className="sidebar-bottom">
-          {timer.deadline && <a href="#focus" className="active-timer"><span />{timer.mode === 'focus' ? 'Focus session' : 'Break'} in progress</a>}
-          <button className="sidebar-setting" onClick={onSettings}><Settings size={18} strokeWidth={1.8} /> Settings</button>
-          <small className="local-status"><span /> {storageError ? 'Storage unavailable' : 'Stored on this device'}</small>
+          {timer.deadline && <a href="#focus" className="active-timer" title={sidebarCollapsed ? timerStatus : undefined}>
+            <span className="sidebar-status-dot" aria-hidden="true" /><span className="sidebar-label">{timerStatus}</span>
+          </a>}
+          <button type="button" className="sidebar-setting" title={sidebarCollapsed ? 'Settings' : undefined} onClick={onSettings}>
+            <Settings size={18} strokeWidth={1.8} aria-hidden="true" /><span className="sidebar-label">Settings</span>
+          </button>
+          <small className="local-status" title={sidebarCollapsed ? storageStatus : undefined}>
+            <span className="sidebar-status-dot" aria-hidden="true" /><span className="sidebar-label">{storageStatus}</span>
+          </small>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
           <div className="topbar-start">
             <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setModal({ type: 'navigation' })}><Menu size={21} /></button>
+            <button type="button" className="icon-button sidebar-toggle bordered" aria-label={sidebarAction}
+              title={sidebarAction} aria-controls="workspace-sidebar" aria-expanded={!sidebarCollapsed}
+              onClick={() => updateWorkspace((current) => ({
+                ...current,
+                settings: { ...current.settings, sidebarCollapsed: current.settings.sidebarCollapsed !== true },
+              }))}>
+              <SidebarIcon size={19} strokeWidth={1.8} aria-hidden="true" />
+            </button>
             <strong className="current-page">{pages.find(({ id }) => id === page).label}</strong>
             <a className="mobile-brand" href="#overview" aria-label="StudyDesk home"><img src="/studydesk.png" width="32" height="32" alt="" /><span>StudyDesk</span></a>
           </div>
@@ -190,11 +210,11 @@ function App() {
           {page === 'about' && <About profileKey={progressCode} profileName={profileName} />}
         </main>
         <footer className="app-footer">
+          <p>© {new Date().getFullYear()} StudyPlanner. All rights reserved.</p>
           <p>
-            © {new Date().getFullYear()}{' '}
-            <a href="https://www.linkedin.com/in/arun-pratap-singh-944491292/" target="_blank" rel="noopener noreferrer">Arun Pratap Singh</a>. All rights reserved.
+            Made with <span className="app-footer-heart" role="img" aria-label="love">♥</span> by{' '}
+            <a href="https://www.linkedin.com/in/arun-pratap-singh-944491292/" target="_blank" rel="noopener noreferrer">Arun P.S.</a>
           </p>
-          <p>Built with <span className="app-footer-heart" role="img" aria-label="love">♥</span></p>
         </footer>
       </div>
       {modal?.type === 'task' && <TaskEditor task={modal.task} onClose={closeModal} />}

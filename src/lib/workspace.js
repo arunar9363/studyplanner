@@ -11,7 +11,7 @@ const defaults = {
   progressCode: '',
   savedProgressSummary: null,
   progressRevision: 0,
-  settings: { name: '', theme: 'light', weeklyGoal: 300, learningTrack: SOFTWARE_TRACK },
+  settings: { name: '', theme: 'light', weeklyGoal: 300, learningTrack: SOFTWARE_TRACK, sidebarCollapsed: false },
   timer: newTimer(),
 }
 const listeners = new Set()
