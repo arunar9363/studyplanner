@@ -21,8 +21,9 @@ function readingInset(document) {
   return Number.parseFloat(style.scrollPaddingTop) || 0
 }
 
-export function getReadingPath(document) {
-  if (!document.defaultView?.scrollY) return ''
+export function getReadingLocation(document) {
+  const start = { path: '', chapter: '', chapterId: '' }
+  if (!document.defaultView?.scrollY) return start
   const inset = readingInset(document)
   let closest
   for (const block of document.querySelectorAll(anchorSelector)) {
@@ -31,12 +32,28 @@ export function getReadingPath(document) {
       closest = { block, bounds }
     }
   }
-  if (!closest) return ''
+  if (!closest) return start
 
   const { block, bounds } = closest
   const offset = Math.round(Math.min(1, (inset - bounds.top) / bounds.height) * progressScale)
   const prompt = block.matches('details.chapter-prompt[open]') ? '/open' : ''
-  return '/' + encodeURIComponent(block.id) + '/' + offset + prompt
+  const section = block.closest('section') ?? (block.matches('.chapter-prompt') ? block.previousElementSibling : null)
+  return {
+    path: '/' + encodeURIComponent(block.id) + '/' + offset + prompt,
+    chapter: section?.querySelector('h2')?.textContent.trim() ?? '',
+    chapterId: section?.id ?? '',
+  }
+}
+
+export function getReadingPath(document) {
+  return getReadingLocation(document).path
+}
+
+export function normalizeLastHandbook(value) {
+  if (typeof value?.bookId !== 'string' || !/^[a-z0-9-]+$/.test(value.bookId)) return null
+  const path = typeof value.path === 'string' && value.path.startsWith('/') &&
+    parseReadingPosition(...value.path.slice(1).split('/')) ? value.path : ''
+  return { bookId: value.bookId, path, chapter: typeof value.chapter === 'string' ? value.chapter : '' }
 }
 
 export function restoreReadingPosition(document, { anchor, progress, promptOpen }) {

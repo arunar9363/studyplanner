@@ -1,0 +1,787 @@
+{
+  "s1": {
+    "topics": {
+      "Backend responsibilities": [
+        "Backend engineering implements server-side product rules, data access and integrations. An engineer also considers reliability, access, performance and operational evidence throughout the service lifecycle.",
+        "I translate a product rule into an API contract, enforce it consistently and prove that retries and failures preserve state."
+      ],
+      "Client-server and dependency boundaries": [
+        "A client sends requests to a service, which may depend on other services and stores. Clear ownership defines which component is authoritative for specific state and failures.",
+        "I identify who owns request validation, resource state and recoverable failure at each boundary."
+      ],
+      "Modular monoliths and services": [
+        "A modular monolith organizes responsibilities within one deployment. Independent services are deployed separately and need explicit interfaces and operational support.",
+        "I start with clear modules and consider independent services when ownership, scaling or release needs justify the overhead."
+      ],
+      "Handler, domain and persistence duties": [
+        "A handler maps transport input to application operations. Domain logic enforces business invariants. Persistence reads or changes durable data using transaction and storage rules.",
+        "I keep validation and HTTP mapping clear while ensuring core business rules remain testable."
+      ],
+      "Invariants and source of truth": [
+        "An invariant is a condition that should remain true after valid operations, such as a ticket version increasing on updates. A source of truth is authoritative for a fact.",
+        "I enforce invariants close to authoritative state and add database constraints where they can protect multiple callers."
+      ],
+      "Latency and reliability goals": [
+        "Service goals describe success rate, response latency and recovery needs under defined traffic. They help guide architecture, capacity and acceptable dependency behavior.",
+        "I define what success means for the user and measure against the service that actually performs the operation."
+      ]
+    },
+    "answers": {
+      "What does a backend engineer own?": "Contracts, business behavior, durable state, integrations and production quality for the assigned service. Ownership should be clear across team boundaries.",
+      "When use a modular monolith?": "When one deployment can meet the needs and separate modules give maintainable boundaries without distributed communication and operating cost.",
+      "Where should an important invariant be checked?": "Check it at the authoritative domain operation and add a storage constraint or transactional protection where needed.",
+      "How do you avoid a fat route handler?": "Map request input and output at the route boundary, move reusable business steps to a named operation and put storage logic where callers can reason about transaction scope.",
+      "How do you decide if an architecture meets requirements?": "Define user-facing goals and failure constraints. Verify with realistic contract, load and recovery checks."
+    },
+    "example": {
+      "topic": "Handler, domain and persistence duties",
+      "language": "text",
+      "note": "Follow the path through the portfolio ticket service and identify where input, state and recovery rules are enforced."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Request line, target and headers": [
+        "An HTTP request specifies a method and target. Headers carry metadata such as content type, authorization or caching preferences. A body can contain data when the operation defines it.",
+        "I use consistent paths and content types and validate each documented input at the service boundary."
+      ],
+      "HTTP methods and idempotent semantics": [
+        "HTTP defines methods with semantics such as reading, replacing or creating resources. Idempotence means repeating the same request has the same intended effect, though status codes or other observations may differ.",
+        "I choose methods that communicate intent and document when a create command supports safe retries with a key."
+      ],
+      "Status codes and error representations": [
+        "HTTP status codes summarize response outcomes. A documented error body can include a stable code and safe details for recovery. Generic status and domain error identity serve different purposes.",
+        "I return a consistent error contract and avoid using success statuses for failed business operations."
+      ],
+      "Headers, caching and conditional requests": [
+        "Cache directives describe reuse behavior. Validators such as ETag can help clients validate a cached representation or submit edits conditionally. Cache policy must reflect personalization and freshness.",
+        "I use validators where resources change and protect user-specific responses from unintended sharing."
+      ],
+      "Create, update and delete outcomes": [
+        "CRUD describes create, read, update and delete operations. A create can return 201 and Location, an update can return a representation or no content, and deletion semantics depend on the public contract.",
+        "I make response status, identifiers and resulting state explicit so consumers can recover correctly."
+      ],
+      "Proxies, gateways and transport failures": [
+        "Traffic can traverse reverse proxies or gateways that terminate connections, add routing and produce their own errors. Transport errors may leave the client uncertain whether a server processed a write.",
+        "I trace each hop and use a safe retry contract for writes whose outcome may be ambiguous."
+      ]
+    },
+    "answers": {
+      "Is repeating an idempotent request guaranteed to return the same response?": "The intended state effect is stable. Responses can change, such as an initial deletion succeeding and a later read showing the resource gone.",
+      "When is 409 useful?": "Use it for a documented conflict with current resource state or command semantics, such as an idempotency key reused with different content.",
+      "What should an API return after resource creation?": "A documented status such as 201, a stable resource identifier and Location when appropriate. Include the representation when useful to the caller.",
+      "What does a 504 mean for a write?": "A gateway timed out. The backend could have completed the operation, so use a status lookup or retry mechanism that preserves intent.",
+      "How do conditional requests prevent stale updates?": "Compare the client's expected validator with current resource state and reject stale conditions without applying the update."
+    },
+    "example": {
+      "topic": "Create, update and delete outcomes",
+      "language": "text",
+      "note": "A successful creation returns the new resource identity, representation and Location when supported by the contract."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Resource names and API contracts": [
+        "An API contract describes operations, inputs, outputs, effects and documented failure cases. Resource design gives clients a stable way to refer to information and actions.",
+        "I write names and schemas that describe caller intent and list expected error outcomes alongside success."
+      ],
+      "Filtering, sorting and pagination": [
+        "Filtering chooses a subset and sorting defines order. Offset pagination skips a numeric count. A cursor encodes a continuation position under a deterministic sort order.",
+        "I define a stable sort including a unique tie-breaker and bind pagination to relevant filter assumptions."
+      ],
+      "OpenAPI and compatibility": [
+        "OpenAPI is a format for describing HTTP API interfaces. Compatibility requires understanding which fields and behavior consumers depend on and how changes are rolled out.",
+        "I publish a spec, review changes with consumers and test representative examples against the actual server."
+      ],
+      "Validation and error contracts": [
+        "Validation checks a request's structure and accepted values. Business-state checks consider current conditions. Stable machine-readable errors can help clients show the proper recovery action.",
+        "I give consistent errors and avoid leaking stack traces or internal storage details."
+      ],
+      "Versioning and deprecation": [
+        "Versioning manages incompatible interface evolution. Deprecation allows migration before a supported behavior is removed. Adding an optional field is safe only under client tolerance assumptions.",
+        "I prefer compatible additions, monitor who uses old behavior and provide a transition window before breaking changes."
+      ],
+      "REST, RPC and asynchronous APIs": [
+        "Resource APIs model entities and their state. RPC models operations directly. Async APIs can acknowledge work and expose later status or events when a synchronous response cannot complete the action.",
+        "I choose a contract that represents intent clearly, including how a client learns whether a long-running operation finished."
+      ]
+    },
+    "answers": {
+      "How would you paginate a growing ticket list?": "Order by a stable key with a tie-breaker, return a continuation cursor and define whether results represent a snapshot or changing data.",
+      "Why document errors in OpenAPI?": "They are part of the interface. Consumers need available statuses, response shapes and recovery behavior to integrate confidently.",
+      "When could a new optional response field still break clients?": "A strict parser may reject unknown keys or rely on exact shapes. Understand consumer constraints and exercise contract tests.",
+      "What happens if every API returns a generic 400?": "Clients lose information about distinct failures. Use status semantics plus stable domain codes to communicate recovery without exposing internals.",
+      "How do you expose a long-running action?": "Acknowledge acceptance with a job identifier or status location, define terminal states and give clients a reliable polling or event mechanism."
+    },
+    "example": {
+      "topic": "Resource names and API contracts",
+      "language": "yaml",
+      "note": "Document path outputs and schema meaning. Add authentication, errors and limits for a real service."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Event loop and asynchronous I/O": [
+        "Node executes JavaScript callbacks on an event loop. I/O can use operating-system facilities or a worker pool depending on the operation. CPU-heavy JavaScript can block other callbacks within the same process.",
+        "I keep request handlers short and move expensive computation out of the event loop when needed."
+      ],
+      "Promises and error propagation": [
+        "Async functions return promises, and rejected promises represent failures. Error handling at a boundary translates expected errors and records unexpected failures appropriately.",
+        "I await required operations and preserve input or dependency error context when mapping a response."
+      ],
+      "CPU work and worker threads": [
+        "Worker threads can execute JavaScript concurrently within a process using a separate execution context. They have messaging and memory costs. For asynchronous I/O, the usual runtime facilities may be the better fit.",
+        "I profile CPU use first and choose bounded worker concurrency for large CPU-heavy tasks."
+      ],
+      "Streams and backpressure": [
+        "Streams handle data in chunks. Backpressure communicates when a consumer cannot keep up so a producer can slow down. High-water marks help manage buffers.",
+        "I use streams for large inputs and enforce limits so one request cannot consume unbounded memory."
+      ],
+      "Process lifecycle and graceful shutdown": [
+        "Graceful shutdown coordinates removing a server from traffic, stopping acceptance and allowing in-flight work a bounded time to complete before releasing resources.",
+        "I handle termination, close the listener and database pool, and verify the deployment allows enough drain time."
+      ],
+      "Configuration and dependency management": [
+        "Runtime configuration supplies environment-specific values. Validating configuration at startup and recording dependency versions helps provide repeatable behavior.",
+        "I fail early on an invalid required setting and use verifiable dependency inputs for releases."
+      ]
+    },
+    "answers": {
+      "Why can one slow CPU calculation delay unrelated requests?": "It blocks the JavaScript event loop in that process, delaying request callbacks and response handling even when I/O is otherwise asynchronous.",
+      "How do worker threads differ from async I/O?": "Workers execute JavaScript on separate threads. Async I/O lets the runtime coordinate operations without blocking the JavaScript thread while waiting.",
+      "What problem does backpressure solve?": "It prevents faster producers from buffering unbounded work while consumers process data at a lower rate.",
+      "How would you handle a large JSON body?": "Enforce a documented size, apply streaming approaches for suitable formats, and reject or route work that exceeds the supported contract.",
+      "What should happen when a service receives SIGTERM?": "Stop or drain new work appropriately, wait for in-flight operations under a deadline, and close resources with useful shutdown evidence."
+    },
+    "example": {
+      "topic": "Streams and backpressure",
+      "language": "javascript",
+      "note": "async iteration lets the consumer process each chunk as it arrives. A production caller also needs appropriate timeouts and errors."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Request types versus runtime values": [
+        "A TypeScript type informs compilation, but HTTP request bodies arrive as runtime values. A runtime parser verifies structure and normalizes accepted data.",
+        "I parse unknown input before constructing a trusted command and use types for the validated result."
+      ],
+      "Input validation and normalization": [
+        "Input validation rejects unsupported shapes and values. Normalization turns accepted variations into a consistent internal representation, such as trimming a ticket title.",
+        "I validate required values and limits before passing a command to service logic."
+      ],
+      "Domain errors and response mapping": [
+        "A domain error represents a known application failure such as an invalid transition. The transport layer can map it to an HTTP status without mixing storage or UI concerns into business rules.",
+        "I represent anticipated domain failures explicitly and map them to stable public codes."
+      ],
+      "Async boundaries and result types": [
+        "A result type can represent either a value or a typed error. Exceptions may represent failures that need a higher-level handler. A promised result must still be awaited and inspected.",
+        "I choose clear expected failure types and preserve unexpected errors for logging and recovery."
+      ],
+      "Configuration parsing and failure at startup": [
+        "Startup configuration validates settings required for startup and operation. Some dependency readiness can be evaluated separately from syntax checks.",
+        "I fail early on invalid config and include nonsecret context so operators know what to change."
+      ],
+      "Reusable schemas and test examples": [
+        "A schema describes accepted inputs and outputs. Tests covering boundaries, normalized values and invalid input help verify that the implementation matches the contract.",
+        "I share schema where appropriate and verify the domain behavior separately from shape validation."
+      ]
+    },
+    "answers": {
+      "Why is req.body as CreateTicket unsafe as the only validation?": "A type assertion changes compiler assumptions without checking values. Use runtime validation at the boundary.",
+      "Where should an invalid transition be detected?": "Detect it within the authoritative operation that knows the current state, and protect it with appropriate concurrency control.",
+      "What should a validator check for a title?": "Required string type, normalization, length and any domain-specific rules that matter to accepted titles.",
+      "Should every unexpected error return internal details?": "Use a safe generic response and record necessary diagnostic context in restricted logs.",
+      "How do you check that normalization is well defined?": "Test accepted variants and boundaries and confirm normalized values are used consistently for storage and identity checks."
+    },
+    "example": {
+      "topic": "Input validation and normalization",
+      "language": "typescript",
+      "note": "A TypeScript type and runtime parser work together. The parser enforces the same condition for every HTTP client."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Entities, relationships and grain": [
+        "A relational model organizes data as relations containing rows. Entity and relationship choices define what facts can be represented and how rows connect through keys.",
+        "I state the grain and ownership of tickets, comments and assignments before writing queries or selecting indexes."
+      ],
+      "Primary, unique and foreign keys": [
+        "A primary key identifies a row. A unique constraint prevents duplicate values under its rules. A foreign key constrains references to an existing parent relationship.",
+        "I put durable identity and uniqueness guarantees in the database so parallel callers cannot bypass them."
+      ],
+      "Normalization and denormalization": [
+        "Normalization organizes facts to reduce duplication and update anomalies. Denormalization repeats selected values for a justified access pattern and needs a plan to maintain consistency.",
+        "I begin with clear normalized entities and denormalize after measuring a read need."
+      ],
+      "NULL and domain constraints": [
+        "NULL represents missing or unknown SQL values. NOT NULL and CHECK constraints protect meaningful domain assumptions such as allowed status and valid ranges. A CHECK alone does not usually forbid NULL.",
+        "I document optional data and make required values explicit with constraints."
+      ],
+      "Migrations and backward compatibility": [
+        "Database migrations alter schemas or data. A staged migration can introduce compatible structures, backfill data and retire old fields after clients move. Rollback depends on what changed.",
+        "I add compatible changes first and verify the older service still works before removing old fields."
+      ],
+      "Storage decisions and data lifecycle": [
+        "Storage choices determine supported queries, durability, integrity and operational costs. Retention policies decide what data is kept and how deletion affects dependents and backups.",
+        "I choose relational storage when constraints and joins matter and document how data is retained and recovered."
+      ]
+    },
+    "answers": {
+      "How do you enforce a unique ticket reference under concurrency?": "Use a database uniqueness constraint and handle its conflict result. A precheck alone can race with another insert.",
+      "When denormalize a table?": "When measured read performance or access patterns justify it and you can prove how the duplicated facts stay consistent.",
+      "What happens when you compare a field with NULL using equals?": "The comparison usually yields unknown. Use IS NULL to check whether a field is missing.",
+      "Why add a constraint in addition to application validation?": "It protects stored state across concurrent requests, other writers and operational scripts that may bypass a particular handler.",
+      "How do you rename a field used by multiple live versions?": "Introduce the new field compatibly, migrate reads or writes, reconcile historical data and remove the previous field after verifying consumers moved."
+    },
+    "example": {
+      "topic": "Primary, unique and foreign keys",
+      "language": "sql",
+      "note": "The database protects fundamental ticket invariants even when a second application path writes the row."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Joins and cardinality": [
+        "Joins combine rows using predicates. A one-to-many join can repeat parent attributes, and outer joins preserve unmatched rows on the chosen side.",
+        "I confirm the expected result grain before joining tickets to their comments or history."
+      ],
+      "Aggregates, windows and query grain": [
+        "Grouping collapses rows into aggregate results. Window functions calculate over related rows while retaining rows in the output. Both depend on partition and ordering choices.",
+        "I use a window to rank tickets without losing individual rows and aggregate separately for per-status counts."
+      ],
+      "Indexes and access patterns": [
+        "An index adds a structure that can make lookups or ordering faster. Index benefit depends on selectivity, column order, workload and engine plan choices. Indexes also cost storage and writes.",
+        "I start with a measured slow query and choose an index that matches its filter and ordering."
+      ],
+      "EXPLAIN and actual execution": [
+        "EXPLAIN shows the execution plan and estimated costs. With ANALYZE, PostgreSQL executes the statement and reports actual behavior. The chosen plan depends on statistics, indexes and data.",
+        "I compare estimated and actual rows on a realistic dataset before deciding what to tune."
+      ],
+      "N+1 queries and batching": [
+        "An N+1 pattern loads a collection in one query, then performs an additional query per item. Batching, carefully planned joins and fetching only needed fields can reduce repeated round trips.",
+        "I watch how query count grows with page size and choose a batch or join that preserves grain."
+      ],
+      "Connection pooling": [
+        "A connection pool reuses database connections and limits concurrent access. Pool waits and execution time are separate signals, and each service replica contributes to database demand.",
+        "I size pools using aggregate capacity and measure waiting, not just SQL execution."
+      ]
+    },
+    "answers": {
+      "Does adding an index always speed up an endpoint?": "It depends on the plan and workload. Indexes add write and storage costs, and a sequential scan can be cheaper for broad queries.",
+      "What does EXPLAIN ANALYZE do?": "It runs the statement and reports observed execution. Use it carefully because a mutating statement can have effects unless appropriately contained.",
+      "How would you detect an N+1 pattern?": "Record query counts and timings for different page sizes, then inspect whether requests to related data grow one per row.",
+      "How do you paginate efficiently with a filter?": "Use a deterministic sort and cursor, then evaluate an index aligned with the filter and sorting based on actual execution.",
+      "Why can a larger pool make latency worse?": "It may add database contention and resource saturation. Compare pool waiting with database limits and representative traffic."
+    },
+    "example": {
+      "topic": "Indexes and access patterns",
+      "language": "sql",
+      "note": "In PostgreSQL, compare a keyset query before and after adding an index on the filter and order columns."
+    }
+  },
+  "s8": {
+    "topics": {
+      "ACID and transaction boundaries": [
+        "Atomicity is all-or-nothing behavior, consistency preserves defined rules, isolation governs concurrent visibility and durability retains committed data under the engine's guarantees. Transaction scope affects performance and correctness.",
+        "I put all related database changes inside one transaction and avoid holding it while waiting on unrelated network calls."
+      ],
+      "Visibility and isolation levels": [
+        "Isolation controls what concurrent work a transaction can observe. Engines differ in guarantees for named levels. PostgreSQL Read Committed typically uses a new snapshot per statement.",
+        "I pick the minimum isolation that protects the invariant and test the concurrent schedule that matters."
+      ],
+      "Locking, contention and deadlocks": [
+        "A lock coordinates access to a resource. Deadlocks arise when operations cyclically wait on each other. Databases can abort one transaction to resolve the cycle.",
+        "I acquire related resources in a consistent order, keep transactions short and retry only when the operation can safely repeat."
+      ],
+      "Optimistic concurrency control": [
+        "Optimistic control performs a conditional update against a version or expected value and detects conflicts if another writer changed the row. A conflict requires an explicit application response.",
+        "I include the caller's expected version in the database predicate and report a conflict when it no longer matches."
+      ],
+      "Uniqueness and concurrent inserts": [
+        "Two overlapping requests can pass the same initial read checks. A unique constraint or an atomic insert strategy lets the database enforce one accepted identity.",
+        "I rely on a constraint at write time and handle the resulting conflict with the public contract."
+      ],
+      "Consistency across systems": [
+        "A database transaction covers operations in its scope. External services and messages need separate delivery and recovery mechanisms, such as an outbox and idempotent processing.",
+        "I avoid claiming that a local commit also published a remote event unless that guarantee is explicitly built."
+      ]
+    },
+    "answers": {
+      "What is a lost update?": "A write replaces a value changed by another operation because it uses an outdated view or blindly overwrites state.",
+      "How do you detect a stale ticket update?": "Update where both ID and expected version match and compare the affected row count. Return a documented conflict when the version changed.",
+      "When should you retry a serialization failure?": "Retry the entire transaction if the operation is safe to repeat, using bounded attempts and the same request identity where necessary.",
+      "Why avoid network calls in an active transaction?": "They increase lock or snapshot lifetime and depend on unpredictable external latency. A separate coordination mechanism can keep local transactions short.",
+      "Does a database transaction automatically make remote messaging atomic?": "Its guarantees cover the database scope. Use an outbox or other explicit coordination when a separate delivery system is involved."
+    },
+    "example": {
+      "topic": "Optimistic concurrency control",
+      "language": "sql",
+      "note": "The service checks whether this update changed one row before reporting success. Parameter markers use PostgreSQL syntax."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Identity versus permission": [
+        "Authentication establishes who or what is making a request. Authorization evaluates whether that identity may perform an operation on a specific resource.",
+        "I authenticate at a clear boundary and check resource permission where the action actually happens."
+      ],
+      "Sessions and tokens": [
+        "A session represents an authenticated interaction over time. A session ID can reference server state. A signed token can carry claims, while access policy and invalidation still need deliberate handling.",
+        "I choose the mechanism based on trust boundaries, expiry, revocation and how credentials are delivered."
+      ],
+      "OAuth and OpenID Connect concepts": [
+        "OAuth is a framework for delegated authorization. OpenID Connect adds a standardized identity layer for clients that need authentication information from an identity provider.",
+        "I integrate a supported identity provider and verify the intended claims and scopes under its documented flow."
+      ],
+      "Roles, ownership and resource checks": [
+        "Role-based access control grants permissions by role. Resource-specific checks can consider ownership, organization or state in addition to a general role.",
+        "I check whether the actor can act on this specific ticket under the policy, including tenant scope when applicable."
+      ],
+      "Password handling and credential management": [
+        "Password handling involves secure verification, appropriate password hashing through maintained libraries or providers and controlled reset and recovery. Secrets should be scoped and rotated under policy.",
+        "I use a mature identity solution and keep credentials out of logs and unnecessary client exposure."
+      ],
+      "Audit and access test cases": [
+        "Audit evidence records relevant events and actor or resource identity as needed. Access regression tests exercise allowed and denied business actions against the documented policy.",
+        "I use synthetic identities and verify both allowed and denied cases with auditable outcomes."
+      ]
+    },
+    "answers": {
+      "How does authentication differ from authorization?": "Authentication establishes identity. Authorization evaluates whether the identified party can perform an action on the specified resource.",
+      "Is a valid token enough to read any ticket?": "The service also evaluates audience, expiry and the appropriate access policy, including resource or tenant scope.",
+      "How would you test permissions in a multi-tenant service?": "Use controlled tenants and roles, define expected permitted and denied actions in a matrix and verify the actual service decisions for those fixtures.",
+      "What makes browser session expiry reliable?": "An explicit session contract with expiry, appropriate client recovery and server-side enforcement matched to the mechanism.",
+      "Why separate identity provider integration from domain policies?": "The provider proves identity and may supply claims. Domain rules decide what that actor may do with a particular resource."
+    }
+  },
+  "s10": {
+    "topics": {
+      "Cache layers and TTL": [
+        "A cache reuses data or outputs under a policy. A TTL limits how long an entry may remain fresh. A cache can reduce dependency load while creating new invalidation and failure behavior.",
+        "I cache measured read bottlenecks with a documented freshness target and observe hit ratio and latency."
+      ],
+      "Cache-aside and invalidation": [
+        "In cache-aside, the application checks a cache, reads authoritative storage on a miss and fills the cache. Writes need a policy for invalidation, update or expiration.",
+        "I use safe keys and invalidate relevant entries after durable updates, then reason about concurrent fills."
+      ],
+      "Stampedes and hot keys": [
+        "A stampede occurs when many requests regenerate the same expired value at once. Request coalescing, jittered expiry and bounded fallbacks can reduce synchronized load. A highly popular key can also create uneven demand.",
+        "I measure hot key behavior and coordinate regeneration instead of sending every miss to the database simultaneously."
+      ],
+      "Redis data types and persistence goals": [
+        "Redis supplies in-memory data structures with different operations and configured persistence options. Durability, replication and eviction depend on deployment settings.",
+        "I use Redis for operations that benefit from its data model and verify whether the workload needs durability, replicas or recovery."
+      ],
+      "Rate limits and backpressure": [
+        "A rate limiter bounds actions over time. Algorithms such as token bucket use capacity and refill rules to permit controlled bursts. Backpressure limits or delays new work when a service is saturated.",
+        "I define the limit scope, user response and dependency constraints, and measure errors and saturation after applying it."
+      ],
+      "Cache isolation and failure behavior": [
+        "Cached responses can differ by user, tenant, filter or version. A cache outage can increase origin traffic. A fallback needs to preserve both access and resource limits.",
+        "I scope cache keys to the authority model and plan how to throttle or degrade safely when caching fails."
+      ]
+    },
+    "answers": {
+      "Why does cache-aside risk stale data?": "The database and cache update independently. A read can refill an old value around a write unless the policy addresses the race or accepts bounded staleness.",
+      "How do you choose a TTL?": "Use product freshness expectations, change frequency and dependency capacity. Measure stale results and origin load before tuning.",
+      "What is a cache stampede?": "Many callers miss the same value and rebuild it simultaneously, causing excess load. Coalesce or limit refresh and consider staggered expiry.",
+      "What does a token bucket permit?": "It limits long-term request rate while allowing bursts up to available tokens under the configured capacity.",
+      "When should an endpoint return 429?": "When the caller exceeds an applicable request limit. Provide useful retry information when supported and avoid letting the limit create excess backend work."
+    },
+    "example": {
+      "topic": "Cache-aside and invalidation",
+      "language": "text",
+      "note": "The example cache-aside flow uses authoritative reads and a bounded TTL. Decide how to prevent an old fill racing with a save if freshness requires it."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Queue and worker responsibilities": [
+        "A queue buffers tasks for workers. The producer records a unit of work and the worker processes it asynchronously. A caller can receive acknowledgment before the work finishes.",
+        "I persist the job with a stable ID and expose a status that shows whether it completed."
+      ],
+      "Acknowledgment and delivery guarantees": [
+        "Acknowledgment tells a broker how to treat a consumed message. Under at-least-once delivery a message can reappear, so handlers are designed to tolerate repetition.",
+        "I acknowledge only after the intended effect is durable and keep deduplication where the effect is applied."
+      ],
+      "Retries, deadlines and dead-letter handling": [
+        "Retries repeat work after eligible failures. Bounded attempts, delays and remaining deadlines limit amplification. A dead-letter destination can preserve failed jobs for diagnosis according to broker configuration.",
+        "I distinguish retryable dependency problems from permanent data errors and give dead-letter work an owner."
+      ],
+      "Idempotent consumers and stable events": [
+        "An idempotent consumer can receive the same delivery more than once without repeating the intended effect. Stable IDs and uniqueness constraints help record processing consistently with the effect.",
+        "I replay an event with the same ID and verify business state changes one time."
+      ],
+      "Ordering, partitions and concurrency": [
+        "Ordering depends on the queue or log and its configuration. Partitioned systems may preserve ordering within a partition while allowing parallel processing across partitions.",
+        "I choose a per-resource ordering key only when the product needs it and test what happens with concurrent workers."
+      ],
+      "Job observability and capacity": [
+        "Queue depth shows a count of waiting work. Queue age shows how long work has waited. Combining them with completion and retry signals helps distinguish short bursts from sustained overload.",
+        "I watch oldest age and completion rates and verify worker scaling does not overload a shared dependency."
+      ]
+    },
+    "answers": {
+      "What happens if a worker commits work then crashes before acknowledgment?": "The broker may redeliver the message. Application deduplication should return the existing result or avoid a duplicate effect.",
+      "Why move notification delivery into a worker?": "It lets the API accept the primary operation promptly and retry notifications independently with durable tracking.",
+      "When use a dead-letter destination?": "Use it for jobs that cannot continue after policy limits or permanent errors, with an owner and a procedure to inspect or replay when appropriate.",
+      "What is an important queue alert?": "Oldest age or time-to-completion relative to the user commitment, supported by depth, retries, errors and throughput.",
+      "Can you guarantee global order across partitions?": "Typical partitioned logs define order within each partition. Use an appropriate model if the application needs ordering across different resources."
+    },
+    "example": {
+      "topic": "Idempotent consumers and stable events",
+      "language": "text",
+      "note": "Choose deadlines and retry rules deliberately. Each attempt uses the same job identity and an independently verifiable effect."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Synchronous and asynchronous interfaces": [
+        "Synchronous calls require waiting for a response. Asynchronous communication accepts work or sends events for later processing. Each has different delivery, visibility and failure tradeoffs.",
+        "I keep immediate work on the critical path and move work that can complete later to a durable queue when justified."
+      ],
+      "Service boundaries and data ownership": [
+        "A service boundary separates responsibility and data ownership. Shared mutation of an authoritative database across independently deployed services can couple schema evolution and runtime behavior.",
+        "I identify one service as authoritative for tickets and expose contracts for dependent teams."
+      ],
+      "Timeouts, retries and circuit breakers": [
+        "Timeouts cap resource waiting. Retries repeat eligible operations. A circuit breaker can temporarily reject calls after a pattern of failures so dependencies have time to recover.",
+        "I budget deadlines across calls and use bounded retries only where they are safe."
+      ],
+      "Partial failure and degradation": [
+        "Distributed components can fail independently. A graceful-degradation policy chooses which core functionality remains when a dependency is slow or unavailable.",
+        "I define whether a missing dependency should block the action or allow a documented fallback."
+      ],
+      "Gateway and service discovery": [
+        "A gateway can expose, route and enforce common transport policies for backend services. Service discovery maps an internal name to available endpoints or a load balancer.",
+        "I use gateway policies for shared routing and keep domain authorization and correctness in each service."
+      ],
+      "Consistency tradeoffs and ownership": [
+        "Replicas and projections can expose delayed updates. Consistency requirements should reflect the operation and user experience. Cross-service recovery needs explicit evidence.",
+        "I use the authoritative service for critical writes and document how quickly derived views and notifications catch up."
+      ]
+    },
+    "answers": {
+      "Why is there no simple remote call that always behaves like a local function?": "Networks and remote processes fail independently and can time out after committing an effect. The caller needs deadlines and a way to resolve uncertainty.",
+      "What makes a circuit breaker useful?": "It reduces repeated calls to a failing dependency and saves capacity while the dependency recovers. It needs a policy for probing recovery.",
+      "When should a new service own its database?": "When independent operation and schema evolution justify the boundary. Define a supported access contract and avoid cross-service tables as a hidden API.",
+      "How do you design for a slow optional dependency?": "Use a bounded timeout and a defined fallback, make degraded behavior observable and verify the main user flow still works.",
+      "What does eventual consistency mean for users?": "Derived data can be temporarily stale. Define when it catches up, make important results confirmable and communicate delays where necessary."
+    },
+    "example": {
+      "topic": "Gateway and service discovery",
+      "language": "text",
+      "note": "Each remote call adds an independent failure and latency boundary. Prefer one owner for the main resource."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Command identity and retried writes": [
+        "A request identity associates intentional retries with one logical action. A key reuse policy must define scope, payload comparison, lifetime and behavior if the first result is uncertain.",
+        "I reuse a stable key for retries and reject changing the command under that same key."
+      ],
+      "Transactional outbox": [
+        "An outbox is a durable record created alongside a state change. A publisher sends pending records after commit. Duplicate delivery can still occur, so consumers need idempotent effects or another explicit guarantee.",
+        "I commit the business update and an outbox row together and design the publisher and consumer for replay."
+      ],
+      "Saga and compensation": [
+        "A saga is a sequence of local transactions across boundaries. Compensation attempts to counteract a prior effect under business rules if a later step cannot proceed. Some operations need manual resolution.",
+        "I model intermediate states and define how to recover each partially completed step."
+      ],
+      "Read-your-write and consistency windows": [
+        "A projection copies or derives data for reads. It may lag durable writes. Read-your-write behavior can use the authoritative store or an explicit acknowledged state for the writer.",
+        "I show the committed ticket result from the write and document when search or analytics will reflect it."
+      ],
+      "Ordering, replay and schema evolution": [
+        "Replay processes events again from a recorded position. Versioned schemas, stable identities and checkpoints support reprocessing under known assumptions. Ordering guarantees depend on the event system.",
+        "I document replay scope and ordering, then verify current stored state after a repeated event."
+      ],
+      "Reconciliation and repair flows": [
+        "Reconciliation compares independent views of expected and observed work. A repair process scopes correction, records evidence and verifies it without duplicating accepted effects.",
+        "I compare intent with outcome by operation ID and repair only the missing or invalid steps."
+      ]
+    },
+    "answers": {
+      "What would you store for an idempotent create request?": "A scoped key, normalized input identity and durable reference to the result, committed with the business change.",
+      "Does an outbox provide exactly-once processing?": "It reliably records delivery intent with the business change. Retries can duplicate publication or handling, so processing must protect the business effect.",
+      "When is compensation needed?": "When a multi-step workflow has already committed an effect that must be corrected after a later failure. Compensation follows domain rules.",
+      "How would you detect a lost event?": "Compare authoritative changes or outbox intents with processed IDs and consumer state. Account for expected delays and repair only confirmed gaps.",
+      "How should a client recover after a possible timeout on a create?": "Use the same documented key for the same intent or query an operation status before submitting a different action."
+    },
+    "example": {
+      "topic": "Transactional outbox",
+      "language": "sql",
+      "note": "In PostgreSQL, use the generated ticket ID to store delivery intent in an existing outbox table. The separate publisher retries delivery."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Domain unit tests": [
+        "Unit tests exercise a small behavior in isolation. They work well for deterministic parsing, calculation and state rules with explicit inputs and expectations.",
+        "I test individual transitions and validation boundaries before adding slower integration checks."
+      ],
+      "Integration and database tests": [
+        "Integration tests verify collaborating components such as an HTTP handler and database under a realistic contract. They can expose schema, query and concurrency issues pure tests cannot observe.",
+        "I test a write through the real DB and prove a retry does not add a duplicate row."
+      ],
+      "API and consumer contracts": [
+        "Contract tests check documented interaction expectations. A provider test can confirm HTTP details and business state while consumer-specific checks protect actual integration assumptions.",
+        "I verify response status and shape and read the stored resource to confirm the expected effect."
+      ],
+      "Fixtures and isolation": [
+        "Fixtures provide a controlled starting state. Independent or uniquely keyed state helps tests stay repeatable regardless of run order or concurrency.",
+        "I create a fresh database or isolated fixture so a test does not rely on existing rows."
+      ],
+      "Failure, retry and concurrency tests": [
+        "Failure-mode tests exercise timeouts, rollback and repeated or concurrent execution. Strong assertions check final state and user-visible outcomes.",
+        "I send two identical retries together and prove resource identity and count are correct."
+      ],
+      "Test automation and release gates": [
+        "CI gates run selected automated checks before changes can be promoted. Useful test evidence includes exact fixture, revision and observable assertion outcomes.",
+        "I run unit and service tests with pinned inputs and retain readable failure output for review."
+      ]
+    },
+    "answers": {
+      "When would you prefer an integration test to a unit test?": "When correctness depends on real collaboration such as transaction behavior, database uniqueness or HTTP serialization.",
+      "How do you check create idempotency?": "Submit the same request identity twice, compare returned resource IDs and verify the authoritative store contains one resource.",
+      "What do you test for a malformed API request?": "A safe documented error and no unintended state change, then recovery with a valid request.",
+      "How do you test concurrency deterministically?": "Control request sequencing or run overlapping requests against an isolated fixture, then assert all permitted outcomes and final state rather than timing assumptions.",
+      "Does a passing schema check prove business correctness?": "It proves selected shape expectations. Add assertions for amounts, resource state, permissions and effects as relevant."
+    },
+    "example": {
+      "topic": "API and consumer contracts",
+      "language": "javascript",
+      "note": "This test checks the public JSON contract against an isolated instance of the supplied Service Desk lab."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Latency percentiles and request paths": [
+        "Latency percentiles describe the distribution of response durations. p95 and p99 highlight slower groups. Scope, selected operations and error responses affect interpretation.",
+        "I inspect latency by route and workload and compare successful duration with error rate before claiming an improvement."
+      ],
+      "Profiling and bottleneck evidence": [
+        "Profiling records where runtime work spends time or memory. An endpoint can be limited by CPU, I/O, locks, pools or downstream latency. Choose remediation from observed evidence.",
+        "I trace the slow request and examine the saturated resource before optimizing code."
+      ],
+      "Scaling horizontally and vertically": [
+        "Horizontal scaling adds instances. Vertical scaling increases resources on an instance. Shared state, pools and dependencies can limit gains.",
+        "I verify the service is safe to scale and check whether adding instances increases pressure on the database."
+      ],
+      "Connection and concurrency budgets": [
+        "A concurrency budget limits in-flight work so dependencies remain healthy. Pool sizes, timeouts and queue limits should be considered across replicas rather than independently.",
+        "I budget connections across all API instances and monitor queue wait and timeout evidence."
+      ],
+      "Load testing and saturation": [
+        "Load testing applies a defined traffic pattern to measure behavior and limits. Useful results include achieved traffic, latency, resource saturation and errors.",
+        "I start with a controlled workload and compare equivalent runs with the same test inputs."
+      ],
+      "Admission control and degraded service": [
+        "Admission control refuses or defers work when capacity is constrained. Shedding optional work, rate limiting and backpressure can preserve critical behavior under overload.",
+        "I protect expensive endpoints and provide clear errors with useful retry guidance when supported."
+      ]
+    },
+    "answers": {
+      "How can average response time hide a problem?": "An average can hide a slow tail or fast failures. Look at percentiles, count and error rate within relevant operations.",
+      "Why might scaling the API worsen database performance?": "Each replica can add connections and concurrent queries. Shared storage might already be saturated, so more callers reduce useful throughput.",
+      "What do you measure before adding a cache?": "Request path duration, query cost, traffic distribution and allowable staleness. Confirm whether origin work is the real bottleneck.",
+      "What is an example of latency budgeting?": "Give an endpoint an overall deadline and allocate bounded time across its required dependencies, leaving room for processing and response.",
+      "How do you verify a performance improvement?": "Compare reproducible runs with the same workload and evaluate completion rate, latency distribution, errors and resource cost."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Structured logs and correlation IDs": [
+        "Structured logs record events with fields that can be queried, such as route, request ID and outcome. Correlation IDs connect relevant events across components. Sensitive inputs need explicit handling.",
+        "I log request outcomes and IDs without recording credentials or unnecessary customer data."
+      ],
+      "Metrics and latency distributions": [
+        "Metrics summarize system behavior over time. Request counters track rates, histograms describe distributions and gauges can show current resource use. Label selection affects storage and interpretation.",
+        "I monitor request rate, errors, latency and the saturation of pools or dependencies."
+      ],
+      "Tracing and dependency spans": [
+        "A trace links spans representing distributed work for a request or operation. Context propagation associates spans across dependencies. Sampling and instrumentation affect what is observed.",
+        "I follow the slow or failed request and confirm which span diverged before diagnosing the next layer."
+      ],
+      "SLOs, alerts and business symptoms": [
+        "An SLI measures delivered behavior and an SLO expresses a target. Alerts should identify relevant impact and lead to an actionable response. Healthy internals alone do not establish a healthy user outcome.",
+        "I alert on meaningful error or latency symptoms and pair the alert with ownership and a runbook."
+      ],
+      "Runbooks and incident mitigation": [
+        "A runbook documents operational evidence and response options for a failure mode. Incident mitigation reduces customer impact while the team investigates cause and recovery.",
+        "I assess impact, match symptoms with known evidence and verify recovery on the real operation."
+      ],
+      "Post-incident follow-through": [
+        "Incident reviews document timeline, impact and contributing factors. Improvement actions should have ownership and measurable verification.",
+        "I turn a recovery lesson into a monitored guardrail, regression test or clear process improvement."
+      ]
+    },
+    "answers": {
+      "What do you inspect for a sudden rise in create-ticket errors?": "Compare error codes by release and route, inspect failure traces and database wait or constraints, and verify user-facing impact.",
+      "Why not put all request IDs into metric labels?": "They create very high cardinality. Keep request IDs in traces or logs and use bounded labels for aggregate metrics.",
+      "What is a high-quality alert?": "It has a defined condition tied to user impact, an owner, useful context and an actionable starting point.",
+      "How do you tell whether a timeout happened in the DB or before it?": "Use trace spans and logs to separate pool wait, execution time and preceding dependency delay.",
+      "When can an incident be closed?": "After impact has ended and recovery is verified on affected paths and data. Record remaining follow-up and ownership."
+    },
+    "example": {
+      "topic": "SLOs, alerts and business symptoms",
+      "language": "text",
+      "note": "Compare the same route and time window, then follow one failed request through logs, traces and the database."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Parameterized data access": [
+        "Parameterized queries pass values separately from SQL structure. Dynamic identifiers require allowlisted construction when necessary. Parameter binding does not decide whether the actor may access a row.",
+        "I bind values with the driver and include authorized scope in the operation that reads or writes data."
+      ],
+      "Input and output limits": [
+        "API limits bound memory, execution time and data scope. Output rules ensure clients get only the intended fields and avoid disclosure of internal details in errors.",
+        "I set request and page limits, return selected fields and reject malformed input at its boundary."
+      ],
+      "Secrets and environment separation": [
+        "Secrets protect access to dependencies. Managed provisioning, limited privileges, rotation and separate environments reduce accidental disclosure and operational impact.",
+        "I deliver secrets through the approved runtime and avoid logging config values or storing secrets with code."
+      ],
+      "Dependency hygiene and release review": [
+        "Dependency hygiene tracks packages and runtime versions, reviews findings and changes, and applies updates based on impact and compatibility. Reproducible inputs aid verification.",
+        "I review dependencies and test a patch against the affected operations before promotion."
+      ],
+      "Service protection and reliability limits": [
+        "Operational controls such as rate limits, timeouts and resource quotas protect shared capacity. Limits should be scoped and monitored to avoid accidental rejection of regular traffic.",
+        "I define which calls consume capacity and ensure users get consistent, actionable failure responses under limits."
+      ],
+      "Auditability and sensitive data lifecycle": [
+        "Audit logs record relevant actions under retention and privacy policies. Data lifecycle rules specify retention, deletion and recovery needs for application records and associated diagnostics.",
+        "I record actor and outcome where policy requires it and avoid retaining unnecessary sensitive information."
+      ]
+    },
+    "answers": {
+      "Why bind SQL parameters?": "Binding separates values from SQL structure so supplied values do not change the intended query. Keep authorization and input constraints in place too.",
+      "Why cap a public list endpoint?": "A bound protects query cost, memory and response size. Document pagination so callers can retrieve more data safely.",
+      "What should a server send for an internal exception?": "Send a safe, documented error and use scoped diagnostics to record what happened without disclosing implementation details.",
+      "How do you deploy a new credential safely?": "Apply approved rotation, update consumers under controlled configuration, verify service access and expire the old credential according to policy.",
+      "What evidence belongs in an access audit?": "Include the event, authorized actor identity, resource scope, outcome and timestamp as needed under retention and privacy requirements."
+    },
+    "example": {
+      "topic": "Parameterized data access",
+      "language": "sql",
+      "note": "A parameterized query passes values as data. The resource authorization predicate must use the server's authenticated context."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Versioned artifacts and CI checks": [
+        "A versioned deployment promotes a known build output. CI verifies checks at defined gates and produces evidence that operators can connect to a running revision.",
+        "I record the image or release identity and confirm it before diagnosing deployment behavior."
+      ],
+      "Health, readiness and shutdown": [
+        "A health signal can show a process responds. Readiness represents whether it can accept traffic under defined conditions. Graceful shutdown drains work before closing dependencies.",
+        "I test startup, failure and drain behavior so traffic reaches compatible ready instances."
+      ],
+      "Compatible database migrations": [
+        "An expand-and-contract migration adds compatible structure, moves existing consumers and data, and retires older structures later. Compatibility matters during rolling release and rollback.",
+        "I verify both versions read and write correctly before removing an old schema field."
+      ],
+      "Configuration and environment parity": [
+        "Environments may differ in credentials, hostnames, scale and datasets. Build identity and runtime expectations should remain traceable and only known differences should affect behavior.",
+        "I validate config at startup and use realistic service dependencies and test data before promotion."
+      ],
+      "Rollback, recovery and data implications": [
+        "A rollback returns code or routing to an approved state. Changes already made to stored data may need a separate recovery or compatibility plan.",
+        "I confirm the old version understands current data before reverting and verify critical writes after recovery."
+      ],
+      "Run-time ownership and maintenance": [
+        "Operational handoff identifies owners, alerts, deployment procedures and recovery checks. Routine exercises demonstrate that mechanisms such as backups actually restore service under agreed targets.",
+        "I publish runbooks and repeat key recovery checks instead of relying on unverified assumptions."
+      ]
+    },
+    "answers": {
+      "When is an app-only rollback insufficient?": "When stored data, schema or messages written by the new version are incompatible with the old version. Use a data recovery or forward-fix plan.",
+      "Why separate liveness from readiness?": "A live process may be warming up or unable to accept traffic. Readiness controls routing while liveness identifies conditions where restart helps.",
+      "What are common migration risks during rolling deployment?": "Old and new replicas may read or write different formats. Design compatibility and verify the rollout and rollback windows.",
+      "How would you verify a deployment worked?": "Confirm the expected artifact, healthy readiness, relevant service metrics and a real read and write journey.",
+      "What evidence would support a safe recovery claim?": "A successful restore or rollback rehearsal with observed recovery time and data integrity checks for critical operations."
+    },
+    "example": {
+      "topic": "Compatible database migrations",
+      "language": "text",
+      "note": "Use this release sequence when existing and candidate service versions may run concurrently."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Functional and non-functional requirements": [
+        "Functional requirements specify behaviors. Non-functional requirements define qualities such as latency, availability and security. Both affect scope and architectural choices.",
+        "I clarify the important operations and define success and failure conditions before drawing services."
+      ],
+      "Estimations and peak workloads": [
+        "Capacity estimates connect inputs such as entity size, request rate and retention to resource demand. Estimates guide decisions and should be updated with measured workload behavior.",
+        "I estimate steady and peak load, state the assumptions and identify which numbers I would verify first."
+      ],
+      "Data model and critical access paths": [
+        "Access paths are the ways consumers read or modify data. Modeling decisions consider common filters, resource identity, write contention and the allowed freshness of views.",
+        "I design around core reads and writes and protect business invariants with constraints and version checks."
+      ],
+      "Service decomposition and delivery flow": [
+        "A service design describes request and event paths plus authoritative state ownership. Optional systems such as caches and queues should address a real need and have visible failure handling.",
+        "I start with an API and authoritative store, then add a queue or cache only for a clear bottleneck or workflow."
+      ],
+      "Failure-mode design": [
+        "Failure-mode design anticipates plausible problems and defines detection and mitigation. Common distributed issues include partial success, delay, duplicate delivery and resource saturation.",
+        "I describe how a timed-out create can be retried safely and how I would prove its final state."
+      ],
+      "Communicating tradeoffs and evolution": [
+        "A tradeoff weighs outcomes and costs under stated conditions. A good design answer can identify future triggers for growth without implementing complexity early.",
+        "I state which guarantees I prioritize today and what metrics or requirements would justify the next change."
+      ]
+    },
+    "answers": {
+      "How would you design a reliable ticket system?": "Define create, list and close behavior. Use durable identities, cursor pagination and valid state transitions. Add async delivery only where needed and observe critical paths.",
+      "How do you start a capacity estimate?": "Identify traffic per operation, expected burst, object size, retention and latency needs. Measure uncertain workload assumptions before sizing production.",
+      "What would you store in a ticket cache?": "Only values whose freshness and access scope can be defined. Keep the database authoritative and measure whether caching helps the target read.",
+      "How do you design a notification when messaging is temporarily down?": "Commit an outbox intent with the ticket, retry publication under policy and process delivery idempotently with observable pending and failed states.",
+      "What are two useful follow-up design questions?": "Ask what happens when a write times out and whether a returned projection can lag. They reveal recovery and consistency requirements."
+    },
+    "example": {
+      "topic": "Service decomposition and delivery flow",
+      "language": "text",
+      "note": "Explain what a client should observe along the write path and what is allowed to lag."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Project contract and reproducibility": [
+        "A backend portfolio describes an executable service, API contract and repeatable verification. It should expose how requests affect storage and how failure cases behave.",
+        "I include startup commands, sample requests and test outcomes so a reviewer can reproduce my service quickly."
+      ],
+      "Domain-to-database walkthrough": [
+        "A backend walkthrough follows one operation from request validation through domain decisions and persistence to the response. It highlights which state is authoritative and what happens under failure.",
+        "I trace a ticket create and close, point to their data guarantees and explain why retries do not duplicate an effect."
+      ],
+      "Live coding and SQL communication": [
+        "A live exercise evaluates correctness, reasoning and code clarity under time limits. Explicit assumptions and edge case validation make decisions visible.",
+        "I clarify effects before coding, test a small success case and include concurrency or input boundaries when relevant."
+      ],
+      "Debugging story and ownership": [
+        "A debugging story presents the observed symptom, investigation, mitigation and result. It helps explain individual contributions and how evidence influenced decisions.",
+        "I walk through the first incorrect signal, show my fix and report the follow-up check that proved recovery."
+      ],
+      "Production tradeoffs and next steps": [
+        "Production readiness includes authentication, monitoring, deployment, recovery and capacity decisions. A practice project can show a focused behavior and document what a larger environment would add.",
+        "I name the work needed to harden the lab for production and connect it to actual scale and risk."
+      ],
+      "Resume evidence and final check": [
+        "Evidence-based portfolio claims describe the implemented scope, measurable outcome and test conditions. A candidate should be able to rerun evidence and discuss gaps.",
+        "I describe verified scenarios such as concurrent retry and persistence and avoid unsupported performance claims."
+      ]
+    },
+    "answers": {
+      "How would you demo the API in one minute?": "Create a ticket, replay the key, then close using its version and demonstrate the stale write rejection. Point to the tests.",
+      "What distinguishes your project from a basic CRUD sample?": "Show documented retry behavior, transactional idempotency, versioned transitions, stable pagination and verified state after a restart.",
+      "How do you answer a system design follow-up about increased traffic?": "Measure or estimate operation rates, find likely constraints and choose changes based on data access, connection budgets and failure risks.",
+      "What first production improvement would you make?": "Choose based on intended deployment and users. Common early needs are a real identity boundary, restricted access and monitoring tied to user outcomes.",
+      "How do you handle an interview question you cannot fully solve?": "State known constraints, explain your assumptions and propose a concrete experiment or reading that would verify the unknown."
+    }
+  }
+}

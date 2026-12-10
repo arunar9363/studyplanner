@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BookOpen, ListChecks, MessageCircle, Send, X } from 'lucide-react'
-import { getBuiltInHandbookReply } from '../lib/handbookBuiltIn'
+import { formatBuiltInHandbookReply } from '../lib/handbookBuiltIn'
 import { recentTutorHistory, TUTOR_QUESTION_LIMIT } from '../lib/handbookTutor'
 import { requestHandbookTutor } from '../services/studyApi'
+import { RevisionBookmark } from './HandbookRevision'
 
 const HandbookResponse = lazy(() => import('./HandbookResponse'))
 
@@ -26,7 +27,7 @@ function secondsUntil(retryAt) {
   return Math.max(0, Math.ceil(((retryAt ?? 0) - Date.now()) / 1000))
 }
 
-export default function HandbookTutor({ chapter, track }) {
+export default function HandbookTutor({ chapter, bookId, track, preparedContent, saved }) {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState([])
   const [draft, setDraft] = useState('')
@@ -97,7 +98,7 @@ export default function HandbookTutor({ chapter, track }) {
       if (previous > 0) scrollToTurn(thread.current, previous)
       return
     }
-    const reply = getBuiltInHandbookReply(chapter.context, action)
+    const reply = formatBuiltInHandbookReply(chapter.context, action, preparedContent)
     if (!reply) {
       setError({ description: 'Study material for this chapter is unavailable.' })
       setRetrySeconds(0)
@@ -112,8 +113,17 @@ export default function HandbookTutor({ chapter, track }) {
     opener.current?.focus()
   }
 
+  function renderAnswerBookmark(title, answer) {
+    return <RevisionBookmark item={{ bookId, chapterId: chapter.id, kind: 'answer', title, answer }} saved={saved} />
+  }
+
   return (
     <>
+      {chapter.questionItems.map((item, index) => createPortal(
+        <RevisionBookmark item={{ bookId, chapterId: chapter.id, kind: 'question', title: chapter.context.questions[index] }} saved={saved} />,
+        item,
+        item.id,
+      ))}
       {Object.entries(actions).map(([action, { button, icon: Icon }]) => createPortal(
         <button type="button" data-tutor-action={action} aria-controls={panelId} aria-expanded={open}
           onClick={(event) => openAction(action, event.currentTarget)}>
@@ -143,7 +153,9 @@ export default function HandbookTutor({ chapter, track }) {
                 {turns.map(({ action, text, reply }, index) => (
                   <article className="chapter-tutor-turn" key={index} data-tutor-turn={index}>
                     <div className="chapter-tutor-message">{actions[action]?.label ?? text}</div>
-                    <Suspense fallback={<p role="status">Formatting the reply…</p>}><HandbookResponse text={reply} /></Suspense>
+                    <Suspense fallback={<p role="status">Formatting the reply…</p>}>
+                      <HandbookResponse text={reply} action={action} renderBookmark={renderAnswerBookmark} />
+                    </Suspense>
                   </article>
                 ))}
                 {pending && (

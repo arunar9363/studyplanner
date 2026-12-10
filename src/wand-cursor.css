@@ -1,0 +1,58 @@
+.reader-wand { display: none; }
+
+@media (any-pointer: fine) {
+  .has-wand-cursor, .has-wand-cursor * { cursor: none !important; }
+  .has-wand-cursor .reader-wand {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .reader-wand-light {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 156px;
+    height: 156px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle closest-side, #fff3c86b, #ffd9933b 28%, #ffbe581a 58%, transparent 100%);
+    mix-blend-mode: screen;
+  }
+  [data-theme='dark'] .reader-wand-light {
+    background: radial-gradient(circle closest-side, #ffde8c78, #ffc36b42 30%, #f9a8461c 62%, transparent 100%);
+  }
+  .reader-wand::before,
+  .reader-wand::after { content: ''; position: absolute; }
+  .reader-wand::before {
+    top: -4px;
+    left: 0;
+    z-index: 1;
+    width: 39px;
+    height: 8px;
+    background:
+      repeating-linear-gradient(104deg, transparent 0 3px, #f4d1a629 3px 4px, transparent 4px 7px),
+      linear-gradient(90deg, #b29168, #865838 43%, #62412e 63%, #b38760 64% 67%, #603f2a 68% 75%, #a5754d 76% 79%, #4c3224 81%, #684631);
+    border-radius: 4px;
+    clip-path: polygon(0 45%, 48% 32%, 60% 13%, 92% 0, 100% 22%, 100% 78%, 92% 100%, 60% 87%, 48% 68%, 0 55%);
+    transform: rotate(43deg);
+    transform-origin: 0 50%;
+  }
+  .reader-wand::after {
+    top: -4px;
+    left: -4px;
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    border: 1px solid #dba249;
+    border-radius: 50%;
+    background: #fff9dd;
+    box-shadow: 0 0 5px 2px #ffda85, 0 0 13px 4px #e4a44e8c;
+  }
+}
+
+@media print {
+  .has-wand-cursor .reader-wand { display: none; }
+}

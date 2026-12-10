@@ -7,7 +7,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import Markdown from 'react-markdown'
 import { getBuiltInHandbookReply } from '../src/lib/handbookBuiltIn.js'
 import { HANDBOOKS } from '../src/lib/handbooks.js'
-import { DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, normalizeLearningTrack, QA_TRACK } from '../src/lib/tracks.js'
+import {
+  BACKEND_TRACK, BUSINESS_ANALYSIS_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK,
+  DEVOPS_TRACK, FRONTEND_TRACK, normalizeLearningTrack, QA_TRACK,
+} from '../src/lib/tracks.js'
 import { createStudyHandler } from './studyAssistant.js'
 
 const books = Object.fromEntries(HANDBOOKS.map(({ id, title }) => [id, title]))
@@ -54,14 +57,17 @@ for (const [bookId, title] of Object.entries(books)) {
     assert.equal(chapters.length, 20)
 
     for (const chapter of chapters) {
-      if (['data-engineer', 'qa-engineer', 'devops-cloud-engineer'].includes(bookId)) {
+      if ([
+        'data-engineer', 'qa-engineer', 'devops-cloud-engineer',
+        'frontend-engineer', 'backend-engineer', 'business-analyst',
+      ].includes(bookId)) {
         assert.equal(chapter.topics.length, 6, chapter.title)
         assert.equal(chapter.questions.length, 5, chapter.title)
       }
       for (const [action, count] of [['explain', chapter.topics.length], ['answers', chapter.questions.length]]) {
         const label = `${title} ${chapter.title} ${action}`
         assert.ok(count > 0, label)
-        const reply = getBuiltInHandbookReply(chapter, action)
+        const reply = await getBuiltInHandbookReply(chapter, action)
         assert.ok(reply, label)
         const markup = renderToStaticMarkup(createElement(Markdown, {}, reply))
         assert.equal((markup.match(/<h2>/g) || []).length, count, label)
@@ -79,7 +85,7 @@ for (const [bookId, title] of Object.entries(books)) {
 
 test('follow-up doubts still use Groq with the prepared lesson in chat history', async (t) => {
   const [chapter] = await publishedChapters('ai-engineer')
-  const reply = getBuiltInHandbookReply(chapter, 'explain').slice(0, 4500)
+  const reply = (await getBuiltInHandbookReply(chapter, 'explain')).slice(0, 4500)
   const askGroq = t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions')
     const payload = JSON.parse(options.body)
@@ -95,14 +101,23 @@ test('follow-up doubts still use Groq with the prepared lesson in chat history',
   assert.equal(askGroq.mock.callCount(), 1)
 })
 
-for (const [bookId, track, assets] of [
+for (const [bookId, track, assets, drillPrefix = 'sql'] of [
   ['data-analyst', DATA_ANALYSIS_TRACK, ['data-analyst-retail-pulse.sql']],
   ['data-engineer', DATA_ENGINEERING_TRACK, ['data-analyst-retail-pulse.sql', 'data-engineer-retail-pipeline.sql']],
   ['qa-engineer', QA_TRACK, ['qa-engineer-order-desk.mjs', 'qa-engineer-order-desk.test.mjs', 'qa-engineer-order-ledger.sql']],
   ['devops-cloud-engineer', DEVOPS_TRACK, [
     'devops-cloud-release-desk.mjs', 'devops-cloud-release-desk.test.mjs',
     'devops-cloud-release-desk.Dockerfile', 'devops-cloud-release-desk.k8s.yaml',
-  ]],
+  ], 'troubleshoot-'],
+  ['frontend-engineer', FRONTEND_TRACK, [
+    'frontend-retail-storefront.tsx', 'frontend-retail-storefront.css', 'frontend-retail-catalog.json',
+  ], 'ui-drill-'],
+  ['backend-engineer', BACKEND_TRACK, [
+    'backend-service-desk.mjs', 'backend-service-desk.test.mjs',
+  ], 'service-drill-'],
+  ['business-analyst', BUSINESS_ANALYSIS_TRACK, [
+    'business-analyst-retail-returns-case.md', 'business-analyst-retail-returns-uat.csv',
+  ], 'case-drill-'],
 ]) {
   test(`${books[bookId]} publishes both roadmaps and every item in its preparation checklist`, async () => {
     const book = HANDBOOKS.find(({ id }) => id === bookId)
@@ -113,7 +128,6 @@ for (const [bookId, track, assets] of [
     assert.equal(ids.length, book.checks)
     assert.equal(new Set(ids).size, ids.length)
     assert.equal(ids.filter((id) => id.startsWith('practice')).length, 50)
-    const drillPrefix = bookId === 'devops-cloud-engineer' ? 'troubleshoot-' : 'sql'
     assert.equal(ids.filter((id) => id.startsWith(drillPrefix)).length, 25)
 
     for (const [title, count] of [['21-day plan', 21], ['Emergency 7-day plan', 7]]) {
@@ -123,8 +137,36 @@ for (const [bookId, track, assets] of [
     }
     assert.match(html, /<h3>Daily routine<\/h3>\s*<p>[^<]+<\/p>/)
     assert.deepEqual(Array.from(html.matchAll(/href="([^"]+)" data-handbook-download download/g), ([, asset]) => asset), assets)
+    const downloads = await Promise.all(assets.map((asset) =>
+      readFile(new URL(`../public/handbooks/${asset}`, import.meta.url))))
+    assert.ok(downloads.every((asset) => asset.length > 0))
   })
 }
+
+test('Business Analyst returns requirements and UAT scenarios trace both ways', async () => {
+  const [analysis, matrix, chapters] = await Promise.all([
+    readFile(new URL('../public/handbooks/business-analyst-retail-returns-case.md', import.meta.url), 'utf8'),
+    readFile(new URL('../public/handbooks/business-analyst-retail-returns-uat.csv', import.meta.url), 'utf8'),
+    publishedChapters('business-analyst'),
+  ])
+  const scenarios = new Map(Array.from(matrix.matchAll(/^(UAT-\d+),([\w|-]+),/gm),
+    ([, id, requirements]) => [id, requirements.split('|').sort()]))
+  assert.equal(scenarios.size, 14)
+  for (const [scenario, expected] of scenarios) {
+    const requirements = Array.from(analysis.matchAll(/^\| (FR-\d+) \|[^\n]+$/gm))
+      .filter(([row]) => row.includes(scenario))
+      .map(([, id]) => id)
+    assert.deepEqual(requirements.sort(), expected, scenario)
+  }
+  const db = new DatabaseSync(':memory:')
+  try {
+    assert.deepEqual({ ...db.prepare(chapters[12].reference).get() }, {
+      returns: 4, inquiries: 3, inquiries_per_100: 75,
+    })
+  } finally {
+    db.close()
+  }
+})
 
 test('QA Engineer ledger exercises expose the documented fixture discrepancies', async () => {
   const [ledger, chapters] = await Promise.all([

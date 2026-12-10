@@ -1,0 +1,10 @@
+[
+  { "id": "linen-tote", "name": "Linen Tote", "category": "Accessories", "description": "A washable carry bag for daily errands.", "priceCents": 1800 },
+  { "id": "travel-pouch", "name": "Travel Pouch", "category": "Accessories", "description": "A zipped case for cables and small essentials.", "priceCents": 1250 },
+  { "id": "oak-tray", "name": "Oak Tray", "category": "Home", "description": "A shallow wooden organizer for an entry table.", "priceCents": 2350 },
+  { "id": "stoneware-mug", "name": "Stoneware Mug", "category": "Home", "description": "A glazed mug with a wide, comfortable handle.", "priceCents": 1400 },
+  { "id": "cotton-throw", "name": "Cotton Throw", "category": "Home", "description": "A lightweight woven blanket.", "priceCents": 3600 },
+  { "id": "desk-mat", "name": "Desk Mat", "category": "Office", "description": "A smooth mat that protects a working surface.", "priceCents": 2500 },
+  { "id": "notebook", "name": "Grid Notebook", "category": "Office", "description": "A lay-flat notebook for sketches and planning.", "priceCents": 950 },
+  { "id": "pen-case", "name": "Canvas Pen Case", "category": "Office", "description": "A soft case for writing tools.", "priceCents": 1150 }
+]

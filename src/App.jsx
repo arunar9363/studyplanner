@@ -1,20 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   BookOpen, CalendarDays, ClipboardList, Info, LayoutGrid, Library, Map, Menu, Moon,
-  NotebookPen, PanelLeftClose, PanelLeftOpen, Settings, Sun, Timer, TrendingUp,
+  NotebookPen, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun, Timer, TrendingUp,
 } from 'lucide-react'
 import Dashboard from './components/Dashboard'
 import Planner, { TaskEditor } from './components/Planner'
 import Roadmap from './components/Roadmap'
 import Handbooks from './components/Handbooks'
+import HandbookSearch from './components/HandbookSearch'
 import Focus from './components/Focus'
 import Progress from './components/Progress'
 import { FriendComparison, ProgressProfileSetup } from './components/FriendProgress'
 import AIStudyMode from './components/AIStudyMode'
 import About from './components/About'
 import Journal from './components/Journal'
+import WorkspaceSettings from './components/WorkspaceSettings'
 import { Dialog } from './components/ui'
-import { parseReadingPosition } from './lib/handbookPosition'
+import { parseReadingPosition, restoreReadingPosition } from './lib/handbookPosition'
 import { summarizeProgress, useProgressSync } from './lib/progress'
 import { formatDay } from './lib/study'
 import { configureTimer, useTimer, useToday } from './lib/timer'
@@ -36,12 +38,13 @@ const pages = [
 function getRoute() {
   const [hash, bookId, mode, section, offset, prompt] = window.location.hash.slice(1).split('/')
   const page = pages.find(({ id }) => id === hash)?.id || 'overview'
+  const chapter = mode === 'chapter' && /^s\d+$/.test(section ?? '') ? section : undefined
   return {
     page,
     bookId,
     mode,
-    sectionId: mode === 'schedule' || section === 'schedule' ? 'schedule' : undefined,
-    readingPosition: mode === 'read' ? parseReadingPosition(section, offset, prompt) : null,
+    sectionId: chapter ?? (mode === 'schedule' || section === 'schedule' ? 'schedule' : undefined),
+    readingPosition: mode === 'read' || mode === 'resume' ? parseReadingPosition(section, offset, prompt) : null,
   }
 }
 
@@ -58,24 +61,16 @@ function Navigation({ page, onNavigate, compact = false }) {
   )
 }
 
-function SettingsDialog({ settings, viewOnly, onClose }) {
-  return (
-    <Dialog title="Workspace settings" onClose={onClose}>
-      <form className="form-stack" onSubmit={(event) => {
-        event.preventDefault()
-        const fields = new FormData(event.currentTarget)
-        const name = fields.get('name').trim()
-        const weeklyGoal = Number(fields.get('weeklyGoal'))
-        updateWorkspace((workspace) => ({ ...workspace, settings: { ...workspace.settings, name, weeklyGoal } }))
-        onClose()
-      }}>
-        <label>Display name<input name="name" maxLength={36} defaultValue={settings.name} placeholder="Your name" autoComplete="nickname" required pattern=".*\S.*" readOnly={viewOnly} /></label>
-        <label>Weekly focus goal <small>Minutes</small><input type="number" name="weeklyGoal" min="15" max="10080" required defaultValue={settings.weeklyGoal} /></label>
-        <p className="field-note">Your planner, history, and journal are stored in this browser.</p>
-        <div className="dialog-actions"><button type="button" className="button button-outline" onClick={onClose}>Cancel</button><button type="submit" className="button button-primary">Save settings</button></div>
-      </form>
-    </Dialog>
-  )
+const darkScheme = '(prefers-color-scheme: dark)'
+
+function subscribeDeviceTheme(listener) {
+  const media = window.matchMedia(darkScheme)
+  media.addEventListener('change', listener)
+  return () => media.removeEventListener('change', listener)
+}
+
+function devicePrefersDark() {
+  return window.matchMedia(darkScheme).matches
 }
 
 function App() {
@@ -92,7 +87,9 @@ function App() {
     name: settings.name, summary, revision: progressRevision, viewOnly,
   })
   const profileName = progressSync.profile?.name ?? settings.name
-  const dark = settings.theme === 'dark'
+  const deviceDark = useSyncExternalStore(subscribeDeviceTheme, devicePrefersDark)
+  const dark = settings.theme === 'system' ? deviceDark : settings.theme === 'dark'
+  const theme = dark ? 'dark' : 'light'
   const sidebarCollapsed = settings.sidebarCollapsed === true
   const sidebarAction = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
   const SidebarIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose
@@ -110,8 +107,9 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  }, [dark])
+    document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.palette = settings.palette
+  }, [theme, settings.palette])
 
   const track = settings.learningTrack
   const onNew = () => setModal({ type: 'task', task: { date: today, subject: track } })
@@ -119,6 +117,16 @@ function App() {
   const onEdit = (task) => setModal({ type: 'task', task })
   const onSettings = () => setModal({ type: 'settings' })
   const closeModal = () => setModal(null)
+
+  function openHandbookResult({ href, chapterId }) {
+    closeModal()
+    if (window.location.hash !== href) {
+      window.location.hash = href
+      return
+    }
+    const reader = document.querySelector('.handbook-frame')?.contentDocument
+    if (reader) restoreReadingPosition(reader, { anchor: chapterId, progress: 0 })
+  }
 
   function saveProgressProfile({ key, name, savedSummary = null }) {
     updateWorkspace((current) => ({
@@ -141,12 +149,13 @@ function App() {
   }
 
   function focusTask(task) {
-    if (!timer.deadline) configureTimer({ mode: 'focus', minutes: timer.mode === 'focus' ? timer.minutes : 25, subject: task.subject, label: task.title })
+    if (!timer.deadline) configureTimer({ mode: 'focus', minutes: timer.mode === 'focus' ? timer.minutes : settings.focusMinutes, subject: task.subject, label: task.title })
     window.location.hash = 'focus'
   }
 
   if (page === 'handbooks' && mode === 'read') {
-    return <main className="handbook-full-page"><Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} readingPosition={readingPosition} fullPage /></main>
+    return <main className="handbook-full-page"><Handbooks bookId={bookId} theme={theme} palette={settings.palette} textSize={settings.handbookTextSize}
+      sectionId={sectionId} readingPosition={readingPosition} fullPage /></main>
   }
 
   return (
@@ -189,6 +198,10 @@ function App() {
           </div>
           <div className="top-actions">
             {page !== 'overview' && <span className="top-date"><CalendarDays size={15} /> {formatDay(today)}</span>}
+            <button type="button" className="handbook-search-trigger" aria-label="Search handbooks and topics"
+              aria-haspopup="dialog" title="Search handbooks and topics" onClick={() => setModal({ type: 'handbook-search' })}>
+              <Search size={17} aria-hidden="true" /><span>Search handbooks and topics</span>
+            </button>
             <button className="icon-button theme-button" title={dark ? 'Light mode' : 'Dark mode'} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => {
               updateWorkspace((current) => ({ ...current, settings: { ...current.settings, theme: dark ? 'light' : 'dark' } }))
             }}>{dark ? <Sun size={19} /> : <Moon size={18} />}</button>
@@ -200,8 +213,9 @@ function App() {
           {page === 'overview' && <Dashboard workspace={workspace} today={today} onNew={onNew} onEdit={onEdit} />}
           {page === 'planner' && <Planner tasks={tasks} today={today} onNew={onNew} onEdit={onEdit} onFocus={focusTask} />}
           {page === 'roadmap' && <Roadmap bookId={bookId} track={track} short={mode === '7-day'} tasks={tasks} today={today} onPlan={onPlan} />}
-          {page === 'handbooks' && <Handbooks bookId={bookId} theme={settings.theme} sectionId={sectionId} />}
-          {page === 'focus' && <Focus timer={timer} remaining={remaining} />}
+          {page === 'handbooks' && <Handbooks bookId={bookId} theme={theme} palette={settings.palette} textSize={settings.handbookTextSize}
+            sectionId={sectionId} readingPosition={readingPosition} />}
+          {page === 'focus' && <Focus timer={timer} remaining={remaining} focusMinutes={settings.focusMinutes} breakMinutes={settings.breakMinutes} />}
           {page === 'progress' && <Progress sessions={sessions} today={today} track={track} comparisonFirst={viewOnly} comparison={
             <FriendComparison ownKey={progressCode} savedProfile={viewOnly} summary={progressSync.profile?.summary ?? savedProgressSummary ?? summary} sync={progressSync} />
           } />}
@@ -218,8 +232,9 @@ function App() {
         </footer>
       </div>
       {modal?.type === 'task' && <TaskEditor task={modal.task} onClose={closeModal} />}
-      {modal?.type === 'settings' && <SettingsDialog settings={{ ...settings, name: profileName }} viewOnly={viewOnly} onClose={closeModal} />}
+      {modal?.type === 'settings' && <WorkspaceSettings settings={{ ...settings, name: profileName }} viewOnly={viewOnly} onClose={closeModal} />}
       {modal?.type === 'navigation' && <Dialog title="StudyDesk" onClose={closeModal}><Navigation page={page} onNavigate={closeModal} /></Dialog>}
+      {modal?.type === 'handbook-search' && <HandbookSearch onClose={closeModal} onOpenResult={openHandbookResult} />}
     </div>
   )
 }

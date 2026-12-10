@@ -165,7 +165,7 @@ export function createStudyHandler({ apiKey, apiKey2, apiKey3, model }) {
       return send(response, 400, { error: 'Enter text within the character limit and try again.' })
     }
     if (tutor?.batches) {
-      const builtIn = getBuiltInHandbookReply(input.chapter, tutor.action)
+      const builtIn = await getBuiltInHandbookReply(input.chapter, tutor.action)
       if (builtIn) return send(response, 200, { result: builtIn })
     }
     if (!credentials.length) return send(response, 503, { error: 'Add GROQ_API_KEY to the server environment to use AI study tools. Built-in practice is available.' })

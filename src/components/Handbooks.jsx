@@ -1,10 +1,18 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Pause, Play } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, LampDesk, Pause, Play } from 'lucide-react'
 import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url'
 import readerStyles from '../handbook-reader.css?raw'
+import paletteStyles from '../palettes.css?raw'
+import wandStyles from '../wand-cursor.css?raw'
+import '../wand-cursor.css'
 import { fetchHandbook, HANDBOOKS, handbookAssetPath } from '../lib/handbooks'
-import { getReadingPath, markReadingAnchors, restoreReadingPosition } from '../lib/handbookPosition'
+import { loadHandbookContent } from '../lib/handbookBuiltIn'
+import { handbookCodeLabel } from '../lib/handbookCode'
+import { getReadingLocation, getReadingPath, markReadingAnchors, parseReadingPosition, restoreReadingPosition } from '../lib/handbookPosition'
 import { addHandbookPrompts } from '../lib/handbookPrompts'
+import { revisionKey } from '../lib/handbookRevision'
+import { updateWorkspace, useWorkspace } from '../lib/workspace'
+import { attachWandCursor } from '../lib/wandCursor'
 import { PageHeading } from './ui'
 
 const HandbookTutor = lazy(() => import('./HandbookTutor'))
@@ -42,10 +50,10 @@ function HandbookCard({ book, Heading }) {
   )
 }
 
-export function HandbookShelf({ onHome = false }) {
+export function HandbookShelf({ onHome = false, autoScroll = true }) {
   const Heading = onHome ? 'h3' : 'h2'
   const scroller = useRef(null)
-  const [playing, setPlaying] = useState(() => onHome && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [playing, setPlaying] = useState(() => onHome && autoScroll && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     if (!onHome) return
@@ -109,58 +117,101 @@ export function HandbookShelf({ onHome = false }) {
   )
 }
 
-function buildReader(source, theme, book) {
+function buildReader(source, { theme, palette, textSize, lumos }, book) {
   const document = new DOMParser().parseFromString(source, 'text/html')
   const aside = document.querySelector('aside')
   if (!aside?.querySelector('nav') || !document.querySelector('main')) throw new Error('Invalid handbook')
 
   document.documentElement.dataset.theme = theme
+  document.documentElement.dataset.palette = palette
+  document.documentElement.dataset.textSize = textSize
+  document.documentElement.dataset.lumos = lumos
   document.head.querySelectorAll('style').forEach((style) => style.remove())
   const style = document.createElement('style')
   const font = new URL(serifFont, window.location.href).href
-  style.textContent = '@font-face{font-family:Instrument Serif;src:url("' + font + '") format("woff2");font-display:swap}' + readerStyles.trimStart()
+  style.textContent = '@font-face{font-family:Instrument Serif;src:url("' + font + '") format("woff2");font-display:swap}' + paletteStyles + readerStyles + wandStyles
   document.head.append(style)
 
   for (const link of document.querySelectorAll('a[data-handbook-download]')) {
     link.href = new URL(handbookAssetPath(link.getAttribute('href')), window.location.href).href
   }
 
-  const details = document.createElement('details')
-  details.className = 'chapter-outline'
-  const summary = document.createElement('summary')
-  summary.textContent = 'Contents'
-  details.append(summary, ...aside.childNodes)
-  aside.append(details)
+  const outline = document.createElement('div')
+  outline.className = 'chapter-outline'
+  outline.append(...aside.childNodes)
+  aside.insertAdjacentHTML('beforeend', `
+    <div class="reader-mobile-bar">
+      <button type="button" class="reader-chapters-toggle" aria-haspopup="dialog" aria-controls="reader-chapters" aria-expanded="false">Chapters</button>
+      <span class="reader-current-chapter"></span>
+    </div>
+    <div class="reader-chapter-progress" hidden>
+      <span></span><progress aria-label="Chapter checklist progress"></progress>
+    </div>
+  `)
+  aside.append(outline)
+  document.body.insertAdjacentHTML('beforeend', `
+    <dialog class="reader-chapter-sheet" id="reader-chapters" aria-labelledby="reader-chapters-title">
+      <header><h2 id="reader-chapters-title">Chapters</h2><form method="dialog"><button type="submit">Close</button></form></header>
+      <div class="reader-chapter-sheet-body"></div>
+    </dialog>
+    <div class="reader-wand" aria-hidden="true"><span class="reader-wand-light"></span></div>
+  `)
 
   addHandbookPrompts(document, book)
   markReadingAnchors(document)
+  for (const block of document.querySelectorAll('main pre:not(.chapter-prompt-text)')) {
+    const wrapper = document.createElement('div')
+    wrapper.className = 'reader-code'
+    wrapper.innerHTML = '<div class="reader-code-header"><span></span><button type="button" data-copy-code>Copy code</button></div><span class="reader-code-status" role="status"></span>'
+    wrapper.querySelector('.reader-code-header span').textContent = handbookCodeLabel(block.querySelector('code')?.className)
+    block.before(wrapper)
+    wrapper.insertBefore(block, wrapper.lastElementChild)
+    block.tabIndex = 0
+  }
 
   const script = document.createElement('script')
   script.textContent = `
     (() => {
       const outline = document.querySelector('.chapter-outline');
+      const aside = document.querySelector('aside');
+      const toggle = document.querySelector('.reader-chapters-toggle');
+      const sheet = document.getElementById('reader-chapters');
       const compact = matchMedia('(max-width: 820px)');
-      function setOutline() { outline.open = !compact.matches }
+      function setOutline() {
+        if (compact.matches) {
+          sheet.querySelector('.reader-chapter-sheet-body').append(outline);
+        } else {
+          if (sheet.open) sheet.close();
+          aside.append(outline);
+        }
+      }
       setOutline();
       compact.addEventListener('change', setOutline);
-      outline.addEventListener('click', (event) => {
-        if (compact.matches && event.target.closest('a[href^="#"]')) outline.open = false;
+      toggle.addEventListener('click', () => {
+        sheet.showModal();
+        toggle.setAttribute('aria-expanded', 'true');
+        (sheet.querySelector('[aria-current="location"]') || sheet.querySelector('nav a'))?.focus();
+      });
+      sheet.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+      sheet.addEventListener('click', (event) => {
+        if (event.target === sheet || event.target.closest('nav a[href^="#"]')) sheet.close();
       });
 
       document.addEventListener('click', async (event) => {
-        const button = event.target.closest('[data-copy-prompt]');
+        const button = event.target.closest('[data-copy-prompt], [data-copy-code]');
         if (!button) return;
-        const note = button.closest('.chapter-prompt');
-        const prompt = note.querySelector('.chapter-prompt-text');
-        const status = note.querySelector('.chapter-prompt-status');
+        const isCode = button.hasAttribute('data-copy-code');
+        const note = button.closest(isCode ? '.reader-code' : '.chapter-prompt');
+        const content = note.querySelector(isCode ? 'pre' : '.chapter-prompt-text');
+        const status = note.querySelector(isCode ? '.reader-code-status' : '.chapter-prompt-status');
         try {
-          await navigator.clipboard.writeText(prompt.textContent);
-          status.textContent = 'Prompt copied.';
+          await navigator.clipboard.writeText(content.textContent);
+          status.textContent = isCode ? 'Code copied.' : 'Prompt copied.';
         } catch {
           const selection = window.getSelection();
           if (selection) {
             const range = document.createRange();
-            range.selectNodeContents(prompt);
+            range.selectNodeContents(content);
             selection.removeAllRanges();
             selection.addRange(range);
           }
@@ -181,10 +232,11 @@ function attachChapterTutors(document, book) {
     const title = section.querySelector('h2')?.textContent.trim()
     const topics = [...section.querySelectorAll('.topic')].map((topic) =>
       [...topic.children].map((part) => part.textContent.trim()).filter(Boolean).join(' — '))
-    const questions = [...(questionBlock?.querySelectorAll('ol > li') ?? [])].map((item) => item.textContent.trim())
+    const questionItems = [...(questionBlock?.querySelectorAll('ol > li') ?? [])]
+    const questions = questionItems.map((item) => item.textContent.trim())
     if (!title || !topics.length || !questions.length) continue
 
-    const reference = [...section.querySelectorAll(':scope > pre')].map((code) => code.textContent.trim()).join('\n\n')
+    const reference = [...section.querySelectorAll(':scope > .reader-code > pre')].map((code) => code.textContent.trim()).join('\n\n')
     const explain = document.createElement('div')
     const answers = document.createElement('div')
     const chat = document.createElement('div')
@@ -193,28 +245,92 @@ function attachChapterTutors(document, book) {
     questionBlock.before(explain)
     questionBlock.append(answers)
     questionBlock.after(chat)
-    chapters.push({ id: section.id, context: { book: book.title, title, topics, questions, reference }, explain, answers, chat })
+    chapters.push({ id: section.id, context: { book: book.title, title, topics, questions, reference }, questionItems, explain, answers, chat })
   }
   return chapters
 }
 
-function ResumeReading({ document, anchor, progress = 0, promptOpen = false }) {
+function ReadingProgress({ document, bookId, anchor, progress = 0, promptOpen = false }) {
   useEffect(() => {
+    const view = document.defaultView
+    if (!view) return undefined
     let active = true
+    let ready = false
+    let timer
+    let currentSection
+    const links = document.querySelectorAll('.chapter-outline nav a[href^="#"]')
+    const currentTitle = document.querySelector('.reader-current-chapter')
+    const progressPanel = document.querySelector('.reader-chapter-progress')
+    const progressLabel = progressPanel.querySelector('span')
+    const meter = progressPanel.querySelector('progress')
+
+    function updateMeter() {
+      const checks = currentSection?.querySelectorAll('input[type="checkbox"][data-id]')
+      progressPanel.hidden = !checks?.length
+      if (progressPanel.hidden) return
+      const checked = [...checks].filter((checkbox) => checkbox.checked).length
+      meter.max = checks.length
+      meter.value = checked
+      progressLabel.textContent = `${checked} of ${checks.length} topics checked`
+    }
+
+    function savePosition() {
+      window.clearTimeout(timer)
+      if (!ready || !document.defaultView) return
+      const { path, chapter, chapterId } = getReadingLocation(document)
+      const section = document.getElementById(chapterId)
+      if (section !== currentSection) {
+        currentSection = section
+        currentTitle.textContent = chapter
+        for (const link of links) {
+          if (link.getAttribute('href') === '#' + chapterId) link.setAttribute('aria-current', 'location')
+          else link.removeAttribute('aria-current')
+        }
+        updateMeter()
+      }
+      updateWorkspace((workspace) => {
+        const last = workspace.lastHandbook
+        if (last?.bookId === bookId && last.path === path && last.chapter === chapter) return workspace
+        return { ...workspace, lastHandbook: { bookId, path, chapter } }
+      })
+    }
+
+    function onScroll() {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(savePosition, 240)
+    }
+
     void document.fonts.ready.then(() => {
-      if (active) restoreReadingPosition(document, { anchor, progress, promptOpen })
+      if (!active) return
+      if (anchor) restoreReadingPosition(document, { anchor, progress, promptOpen })
+      ready = true
+      savePosition()
     })
-    return () => { active = false }
-  }, [document, anchor, progress, promptOpen])
+    view.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener('change', updateMeter)
+    window.addEventListener('hashchange', savePosition)
+    window.addEventListener('pagehide', savePosition)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+      view.removeEventListener('scroll', onScroll)
+      document.removeEventListener('change', updateMeter)
+      window.removeEventListener('hashchange', savePosition)
+      window.removeEventListener('pagehide', savePosition)
+    }
+  }, [document, bookId, anchor, progress, promptOpen])
   return null
 }
 
-function HandbookDocument({ book, theme, sectionId, readingPosition }) {
+function HandbookDocument({ book, theme, palette, textSize, lumos, sectionId, readingPosition }) {
+  const { data: { revisionItems } } = useWorkspace()
+  const saved = useMemo(() => new Set(revisionItems.map(revisionKey)), [revisionItems])
   const frame = useRef(null)
-  const currentTheme = useRef(theme)
+  const appearance = useRef({ theme, palette, textSize, lumos })
   const [source, setSource] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reader, setReader] = useState(null)
+  const [preparedContent, setPreparedContent] = useState(undefined)
 
   useEffect(() => {
     const request = new AbortController()
@@ -223,13 +339,16 @@ function HandbookDocument({ book, theme, sectionId, readingPosition }) {
       try {
         const html = await fetchHandbook(book.id, request.signal)
         if (request.signal.aborted) return
-        url = URL.createObjectURL(new Blob([buildReader(html, currentTheme.current, book)], { type: 'text/html' }))
+        url = URL.createObjectURL(new Blob([buildReader(html, appearance.current, book)], { type: 'text/html' }))
         setSource(url)
       } catch {
         if (!request.signal.aborted) setFailed(true)
       }
     }
-    load()
+    void load()
+    void loadHandbookContent(book.title).catch(() => null).then((content) => {
+      if (!request.signal.aborted) setPreparedContent(content)
+    })
     return () => {
       request.abort()
       if (url) URL.revokeObjectURL(url)
@@ -240,16 +359,36 @@ function HandbookDocument({ book, theme, sectionId, readingPosition }) {
     const document = frame.current?.contentDocument
     if (!document?.querySelector('main')) return
     document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.palette = palette
+    document.documentElement.dataset.textSize = textSize
+    document.documentElement.dataset.lumos = lumos
     if (reader?.document !== document) {
       setReader({ document, chapters: attachChapterTutors(document, book) })
     }
   }
 
   useEffect(() => {
-    currentTheme.current = theme
+    appearance.current = { theme, palette, textSize, lumos }
     const document = frame.current?.contentDocument
-    if (document) document.documentElement.dataset.theme = theme
-  }, [theme])
+    if (!document) return
+    const { dataset } = document.documentElement
+    dataset.theme = theme
+    dataset.palette = palette
+    if (dataset.textSize === textSize && dataset.lumos === String(lumos)) return
+    const { path } = getReadingLocation(document)
+    const chapterSheet = document.querySelector('.reader-chapter-sheet[open]')
+    if (lumos && chapterSheet) chapterSheet.close()
+    dataset.textSize = textSize
+    dataset.lumos = lumos
+    const position = parseReadingPosition(...path.slice(1).split('/'))
+    if (position) restoreReadingPosition(document, position)
+  }, [theme, palette, textSize, lumos])
+
+  useEffect(() => {
+    if (!lumos || !reader) return undefined
+    const document = reader.document
+    return attachWandCursor(document.documentElement, document.querySelector('.reader-wand'))
+  }, [lumos, reader])
 
   if (failed) return <p className="notice notice-danger" role="alert">The handbook couldn’t load. Reopen it from the library to try again.</p>
   if (!source) return <div className="handbook-loading" role="status">Opening handbook…</div>
@@ -259,19 +398,41 @@ function HandbookDocument({ book, theme, sectionId, readingPosition }) {
     <>
       <iframe ref={frame} className="handbook-frame" title={book.title + ' interview handbook'} src={anchor ? source + '#' + anchor : source} onLoad={initializeReader} />
       {reader && (
-        <Suspense fallback={null}>
-          {reader.chapters.map((chapter) => <HandbookTutor key={chapter.id} chapter={chapter} track={book.track} />)}
-          {anchor && <ResumeReading document={reader.document} anchor={anchor}
-            progress={readingPosition?.progress} promptOpen={readingPosition?.promptOpen} />}
-        </Suspense>
+        <>
+          <ReadingProgress document={reader.document} bookId={book.id} anchor={anchor}
+            progress={readingPosition?.progress} promptOpen={readingPosition?.promptOpen} />
+          <Suspense fallback={null}>
+            {preparedContent !== undefined && reader.chapters.map((chapter) =>
+              <HandbookTutor key={chapter.id} chapter={chapter} bookId={book.id} track={book.track}
+                preparedContent={preparedContent} saved={saved} />)}
+          </Suspense>
+        </>
       )}
     </>
   )
 }
 
-function HandbookReader({ book, theme, sectionId, readingPosition, fullPage = false }) {
+function HandbookReader({ book, theme, palette, textSize, sectionId, readingPosition, fullPage = false }) {
   const reader = useRef(null)
+  const wand = useRef(null)
+  const entryPointer = useRef(null)
+  const [lumos, setLumos] = useState(false)
   const fullPagePath = '#handbooks/' + book.id + '/read'
+
+  useEffect(() => {
+    if (!lumos) return undefined
+    return attachWandCursor(reader.current, wand.current, entryPointer.current)
+  }, [lumos])
+
+  function toggleLumos(event) {
+    entryPointer.current = !lumos && event.detail ? {
+      target: event.target,
+      pointerType: event.nativeEvent.pointerType || 'mouse',
+      clientX: event.clientX,
+      clientY: event.clientY,
+    } : null
+    setLumos(!lumos)
+  }
 
   function syncFullPageLink(event) {
     const document = reader.current?.querySelector('.handbook-frame')?.contentDocument
@@ -280,27 +441,43 @@ function HandbookReader({ book, theme, sectionId, readingPosition, fullPage = fa
 
   return (
     <section ref={reader} className={fullPage ? 'handbook-reader handbook-reader-full' : 'handbook-reader'} aria-label={book.title}>
+      <div className="reader-wand" aria-hidden="true" ref={wand}><span className="reader-wand-light" /></div>
       <header className="handbook-reader-bar">
         <a className="secondary-link" href="#handbooks"><ArrowLeft size={16} /> All handbooks</a>
         <h1>{book.title}</h1>
         <div className="handbook-reader-actions">
-          <a className="secondary-link" href={'#roadmap/' + book.id}>View roadmap <ArrowRight size={15} /></a>
-          {!fullPage && (
-            <a className="button button-primary" href={fullPagePath + (sectionId ? '/' + sectionId : '')}
+          <button type="button" className="button button-outline lumos-switch" aria-label="Lumos Reading Mode"
+            aria-pressed={lumos} onClick={toggleLumos}>
+            <LampDesk size={16} aria-hidden="true" /> {lumos ? 'Exit Lumos' : 'Lumos'}
+          </button>
+          <label className="handbook-text-size">Text size
+            <select value={textSize} onChange={(event) => {
+              const handbookTextSize = event.currentTarget.value
+              updateWorkspace((workspace) => ({ ...workspace, settings: { ...workspace.settings, handbookTextSize } }))
+            }}>
+              <option value="standard">Standard</option>
+              <option value="large">Large</option>
+              <option value="extra-large">Extra large</option>
+            </select>
+          </label>
+          {!lumos && <a className="secondary-link" href={'#roadmap/' + book.id}>View roadmap <ArrowRight size={15} /></a>}
+          {!fullPage && !lumos && (
+            <a className="button button-primary" href={fullPagePath + (sectionId ? '/' + sectionId + '/0' : '')}
               target="_blank" rel="noopener noreferrer" onPointerDown={syncFullPageLink} onClick={syncFullPageLink} onFocus={syncFullPageLink}>
               Open full page <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           )}
         </div>
       </header>
-      <HandbookDocument key={book.id} book={book} theme={theme} sectionId={sectionId} readingPosition={readingPosition} />
+      <HandbookDocument key={book.id} book={book} theme={theme} palette={palette} textSize={textSize}
+        lumos={lumos} sectionId={sectionId} readingPosition={readingPosition} />
     </section>
   )
 }
 
-export default function Handbooks({ bookId, theme, sectionId, readingPosition, fullPage = false }) {
+export default function Handbooks({ bookId, theme, palette = 'classic', textSize = 'standard', sectionId, readingPosition, fullPage = false }) {
   const book = HANDBOOKS.find(({ id }) => id === bookId)
-  if (book) return <HandbookReader book={book} theme={theme} sectionId={sectionId} readingPosition={readingPosition} fullPage={fullPage} />
+  if (book) return <HandbookReader book={book} theme={theme} palette={palette} textSize={textSize} sectionId={sectionId} readingPosition={readingPosition} fullPage={fullPage} />
 
   return (
     <>

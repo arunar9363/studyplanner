@@ -3,7 +3,7 @@ import TimerDisplay from './TimerDisplay'
 import { configureTimer } from '../lib/timer'
 import { PageHeading, TrackOptions } from './ui'
 
-export default function Focus({ timer, remaining }) {
+export default function Focus({ timer, remaining, focusMinutes, breakMinutes }) {
   const isFocus = timer.mode === 'focus'
   return (
     <>
@@ -11,8 +11,8 @@ export default function Focus({ timer, remaining }) {
       <div className="focus-grid">
         <section className="clock-panel timer-panel" aria-label="Study timer">
           <div className="segmented">
-            <button aria-pressed={isFocus} disabled={Boolean(timer.deadline)} onClick={() => configureTimer({ mode: 'focus', minutes: 25 })}><Timer size={15} /> Focus</button>
-            <button aria-pressed={!isFocus} disabled={Boolean(timer.deadline)} onClick={() => configureTimer({ mode: 'break', minutes: 5 })}><Coffee size={15} /> Break</button>
+            <button aria-pressed={isFocus} disabled={Boolean(timer.deadline)} onClick={() => configureTimer({ mode: 'focus', minutes: focusMinutes })}><Timer size={15} /> Focus</button>
+            <button aria-pressed={!isFocus} disabled={Boolean(timer.deadline)} onClick={() => configureTimer({ mode: 'break', minutes: breakMinutes })}><Coffee size={15} /> Break</button>
           </div>
           <TimerDisplay timer={timer} remaining={remaining} />
         </section>

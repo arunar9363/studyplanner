@@ -18,6 +18,12 @@ The QA Engineer handbook covers manual test design, HTTP and Postman, SQL valida
 
 The DevOps / Cloud Engineer handbook covers Linux, networking, CI/CD, AWS, Azure, Google Cloud, Docker, Kubernetes, infrastructure as code, and site reliability. Its study plans link to the DevOps and Cloud track. The Release Desk project includes a Node service and test suite, a Dockerfile, a Kubernetes manifest and a local rollback exercise.
 
+The Frontend Engineer handbook covers responsive CSS, browser JavaScript, TypeScript, React, accessibility, performance and testing. Its Retail Pulse Storefront project includes a downloadable React and TypeScript component, stylesheet and synthetic catalog.
+
+The Backend Engineer handbook covers Node.js, TypeScript, API design, SQL, concurrency, Redis, queues and service reliability. Its Service Desk API project includes a Node.js service and tests for SQLite persistence, retry safety, bounded pagination and versioned updates.
+
+The Business Analyst handbook covers stakeholder discovery, requirements, BPMN, agile delivery, change control, UAT and solution evaluation. Its Retail Pulse Returns case includes analysis artifacts and a downloadable 14-scenario UAT matrix.
+
 The Overview shows handbook cards in one horizontally scrolling row with pause and resume controls. The Handbooks library shows the full grid.
 
 At the end of each numbered chapter, open **Prompt for GPT or Claude** to copy an English tutoring prompt for that chapter.

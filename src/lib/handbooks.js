@@ -1,4 +1,7 @@
-﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from './tracks.js'
+﻿import {
+  AI_TRACK, BACKEND_TRACK, BUSINESS_ANALYSIS_TRACK, DATA_ANALYSIS_TRACK,
+  DATA_ENGINEERING_TRACK, DEVOPS_TRACK, FRONTEND_TRACK, QA_TRACK, SOFTWARE_TRACK,
+} from './tracks.js'
 
 export const HANDBOOKS = [
   {
@@ -62,6 +65,33 @@ export const HANDBOOKS = [
     description: 'Linux, cloud infrastructure, CI/CD, Docker, Kubernetes, Terraform and site reliability.',
     practice: '50 hands-on exercises · 25 troubleshooting drills',
     storageKey: 'devops-cloud-engineer-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'frontend-engineer',
+    title: 'Frontend Engineer',
+    track: FRONTEND_TRACK,
+    description: 'Browser fundamentals, responsive CSS, TypeScript, React, accessibility and web performance.',
+    practice: '50 hands-on exercises · 25 UI interview drills',
+    storageKey: 'frontend-engineer-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'backend-engineer',
+    title: 'Backend Engineer',
+    track: BACKEND_TRACK,
+    description: 'Node.js, TypeScript, API contracts, SQL, transactions, caching and backend system design.',
+    practice: '50 hands-on exercises · 25 service design drills',
+    storageKey: 'backend-engineer-handbook-v1',
+    checks: 217,
+  },
+  {
+    id: 'business-analyst',
+    title: 'Business Analyst',
+    track: BUSINESS_ANALYSIS_TRACK,
+    description: 'Stakeholder discovery, process mapping, requirements, traceability and UAT.',
+    practice: '50 hands-on exercises · 25 business case drills',
+    storageKey: 'business-analyst-handbook-v1',
     checks: 217,
   },
 ]

@@ -1,0 +1,787 @@
+{
+  "s1": {
+    "topics": {
+      "Business analysis and change": [
+        "Business analysis helps enable change by defining needs and recommending solutions that deliver value in a context. Solutions can involve people, process or technology working together.",
+        "I clarify the problem and desired outcome first, then help stakeholders choose and validate a practical solution."
+      ],
+      "Business Analyst scope and collaboration": [
+        "A Business Analyst investigates needs, models processes and clarifies requirements. Responsibilities vary by team, but ownership and decision authority should be explicit.",
+        "I make the business rules testable and help decision owners understand tradeoffs while delivery teams choose implementation."
+      ],
+      "Need, outcome and value": [
+        "A need is a problem or opportunity. An outcome is a change in a measurable business or user result. Value considers benefits against impact, effort and risk in the given context.",
+        "I ask what user or business result the request should improve and how we will measure it."
+      ],
+      "BABOK knowledge areas": [
+        "BABOK groups business analysis work into knowledge areas such as planning and monitoring, elicitation and collaboration, requirements life cycle management, strategy analysis, requirements analysis and design definition, and solution evaluation. Teams apply them iteratively.",
+        "I use the areas to check gaps across discovery, delivery and evaluation without treating them as rigid sequential stages."
+      ],
+      "Business analysis versus analytics": [
+        "Data analysis derives insights from data. Business analysis uses evidence, stakeholder input and process modeling to define change and support decisions about solutions. Roles can collaborate or overlap.",
+        "I use data to confirm a process problem and then turn the evidence into requirements, a rollout plan and acceptance checks."
+      ],
+      "Problem statements and constraints": [
+        "A problem statement summarizes what happens, who is affected and what evidence supports the impact. Constraints limit solution options, such as policy, budget or deadline.",
+        "I write a concise statement with the impacted actors and evidence and list assumptions separately."
+      ]
+    },
+    "answers": {
+      "How would you explain business analysis to a new teammate?": "Explain that it connects stakeholder needs to clear, verifiable changes. Include discovery, requirements, agreement and evaluation.",
+      "What is the difference between a need and a proposed solution?": "The need describes an outcome or problem. A proposed solution is one way to address it and should be compared with alternatives.",
+      "Why do Business Analysts use data?": "Data can validate frequency, impact and baseline results. It supports discovery, prioritization and measuring change outcomes.",
+      "What should a problem statement contain?": "The affected group, observable problem, evidence or baseline and decision scope, with open assumptions explicitly documented.",
+      "How do you know a change delivered value?": "Compare the intended outcome and guardrail measures with a baseline and assess whether the result is credible under the agreed observation period."
+    },
+    "example": {
+      "topic": "Need, outcome and value",
+      "language": "text",
+      "note": "Trace an observed returns problem to a business outcome, a proposal and measurable verification."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Stakeholder identification and segmentation": [
+        "A stakeholder has an interest in or is affected by a change. Identification includes users, business owners, technical teams, operational groups and other affected parties.",
+        "I map the process first and ask who performs, owns or receives each business step."
+      ],
+      "Influence, impact and engagement": [
+        "An engagement approach considers how people are affected and how they can influence decisions. It determines communication frequency, participation and how agreement will be recorded.",
+        "I involve frontline users for evidence and bring decision owners into choices with significant risk or scope impact."
+      ],
+      "Scope, exclusions and dependencies": [
+        "Scope defines work and outcomes included in the change. Exclusions define boundaries, while dependencies are relationships or prerequisites outside or inside the team's direct control.",
+        "I record what the first release includes and which dependencies might prevent a reliable result."
+      ],
+      "Assumptions and constraints": [
+        "Assumptions are statements treated as true for planning that may need confirmation. Constraints limit feasible choices, such as agreed budgets or policies.",
+        "I give critical assumptions a validation owner and date and keep policy constraints visible."
+      ],
+      "Decision authority and responsibility": [
+        "A responsibility model such as RACI assigns responsible, accountable, consulted and informed roles. Actual decision rights should be confirmed with the organization.",
+        "I name one accountable decision owner where appropriate and document how we will verify the agreed outcome."
+      ],
+      "Analysis approach and artifacts": [
+        "Business analysis planning defines how work will be performed, who participates and which information will be documented. Predictive and adaptive efforts can use different levels of detail and timing.",
+        "I choose lightweight notes for reversible decisions and stronger traceability for high-risk or regulated rules."
+      ]
+    },
+    "answers": {
+      "How do you find overlooked stakeholders?": "Trace upstream and downstream steps, data owners, support teams and exceptional paths. Verify with people who do the work.",
+      "How would you explain scope creep?": "New work enters without an explicit decision about impact, ownership or priorities. Assess changes and update the agreed baseline or backlog.",
+      "What is the point of a RACI chart?": "It clarifies work and communication responsibilities. Confirm that the assigned authority actually matches how the organization makes decisions.",
+      "How do you manage an uncertain dependency?": "Give it an owner, evidence and a deadline. Describe the plan or scope impact if it is unresolved.",
+      "How much documentation should you produce?": "Match artifact depth to decision consequence, governance and team communication needs. Keep artifacts current enough to be used."
+    },
+    "example": {
+      "topic": "Decision authority and responsibility",
+      "language": "text",
+      "note": "A compact decision register for the case. Specify who proposes, decides and verifies an important policy change."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Stakeholder interviews": [
+        "An interview elicits information through structured conversation. Useful prompts cover goals, actual behavior, exceptions, constraints and examples. Playback confirms what was heard.",
+        "I ask for a recent real example and summarize what I learned for confirmation."
+      ],
+      "Facilitated workshops": [
+        "A workshop is a facilitated session with a purpose, roles, timebox and expected output. It can surface differing assumptions and build shared understanding.",
+        "I define the decision before the meeting, invite the right people and capture agreements and unresolved items visibly."
+      ],
+      "Observation and document analysis": [
+        "Observation follows work as it happens. Document analysis reviews artifacts such as policies, forms, logs and prior decisions. Combining them can show gaps between official and actual processes.",
+        "I trace a case through the existing workflow and compare notes with documented policies."
+      ],
+      "Surveys and sampling": [
+        "A survey gathers responses to standardized questions across participants. Sampling, wording and nonresponse affect representativeness. It may need follow-up to explain results.",
+        "I use surveys to estimate a pattern and interviews to understand why users answer as they do."
+      ],
+      "Prototyping and scenarios": [
+        "A prototype represents aspects of a proposed solution for exploration. Scenario walkthroughs show how actors, inputs, decisions and outcomes connect under expected and unusual conditions.",
+        "I use a simple flow or mock-up to ask what would happen when a case falls outside the happy path."
+      ],
+      "Confirming elicitation results": [
+        "Confirmation checks that results reflect stakeholder intentions and that disagreements are visible. Elicitation outputs may include notes, models, candidate requirements and follow-up actions.",
+        "I send a concise playback and capture corrections before treating uncertain rules as agreed."
+      ]
+    },
+    "answers": {
+      "How do you prepare a requirements workshop?": "Define the decision, participants, scenarios, relevant evidence and timebox. Plan someone to capture actions and decisions.",
+      "When would you observe rather than only interview?": "When the actual workflow, interruptions or workarounds matter and verbal descriptions may omit steps.",
+      "How do you keep interview questions neutral?": "Ask for concrete experiences and expected outcomes before proposing a solution. Avoid language that suggests the answer.",
+      "What do you do after a workshop?": "Share decisions, open items and owners. Ask participants to confirm or correct important points and update linked requirements.",
+      "How do you handle a stakeholder who cannot describe what they need?": "Review real examples, existing work and outcomes, then use a simple prototype to test possible interpretations."
+    },
+    "example": {
+      "topic": "Stakeholder interviews",
+      "language": "text",
+      "note": "Use these questions to learn how agents actually handle borderline requests before defining a new workflow."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Business and stakeholder requirements": [
+        "Business requirements describe objectives and outcomes at an organizational level. Stakeholder requirements describe needs that the affected people or groups have to support those outcomes.",
+        "I link a stakeholder need to the business objective so a requested feature has a reason."
+      ],
+      "Functional and non-functional requirements": [
+        "Functional requirements define behaviors and use cases. Non-functional requirements describe properties such as accessibility, performance, privacy and availability with measurable conditions when possible.",
+        "I capture what the workflow does and how we will recognize it meets important quality targets."
+      ],
+      "Transition requirements": [
+        "Transition requirements describe capabilities or conditions needed to move from current to future state, such as training, conversion or temporary support. They may expire after transition.",
+        "I make rollout, training and migration expectations explicit so readiness does not depend on informal assumptions."
+      ],
+      "Requirements verification and validation": [
+        "Verification checks that requirements are clear, consistent and usable. Validation checks that the selected requirements address the intended need and value in context.",
+        "I review the quality of each requirement, then walk through real scenarios with stakeholders to confirm relevance."
+      ],
+      "Acceptance criteria and edge cases": [
+        "Acceptance criteria define observable conditions a solution element must meet. Examples should cover important valid, invalid and boundary situations while leaving implementation details flexible when possible.",
+        "I write exact conditions for the happy path and key exceptions using business outcomes as expected results."
+      ],
+      "Quality attributes and measurable constraints": [
+        "A quality attribute becomes testable through a measurement rule, threshold and conditions such as traffic, selected population or supported environment.",
+        "I replace wording like fast with an agreed measure, realistic workload and target."
+      ]
+    },
+    "answers": {
+      "How do you improve a requirement saying the page should be fast?": "Ask which operation matters and under what conditions, then define timing measure, population and an agreed threshold.",
+      "What is a transition requirement example?": "Train existing agents, migrate open returns and reconcile a sample before the legacy tracker is retired.",
+      "How do verification and validation differ for requirements?": "Verification checks clarity and quality. Validation checks whether these requirements satisfy the real business needs.",
+      "What makes acceptance criteria testable?": "Observable outcomes under specified conditions, clear boundaries and cases with a defensible expected result.",
+      "How do you handle ambiguous words such as quick or easy?": "Clarify whose experience matters and convert the term into a measurable or observable example before delivery."
+    },
+    "example": {
+      "topic": "Acceptance criteria and edge cases",
+      "language": "text",
+      "note": "Make the criterion observable by naming the boundary, relevant input and expected decision."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Business requirements document": [
+        "A BRD typically summarizes the business problem, goals, scope, constraints and stakeholder needs. Templates vary and should fit project governance and team use.",
+        "I use a BRD to preserve the business rationale and scope before detailing behavior."
+      ],
+      "Functional requirements document and specification": [
+        "A functional specification documents required behavior. A software requirements specification may capture functional and quality requirements in one artifact. Naming and detail vary by company.",
+        "I specify inputs, outputs, exceptions and rules clearly enough for engineering and QA to design and verify the work."
+      ],
+      "Requirement identifiers and metadata": [
+        "A requirement identifier names a controlled item across decisions, development and tests. Metadata such as source, priority and owner explains context and responsibility.",
+        "I use stable IDs in scenarios and UAT so a reviewer can follow a decision to its evidence."
+      ],
+      "Use cases and alternative flows": [
+        "A use case describes interactions that achieve an actor's goal. It includes context, scope and meaningful alternatives, such as failure or incomplete inputs.",
+        "I document the user goal and describe enough alternate flow to make recovery behavior clear."
+      ],
+      "Wireframes and data dictionaries": [
+        "A wireframe outlines how an interface can organize information. A data dictionary defines fields, values, formats, ownership and relevant rules. Either can support clear requirements.",
+        "I use a wireframe to discuss the customer interaction and a field dictionary to agree on date and status meanings."
+      ],
+      "Baselines and approval evidence": [
+        "A baseline identifies an agreed version of information. Approval evidence records what was agreed and by whom. An approved requirement can still change through the applicable process.",
+        "I preserve the approved context and update affected requirements and tests when a change is accepted."
+      ]
+    },
+    "answers": {
+      "What is the difference between a BRD and an FRD?": "A BRD usually describes business purpose and scope. A functional specification gives more detail about required behavior. Confirm how the team uses each artifact.",
+      "When would you use a use case and not only story cards?": "When the interaction requires multiple actors, prerequisites or complex alternatives, a use-case walkthrough can show how the behavior fits together.",
+      "What is useful metadata for a requirement?": "A stable ID, need or source, owner, priority, version or status and a link to acceptance evidence.",
+      "How would you avoid duplicating requirements across artifacts?": "Choose an authoritative location for each item and link supporting models, stories and tests by stable identity.",
+      "What if approved requirements need to change?": "Assess impacts and alternatives, obtain the decision required by governance, then update linked requirements, tests and communication."
+    },
+    "example": {
+      "topic": "Requirement identifiers and metadata",
+      "language": "text",
+      "note": "A requirement entry should trace to a goal and to evidence that can be verified by a reviewer."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Process scope, triggers and outcomes": [
+        "A process describes related activities that turn inputs into outcomes. Defining its trigger, end condition and level of detail helps readers agree which workflow is being analyzed.",
+        "I state where the workflow begins and ends before mapping steps so related issues can be scoped intentionally."
+      ],
+      "As-is mapping and workarounds": [
+        "An as-is model represents current work, actors, decisions and problems. Validate it with people performing the process and compare official procedure with observed behavior.",
+        "I document how the work actually happens, including manual handoffs and common exceptions."
+      ],
+      "To-be process and gap analysis": [
+        "A to-be model represents agreed future behavior. Gap analysis compares current and future states and identifies missing capabilities, owners and transition actions.",
+        "I compare the two maps to show what must change in roles, rules, data and systems."
+      ],
+      "Swimlanes, BPMN events and tasks": [
+        "Swimlanes group process activities by participant or role. BPMN models flows using events, activities, gateways and connecting flows. Pools and lanes communicate participant and responsibility structure.",
+        "I assign activities to explicit actors and use an event for a trigger and a task for work."
+      ],
+      "Gateways and exception paths": [
+        "A gateway routes or joins sequence flows. An exclusive gateway represents a choice of one route, while a parallel gateway can start or join multiple branches depending on its use. Exceptions should be visible.",
+        "I label outcomes as business statements and validate which rule determines each route."
+      ],
+      "Handoffs, bottlenecks and responsibilities": [
+        "A handoff transfers work or information between roles. Bottlenecks restrict workflow throughput. Mapping wait and rework evidence can reveal where intervention is valuable.",
+        "I identify queues, duplicate entry and unclear owners and measure whether the new process improves them."
+      ]
+    },
+    "answers": {
+      "What is the difference between as-is and to-be?": "As-is describes actual current behavior. To-be describes agreed intended future behavior. Their differences inform changes and transition work.",
+      "How do you validate a process map?": "Walk representative normal and exception cases with people who do the work, reconcile differences and capture unresolved decisions.",
+      "When do you use an exclusive gateway?": "When the process should follow one of several conditional paths under a decision, with meaningful conditions documented.",
+      "What information belongs on a handoff?": "Sender, receiver, data or artifact, expected timing and what happens when it is incomplete or delayed.",
+      "How do you choose the granularity of a process map?": "Use enough detail to support the audience's decisions and include critical exceptions. Expand areas where ownership or rules remain ambiguous."
+    },
+    "example": {
+      "topic": "Swimlanes, BPMN events and tasks",
+      "language": "text",
+      "note": "This compact swimlane-style sketch names the actors and return decisions. Turn it into BPMN when the team needs standardized notation."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Business rules and rule ownership": [
+        "A business rule defines or constrains behavior, such as a time window or approval requirement. Give important rules an ID, source, owner and scope.",
+        "I trace rules to their owner and keep them separate enough to review and test as policy evolves."
+      ],
+      "Decision tables and priority order": [
+        "A decision table maps condition combinations to expected actions. Preconditions, evaluation order and infeasible combinations need explicit treatment to identify gaps and overlaps.",
+        "I model the rules in priority order and ask the owner to confirm every consequential outcome."
+      ],
+      "State models and lifecycle rules": [
+        "A state model describes states a business item can occupy and transitions allowed under specified conditions. It supports stakeholder agreement and acceptance checks.",
+        "I map states and transition authority, then test invalid and repeated actions at state boundaries."
+      ],
+      "Date, amount and eligibility rules": [
+        "Eligibility rules evaluate facts such as delivery date, payment status or line quantity. Temporal rules need a time basis and inclusive boundaries. Amount rules need currency and rounding semantics.",
+        "I define anchor, timezone and cutoff explicitly and verify dates just inside and outside the window."
+      ],
+      "Exception handling and manual review": [
+        "Exception paths cover incomplete, conflicting or unusual cases. A manual review state may defer a decision while preserving an owner, reason and customer status.",
+        "I define who accepts an exception, what the user sees and when it escalates or resolves."
+      ],
+      "Rule maintenance and regression coverage": [
+        "A rule lifecycle records approval, effective date and revisions. A change can affect conditional paths, downstream records, training and UAT.",
+        "I update the rule and its linked cases together and document whether existing requests use the old or new rule."
+      ]
+    },
+    "answers": {
+      "How do you handle two rules yielding conflicting outcomes?": "Write a representative case, show the competing outcomes, ask the owner to agree on precedence, then update the rule table and tests.",
+      "What does a state model reveal?": "Missing or invalid transitions, conditions, ownership and whether the same action behaves differently depending on current state.",
+      "How do you verify a 30-day policy?": "Define delivery and request date precisely, timezone and inclusivity, then test day 0, 30, 31 and invalid earlier submission.",
+      "What should happen when a condition required for a decision is missing?": "Follow the agreed fallback such as correction or review with clear ownership and a customer-observable status.",
+      "How do you test rule changes against older in-progress cases?": "Define an effective date or policy version and add cases that show which rule applies before and after its boundary."
+    },
+    "example": {
+      "topic": "Decision tables and priority order",
+      "language": "text",
+      "note": "The table shows priority order for the project rules. Replays with the same request key are handled before evaluating a new request."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Agile discovery and feedback": [
+        "Adaptive delivery uses iterative work and feedback to refine understanding. Discovery can continue alongside delivery when the team tests assumptions and reviews outcomes incrementally.",
+        "I clarify near-term decisions and learn from working slices before committing to detailed assumptions far ahead."
+      ],
+      "Scrum roles and accountabilities": [
+        "Scrum defines Product Owner, Scrum Master and Developers as accountabilities within the Scrum Team. Business analysis work may be done by different people according to skills and team arrangement.",
+        "I help the Product Owner and Developers understand evidence and acceptance while respecting who owns backlog ordering."
+      ],
+      "Product Goal, backlog and refinement": [
+        "The Product Backlog is an emergent, ordered list of work needed to improve a product. Refinement breaks items down and adds detail as needed. The Product Goal gives direction.",
+        "I connect backlog items to the goal and clarify rules, dependencies and evidence before the team takes them on."
+      ],
+      "Increment and Definition of Done": [
+        "An Increment is usable work that meets the Definition of Done. The Definition of Done describes quality standards for the Increment. A story's acceptance criteria qualify specific behavior.",
+        "I separate team's quality standard from the examples that show a returns story behaves as required."
+      ],
+      "Reviews, feedback and adaptation": [
+        "A Sprint Review inspects the outcome of a Sprint with stakeholders and adapts what to do next. Feedback can reveal changes to expectations or newly understood work.",
+        "I show realistic cases during review and record feedback as decisions or candidate backlog changes."
+      ],
+      "Hybrid and governance needs": [
+        "A hybrid approach may combine staged approvals with incremental delivery. Governance can specify evidence needed for significant changes while teams refine details as information arrives.",
+        "I keep scope decisions and compliance evidence traceable while supporting manageable increments."
+      ]
+    },
+    "answers": {
+      "Is Business Analyst a Scrum accountability?": "Scrum does not name it as a distinct accountability. Business analysis work can be performed within the team according to how it organizes skills and responsibilities.",
+      "Who orders the Product Backlog?": "The Product Owner is accountable for effective backlog management and ordering, while the team and stakeholders can contribute evidence and recommendations.",
+      "How do acceptance criteria differ from Definition of Done?": "Acceptance criteria check a particular item. Definition of Done describes shared quality conditions for the Increment.",
+      "How would you prepare for backlog refinement?": "Identify user value, open rule decisions, dependencies, examples and measures. Clarify just enough to support a useful discussion.",
+      "When should detailed analysis be done?": "Do work early enough for decisions and delivery readiness and revisit it as evidence changes. Increase depth for uncertain or high-impact conditions."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Story role, goal and benefit": [
+        "A user story is an approachable way to communicate a user-centered need. A common format identifies actor, goal and reason, supported by discussion and acceptance evidence.",
+        "I explain why a person needs the behavior and avoid writing only a technical implementation task."
+      ],
+      "INVEST and vertical slicing": [
+        "INVEST is a guideline for independent, negotiable, valuable, estimable, small and testable stories. Vertical slices deliver a thin useful path through relevant layers.",
+        "I split from user outcome and scenario rather than dividing every item into database, API and UI silos."
+      ],
+      "Given–When–Then and scenario examples": [
+        "Given–When–Then structures an acceptance example using prior conditions, an action and a result. Concrete dates and data help expose rule ambiguity.",
+        "I give a business-focused example and keep implementation fields out unless the contract requires them."
+      ],
+      "Story mapping and release slices": [
+        "A story map shows major user activities, tasks and slices of capability across releases. It helps teams identify gaps and protect an end-to-end journey.",
+        "I map submit, decide and track activities, then select a first slice that a real user can complete."
+      ],
+      "Backlog dependencies and sequencing": [
+        "Some stories depend on a decision, data source, access or related capability. Identifying dependencies early informs sequencing and keeps work from being planned before it is usable.",
+        "I record the dependency and owner and propose an order or smaller independent slice."
+      ],
+      "Examples, open questions and acceptance review": [
+        "A story's details can change during discussion and review. Examples provide agreement, while open questions indicate assumptions that must be resolved or consciously deferred.",
+        "I review examples with engineering and QA and update them when the business decision changes."
+      ]
+    },
+    "answers": {
+      "Why is a user story more than a sentence template?": "The value comes from discussion, examples and shared understanding. The sentence helps communicate intent but cannot capture every rule alone.",
+      "What is a vertical slice example?": "Deliver a basic return request that validates a paid order and shows a decision, with minimal workflow and supporting implementation.",
+      "What belongs in an acceptance example?": "Known context, a single event and a testable expected outcome, including relevant data and boundary assumptions.",
+      "How does story mapping help an MVP?": "It shows major activities across a user journey and supports choosing the smallest useful slice across those activities.",
+      "How would you split an oversized returns story?": "Separate scenarios by user value, such as standard return submission first and damaged-item manual review in a subsequent useful slice."
+    },
+    "example": {
+      "topic": "Given–When–Then and scenario examples",
+      "language": "text",
+      "note": "This example distinguishes a story goal from the specific observation that makes one scenario acceptable."
+    }
+  },
+  "s10": {
+    "topics": {
+      "MoSCoW scope negotiation": [
+        "MoSCoW classifies requirements into Must Have, Should Have, Could Have and Won't Have this time. Its value depends on explicit decisions about why release can or cannot proceed without each item.",
+        "I ask what failure would result if a candidate must-have were missing and make deferrals clear."
+      ],
+      "Value, effort, risk and dependency": [
+        "Prioritization balances expected value, effort, uncertainty, constraints and dependencies. Scores are inputs to discussion and can be sensitive to assumptions.",
+        "I use a transparent comparison and verify which assumptions or dependencies could change the order."
+      ],
+      "MVP and outcome validation": [
+        "An MVP is a limited version that delivers a meaningful experience or learning outcome under stated constraints. It should include important safeguards and clear evaluation criteria.",
+        "I slice the smallest usable workflow and agree which success and safety measures validate the release."
+      ],
+      "Cost-benefit and tradeoff reasoning": [
+        "Cost-benefit reasoning considers benefits and costs over time, including change, operation and risk. Some outcomes are difficult to quantify and should be surfaced separately.",
+        "I name the assumptions and use ranges for uncertain costs instead of giving false precision."
+      ],
+      "Weighted decision matrix": [
+        "A weighted decision matrix scores alternatives against weighted criteria. It helps expose preferences and arithmetic but cannot replace evidence or authority.",
+        "I use the matrix to make choices transparent and test how the result changes under plausible weights."
+      ],
+      "Impact mapping and dependencies": [
+        "Impact mapping links goals to actors and changes in behavior and connects proposed deliverables to those impacts. Dependencies influence which options can achieve a goal earlier.",
+        "I challenge any item whose link to the goal is unclear and track dependencies that shape release order."
+      ]
+    },
+    "answers": {
+      "What is a meaningful must-have?": "Something whose absence would prevent an agreed essential outcome or violate a necessary constraint for that release.",
+      "How do you compare a quick workaround with a durable redesign?": "Compare near-term value, long-term maintenance and risk, then define when the temporary option expires or is revisited.",
+      "How do you prioritize when every stakeholder says the request is critical?": "Revisit the shared outcome and constraints. Use examples of real impact, explicit criteria and a named decision owner.",
+      "What makes an MVP useful for learning?": "It enables a real meaningful workflow and measures an important assumption with clear success checks and guardrails.",
+      "What is the weakness of a scoring matrix?": "Uncertain scores and weights can make results look more precise than they are. Discuss sensitivity and gather better evidence where rankings depend on it."
+    },
+    "example": {
+      "topic": "Weighted decision matrix",
+      "language": "text",
+      "note": "Compare feasible options using agreed criteria and label assumptions. The values here illustrate reasoning rather than observed project results."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Requirements traceability matrix": [
+        "A requirements traceability matrix relates requirements to sources, work items and verification evidence through stable identifiers. It helps identify coverage gaps and affected items when a change occurs.",
+        "I trace important requirements backward to business value and forward to a delivered item and test."
+      ],
+      "Requirements maintenance and ownership": [
+        "Maintenance keeps requirements current as decisions and the environment evolve. Ownership identifies who can resolve uncertainty, manage change and approve relevant updates.",
+        "I document status, source and decision owner so teams can tell current rules from old drafts."
+      ],
+      "Bidirectional traceability and coverage": [
+        "Backward tracing checks why a requirement exists and what precedes it. Forward tracing checks which designs, work and tests implement it. Coverage can include conditions and exceptions beyond a single link.",
+        "I can show why an approval path exists and which cases verify its success and failure outcomes."
+      ],
+      "Prioritizing and analyzing requirement changes": [
+        "Change assessment examines which requirements, stakeholders, solutions and outcomes could be affected by a proposed change. Priority and implementation sequence can change with new evidence.",
+        "I look for dependencies, rework and risk before recommending whether to accept a change."
+      ],
+      "Approval and baseline history": [
+        "A baseline identifies approved content at a point in time. Approval history records delivered decisions and the authority or rationale behind them. Track when later updates supersede earlier versions.",
+        "I preserve versions and ownership so UAT and reporting reference the correct rules."
+      ],
+      "Retiring or reusing requirements": [
+        "A requirement can become irrelevant, fulfilled or reusable in another context. Retirement decisions should consider downstream assets and audit or retention needs.",
+        "I verify who uses a rule, update affected cases and mark it retired with its replacement decision when relevant."
+      ]
+    },
+    "answers": {
+      "Why use an RTM?": "It connects requirements, business intent and test evidence so teams can see gaps, scope effects and decisions.",
+      "What is backward traceability?": "It follows a requirement to its original business objective, stakeholder need, policy or previous decision.",
+      "How do you verify that all critical requirements are covered?": "Trace each to appropriate implementation and acceptance evidence, including important negative cases or boundary conditions.",
+      "How can a traceability link be misleading?": "A link to a test alone may not verify the full requirement. Read the actual expected outcomes and applicable variants.",
+      "Who should own a requirement?": "The appropriate decision maker or business owner confirms intent and changes, while the analyst may maintain the information and evidence."
+    },
+    "example": {
+      "topic": "Requirements traceability matrix",
+      "language": "text",
+      "note": "Traceability identifies the business goal, requirement, delivery item and test evidence for a decision."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Change request intake": [
+        "A change request proposes updating approved or expected behavior, scope or constraints. Useful intake records the need, evidence, requester and decision timing.",
+        "I restate the desired outcome and confirm whether the request is a true new need or clarification."
+      ],
+      "Impact analysis": [
+        "Impact analysis identifies what may change downstream, including requirements, solution components, data, controls, staffing and learning. It supports options and tradeoffs before approval.",
+        "I trace the change through affected journeys and test cases and summarize who would need to act."
+      ],
+      "Defect versus change": [
+        "A defect is a divergence from a verified expectation. A change updates the expectation. Ambiguity can require policy clarification before classification.",
+        "I compare the reported result with the current requirement and bring disagreements to the decision owner with an example."
+      ],
+      "Decision log and governance": [
+        "A decision log records what was decided, by whom, when and why. Governance identifies which decisions need which level of approval and communication.",
+        "I preserve one source for decisions and update affected artifacts after each approved change."
+      ],
+      "Tradeoff negotiation and phased release": [
+        "Phased release splits delivery into increments. It can defer less urgent outcomes while protecting critical needs and known constraints. Each phase still needs clear acceptance.",
+        "I propose a staged change when it preserves a usable path and explicitly record what will wait."
+      ],
+      "Communication and change readiness": [
+        "Change communication explains why behavior changes, which actors and data are affected, when it takes effect and how to resolve questions. Delivery may require training or support updates.",
+        "I communicate by audience and link updated rules, support notes and acceptance evidence."
+      ]
+    },
+    "answers": {
+      "How do you handle a new requirement mid-release?": "Clarify its value and urgency, assess affected work and risk, present options and update scope or backlog once the owner decides.",
+      "When is a reported issue a change request?": "When the requested behavior differs from the agreed requirement. If the agreement is unclear, resolve the expectation first.",
+      "What belongs in impact analysis?": "Affected requirements, actors, data, interfaces, timing, costs, risks, tests and feasible alternatives.",
+      "How do you document a rejected request?": "Record the decision, rationale, owner and observable conditions for reopening if applicable, then communicate it to affected stakeholders.",
+      "How can you reduce scope without breaking the journey?": "Keep the minimal end-to-end experience and critical protections, defer optional cases or enhancements and define future review criteria."
+    },
+    "example": {
+      "topic": "Decision log and governance",
+      "language": "text",
+      "note": "Use one clear decision entry linked to the proposed change and affected acceptance evidence."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Grain and data ownership": [
+        "Grain defines the entity or event represented by an individual row. Data ownership includes responsibility for correctness, access and definition. Granularity influences joins and metric interpretation.",
+        "I verify whether a row is a return case or a contact before asking for totals."
+      ],
+      "Operational metrics and denominators": [
+        "A metric describes a measurable result. It needs clear numerator and denominator, time range, inclusion rules and comparison assumptions.",
+        "I define status inquiries per 100 initiated returns and align the compared periods and eligible populations."
+      ],
+      "Data quality and reconciliation": [
+        "Data quality measures suitability for an intended use. Reconciliation compares independent control values or key coverage over a comparable scope.",
+        "I check that cases have a stable ID and that inquiry categories and time ranges match before recommending changes."
+      ],
+      "SQL reading skills": [
+        "SQL queries select, join and summarize records in relational data. Grouping and joins must preserve the intended metric grain. Missing rows require intentional handling.",
+        "I use a left join for cases with zero inquiries and count distinct return IDs when inquiry rows can repeat a case."
+      ],
+      "Spreadsheets and lightweight analysis": [
+        "Spreadsheets help inspect small datasets and share scenarios. Controls such as validation lists, clear columns and independent totals reduce misinterpretation.",
+        "I keep source columns stable, label derived formulas and check the spreadsheet output against the source count."
+      ],
+      "Presenting evidence and uncertainty": [
+        "Evidence informs decisions under known limitations. Data coverage, seasonality and changing operations can affect observed differences. Distinguish observations from causal claims.",
+        "I report the measured difference and relevant caveats and identify which check would reduce uncertainty most."
+      ]
+    },
+    "answers": {
+      "What could go wrong counting return requests after joining inquiries?": "A case with multiple inquiries can appear multiple times. Use case grain, a distinct ID or aggregate inquiries by case before joining.",
+      "How do you define a good KPI?": "Specify its meaning, denominator, time window, data owner and decision or outcome it informs.",
+      "What would you check before comparing two pilot periods?": "Check population, scope, data collection, policy and seasonality changes, then compare like-for-like segments.",
+      "Do 18 inquiries per 100 returns mean 18 percent of cases required support?": "No. Several inquiries can belong to one case. Measure distinct cases with at least one inquiry for that separate percentage.",
+      "How can a BA use SQL without mastering database administration?": "Use simple repeatable queries to check definitions, relationships, counts and data gaps, and ask the data owner to verify assumptions."
+    },
+    "example": {
+      "topic": "SQL reading skills",
+      "language": "sql",
+      "note": "A small synthetic screening query. It counts status inquiries against distinct returns and retains cases with no inquiries."
+    }
+  },
+  "s14": {
+    "topics": {
+      "Context diagrams and system interfaces": [
+        "A context diagram depicts the system boundary and its external interactions. It clarifies which system owns facts and how actors and dependencies provide inputs or receive outputs.",
+        "I trace each needed fact to an authoritative source and ask who maintains the contract."
+      ],
+      "API concepts for Business Analysts": [
+        "An API contract describes an interaction between systems, including inputs, outputs, semantics and errors. Analysts can clarify business meaning, required fields and failure outcomes.",
+        "I can explain what the order service must provide and how the returns flow behaves when it cannot."
+      ],
+      "Events and timing expectations": [
+        "Synchronous calls return a direct response. Asynchronous events can notify other systems later. The business needs expectations for completion, visibility and delay.",
+        "I ask when each status should be visible and how users recover if a dependency does not respond."
+      ],
+      "Data mapping and transformation rules": [
+        "A mapping specifies how source values become target fields, with transformations, data types, ownership and exception behavior. Stable definitions help testing and reconciliation.",
+        "I document conversions and missing-value policy explicitly and show a representative valid and invalid example."
+      ],
+      "Integration failure and reconciliation": [
+        "An integration can time out, return partial values or repeat input. Reconciliation checks that intended results align across systems using identifiers and agreed timing.",
+        "I define if the workflow should retry, pause or ask for correction and ensure there is a way to identify incomplete handoffs."
+      ],
+      "Stakeholder and contract review": [
+        "Contract review confirms field meaning, supported behavior, access boundaries and operational ownership. Requirements should identify why each field or permission is needed.",
+        "I involve the source owner and destination team and remove data that the workflow does not require."
+      ]
+    },
+    "answers": {
+      "What API knowledge is useful for a BA?": "Understand request fields, accepted values, response meaning and failure behavior so you can define and verify the business interaction.",
+      "How do you handle a missing mandatory integration field?": "Agree whether the workflow needs user correction, system retry or manual review and define who owns recovery and what the user sees.",
+      "What should a data mapping include?": "Source and target, type, definition, optionality, transformation, examples, validation and ownership.",
+      "Why document an asynchronous status delay?": "Users and operational teams need to know whether work is pending, when to follow up and how to confirm completion.",
+      "How do you verify reconciliation across systems?": "Compare agreed IDs and counts for the same scope, investigate missing or duplicate records and confirm expected delay before reporting a defect."
+    },
+    "example": {
+      "topic": "Data mapping and transformation rules",
+      "language": "text",
+      "note": "A small source-to-target mapping for ordering and returns. Confirm owners and independent evidence before accepting the design."
+    }
+  },
+  "s15": {
+    "topics": {
+      "User acceptance testing purpose": [
+        "UAT evaluates whether a solution supports agreed business needs and workflows in a relevant environment. Business representatives supply expectations and acceptance evidence.",
+        "I prepare realistic workflows and support participants while keeping the acceptance decision with the designated owner."
+      ],
+      "UAT scope, participants and test data": [
+        "A UAT plan defines scope, roles, environment, data and success conditions. Representative conditions should include meaningful exceptions and critical operational dependencies.",
+        "I include customer, support and policy cases and prepare controlled data so outcomes are repeatable."
+      ],
+      "Acceptance cases and traceability": [
+        "A UAT case describes prerequisites, actions and expected business outcomes. Traceability associates the case with a requirement or risk and supports coverage decisions.",
+        "I link each high-risk returns rule to a case, then record evidence and any defect against that ID."
+      ],
+      "Defect triage and confirmation": [
+        "Triage decides severity, action and ownership for findings. A reported gap may be a defect against agreed behavior or a candidate change. Verification repeats the relevant case after resolution.",
+        "I compare findings with approved expectations and record business impact before agreeing on the next action."
+      ],
+      "Exit criteria, exceptions and acceptance approval": [
+        "Exit criteria state the required evidence to finish UAT. Sign-off captures the owner, context, known gaps and accepted exceptions for a decision. It does not guarantee all future behavior is error-free.",
+        "I summarize high-risk case results, blocked items and mitigations, then ask the decision owner to record acceptance."
+      ],
+      "Go-live link and contingency": [
+        "Go-live readiness combines validation with operational preparation. Dependencies include training, migration, monitoring and contingency steps when early deployment fails.",
+        "I make sure acceptance evidence flows into the release checklist and that support knows how to respond."
+      ]
+    },
+    "answers": {
+      "How does UAT differ from a QA system test?": "System testing checks an integrated system against requirements. UAT uses business users or representatives to assess whether real workflows meet business needs.",
+      "Who signs off UAT?": "The accountable business owner or nominated acceptance authority defined by the project, with evidence from participants and the delivery team.",
+      "What do you do when a critical UAT case is blocked?": "Record the blocker and impact, name an owner and follow-up, and report it as unverified until resolved or explicitly accepted.",
+      "What belongs in the UAT summary?": "Build, scope, outcomes, failed or blocked critical cases, impact, mitigation and the acceptance decision or next required action.",
+      "How do you distinguish a failed test from a new request?": "Compare the observation to the current agreed requirement and test conditions. Treat a changed expectation as a scoped decision."
+    },
+    "example": {
+      "topic": "Acceptance cases and traceability",
+      "language": "text",
+      "note": "The UAT evidence should use a known build and fixture, and an actual result must be recorded after execution."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Rollout strategy and pilot scope": [
+        "A rollout strategy determines when and how users move to new behavior. A pilot uses a bounded cohort or location to learn and manage risk before wider adoption.",
+        "I specify who joins the pilot, what success looks like and when we extend or pause it."
+      ],
+      "Migration scope and source-to-target validation": [
+        "Data migration moves records under approved mapping and transformation rules. Counts, sampled records and related totals help verify that the transfer preserved meaning within scope.",
+        "I define which open cases move, reconcile IDs and compare status and next actions after migration."
+      ],
+      "Training, communication and support plan": [
+        "Transition communication tells users and operators what changes, when and how to get help. Training supports adoption with examples, escalation paths and practice where needed.",
+        "I prepare short workflow guidance and verify agents can complete a standard and exception case."
+      ],
+      "Cutover checklist and rollback conditions": [
+        "Cutover is the transition to the new solution. A checklist defines sequence, readiness and verifications. Rollback or contingency conditions describe when to restore or switch to another operational path.",
+        "I agree on go or no-go checks, how to revert and how pending cases will be reconciled."
+      ],
+      "Operational handover and hypercare": [
+        "Operational handover moves responsibility to teams supporting the solution. Hypercare is a defined period of closer monitoring and response following rollout.",
+        "I agree on support ownership, issue reporting and when the pilot transitions to regular support."
+      ],
+      "Legacy behavior and sunset": [
+        "Sunset withdraws an old process or system. It may require data retention, open case reconciliation, notification and confirmation that previously supported actions are covered.",
+        "I plan retirement only after confirming active cases, users and required records are handled."
+      ]
+    },
+    "answers": {
+      "How do you plan a business rollout?": "Define cohorts, new operating behavior, readiness, communication, training, monitoring and contingency triggers.",
+      "What migration evidence is important?": "Scope, row reconciliation and sampled records by meaningful statuses, with owners for unresolved exceptions.",
+      "Who owns a go-live decision?": "The authority named in the delivery governance, informed by business outcomes, UAT evidence and operational readiness.",
+      "What belongs in a rollback plan for returns?": "A trigger, decision owner, alternate workflow, coordination with users and a plan to preserve or reconcile already submitted cases.",
+      "How do you know training was effective?": "Verify representative agents understand and execute key scenarios, then monitor questions, errors and adoption after rollout."
+    },
+    "example": {
+      "topic": "Cutover checklist and rollback conditions",
+      "language": "text",
+      "note": "Give each checkpoint a responsible owner, deadline and objective evidence."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Baseline and target measures": [
+        "A baseline describes a measured starting point before change. A target specifies the expected result for a defined scope and time window. Assumed figures should be labeled separately from measured evidence.",
+        "I establish how the baseline is collected and agree on the target before evaluating the pilot."
+      ],
+      "Success metrics and guardrails": [
+        "A success metric represents the desired outcome. A guardrail tracks another result that should not worsen beyond a known tolerance, such as incorrect approvals.",
+        "I pair reduced status inquiries with request completion and incorrect approvals so we do not claim value from worse service."
+      ],
+      "Adoption and operational effects": [
+        "Adoption measures participation or use. Operational effects can include handling time, queue age, rework and support load. They help explain whether a change influenced the desired workflow.",
+        "I track usage and support outcomes together to identify where users still need help."
+      ],
+      "Evaluation design and attribution": [
+        "Evaluation relates observed results to the change through a credible comparison. Changes in policy, seasonality, acquisition or user mix can affect outcomes independently.",
+        "I compare similar populations and state when the result is an observation rather than a proven causal effect."
+      ],
+      "Findings, recommendations and next actions": [
+        "A recommendation interprets findings and proposes or prioritizes a response. It should communicate why it follows from the evidence and what still needs validation.",
+        "I give one action with its expected benefit, risk and a follow-up measure."
+      ],
+      "Continuous improvement and solution limitations": [
+        "Solution evaluation examines performance and shortcomings relative to desired outcomes. A change may need refinement, broader rollout or retirement based on measured performance and constraints.",
+        "I review outcomes with the owner and decide what to keep, adjust or investigate next."
+      ]
+    },
+    "answers": {
+      "What makes a baseline valid for comparison?": "Compatible definitions, population, time period and collection methods. Document other conditions that differ.",
+      "What is an example of a returns pilot guardrail?": "An agreed upper threshold on incorrect approvals or a minimum request completion rate paired with fewer status inquiries.",
+      "Can improved metrics be attributed to a new process automatically?": "Other changes may explain the difference. Consider comparison design, timing, cohort differences and additional evidence before claiming causality.",
+      "What action follows a successful target with weak adoption?": "Understand which users adopted it and why others did not. Compare outcomes by cohort and decide whether training, process change or a longer pilot is needed.",
+      "How would you present a pilot result to executives?": "State the decision required, measured outcomes versus target, key risks or uncertainty and your next recommendation."
+    },
+    "example": {
+      "topic": "Success metrics and guardrails",
+      "language": "text",
+      "note": "Use the same measurement rules before and after the pilot and document conditions that could change the comparison."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Active listening and playback": [
+        "Active listening involves understanding what a speaker means and checking assumptions. Playback states important findings in the analyst's words for confirmation.",
+        "I summarize what I heard with a concrete example and invite correction before documenting a decision."
+      ],
+      "Conflict and underlying interests": [
+        "Stakeholder conflict can arise when groups prioritize different outcomes or face different constraints. Identifying underlying needs enables a shared decision framework.",
+        "I bring the relevant evidence and ask each group what outcome or risk it is trying to protect."
+      ],
+      "Facilitation and decision rights": [
+        "Facilitation organizes participation and supports a productive resolution. Decision rights specify who can approve a choice. An analyst can present options without taking authority that belongs to another role.",
+        "I make the intended decision and owner clear, listen to affected groups and capture the outcome visibly."
+      ],
+      "Communication by audience": [
+        "Audience-oriented communication selects depth, terms and evidence based on the reader's role and decision. Different artifacts can share the same source of truth.",
+        "I give executives the outcome and tradeoff, then give delivery teams the agreed rules and scenarios they need."
+      ],
+      "Escalation and risk documentation": [
+        "Escalation brings a significant unresolved issue to the appropriate authority. A risk record captures possible impact, likelihood, owner and response.",
+        "I escalate with evidence, options, effect of delay and the decision required by a specific date."
+      ],
+      "Negotiation and follow-through": [
+        "Negotiation finds an acceptable path among competing needs. Follow-through records conditions, owners and timing and verifies agreed actions are completed.",
+        "I document the agreement with named owners and verify it is reflected in backlog, tests and release notes."
+      ]
+    },
+    "answers": {
+      "How do you handle contradictory requirements from support and finance?": "Identify the need and constraint each group protects. Compare scenarios and options, then ask the named authority to decide.",
+      "When should you escalate a decision?": "When timing, impact or authority exceeds what the working group can resolve and delay has a material effect. Provide concise options and evidence.",
+      "How do you communicate bad news on a requirement?": "Describe the expected outcome, observed gap, likely impact and options. Give a clear owner and next action.",
+      "What makes a meeting with stakeholders useful?": "A defined purpose, relevant participants, shared evidence, a recorded decision or open issue and clear follow-up actions.",
+      "How do you handle disagreement after a decision?": "Refer to agreed rationale and current scope, record any new evidence that matters and use the defined change process if the issue should be revisited."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Jira or Azure Boards and backlog links": [
+        "Work management tools store items with fields and relationships. Configuration and labels vary between teams. Useful tracking connects business outcomes to delivery and verification.",
+        "I use stable issue IDs and keep acceptance evidence linked to known work."
+      ],
+      "Knowledge bases and controlled documents": [
+        "A team knowledge base holds documents, decisions and reference artifacts. Versioning, permissions and links help users find the current approved source.",
+        "I publish definitions and process models with clear ownership and revision context."
+      ],
+      "Excel and evidence tracking": [
+        "Spreadsheets can track requirements and test evidence or summarize small datasets. Consistent IDs, named columns and explicit measures reduce confusion.",
+        "I keep source data separate from calculations and reconcile the result with an independent count."
+      ],
+      "Modeling and collaboration tools": [
+        "Tools can represent processes, decisions, data and screen intent. Choose a format the audience can review and maintain and keep meaningful notes linked to the model.",
+        "I use the simplest notation that conveys responsibilities and decisions accurately."
+      ],
+      "Status reports and decision dashboards": [
+        "A status report synthesizes progress and decision context. A dashboard can show indicators and unresolved risks, but should make ownership and consequences apparent.",
+        "I present a short report with what changed, blockers and the decision needed from the audience."
+      ],
+      "Artifact privacy and accessibility": [
+        "Artifact governance considers access, retention, privacy and accessibility. Deliverables should omit unnecessary sensitive data and remain usable for their audience.",
+        "I use synthetic data in examples and share links under appropriate team permissions."
+      ]
+    },
+    "answers": {
+      "Is Jira the source of every requirement?": "Teams choose authoritative artifacts based on governance. Jira may hold work items while linked documents capture business policy or modeling.",
+      "How do you prevent spreadsheet versions from drifting?": "Use a shared authoritative file, stable IDs, recorded definitions and history. Avoid independent copies becoming separate masters.",
+      "What should a BA status report show?": "Scope changes, current evidence, unresolved risks, decisions needed and next actions with owners.",
+      "How do you choose between a diagram and prose?": "Use diagrams to clarify flows and relationships and concise prose for rules and rationale. Include both only where they serve different needs.",
+      "Why avoid personal data in UAT tracker examples?": "Unnecessary personal details create exposure and make artifacts harder to share. Synthetic data can demonstrate the same behaviors."
+    },
+    "example": {
+      "topic": "Excel and evidence tracking",
+      "language": "text",
+      "note": "A lightweight tracker can work in Jira, a spreadsheet or another work management system if links and ownership remain clear."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Portfolio scope and artifacts": [
+        "A BA portfolio illustrates how analysis informed a proposed change. A compact example can connect problem statement, process map, assumptions, priorities, traceability and UAT.",
+        "I present a complete analysis trail and explain which parts are synthetic practice versus observed project evidence."
+      ],
+      "Case-study reasoning and assumptions": [
+        "A case study evaluates how a candidate clarifies an ambiguous scenario and chooses work to deliver value. Stating assumptions and validation steps demonstrates evidence-based reasoning.",
+        "I ask focused questions about policy, users and performance and state which assumption I would verify first."
+      ],
+      "Process walkthrough and business rules": [
+        "A walkthrough takes readers through a realistic case across roles, data and rules. It exposes gaps and helps stakeholders verify the proposed behavior.",
+        "I demonstrate an eligible return, an ineligible boundary case and a reasoned manual review path."
+      ],
+      "Traceability and acceptance evidence": [
+        "Interview evidence is stronger when the candidate can show the relationship between objective, decision, requirement, case and result. It makes impact explainable to reviewers.",
+        "I trace the eligibility rule to its decision owner and the matching boundary UAT scenarios."
+      ],
+      "Behavioral examples and stakeholder management": [
+        "A behavioral example explains one situation, what the candidate owned, their actions and resulting outcome. Examples may involve conflict resolution, ambiguity or change control.",
+        "I explain what I did personally, why it mattered and how we confirmed the agreement or outcome."
+      ],
+      "Resume claims and learning plan": [
+        "A portfolio or resume claim should describe verifiable scope and outcomes. A learning plan can address gaps by selecting relevant scenarios and recording progress.",
+        "I say what I modeled or verified and label simulated figures and planned tests clearly."
+      ]
+    },
+    "answers": {
+      "How would you present Retail Pulse Returns in a minute?": "State the status inquiry problem, explain the future process and eligibility rule, then show one UAT case and how the pilot would be measured.",
+      "What do you ask first in a vague improvement case?": "Clarify the affected users, observable problem, current process, desired outcome and the decision owner.",
+      "How do you demonstrate stakeholder work in a portfolio?": "Include a stakeholder map, evidence questions, a decision log and traceability to requirements and acceptance outcomes.",
+      "How do you explain a scope tradeoff in an interview?": "Name the competing outcomes, decision criteria and approved choice. Explain the effect on users and how it was recorded and verified.",
+      "Should you claim the pilot target was achieved in a synthetic case?": "Label the baseline and target as assumptions or proposals, then explain exactly how a real pilot would collect evidence and validate the result."
+    }
+  }
+}

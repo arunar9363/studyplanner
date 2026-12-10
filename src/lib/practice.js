@@ -1,4 +1,7 @@
-﻿import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from './tracks'
+﻿import {
+  AI_TRACK, BACKEND_TRACK, BUSINESS_ANALYSIS_TRACK, DATA_ANALYSIS_TRACK,
+  DATA_ENGINEERING_TRACK, DEVOPS_TRACK, FRONTEND_TRACK, QA_TRACK, SOFTWARE_TRACK,
+} from './tracks'
 
 export const practice = {
   [SOFTWARE_TRACK]: {
@@ -370,6 +373,72 @@ export const practice = {
         options: ['The service has 10 replicas', 'The service is consuming its error budget at 10 times the sustainable rate', 'The median response time is 10 ms', 'The service has a 10 percent availability target'],
         answerIndex: 1,
         explanation: 'Burn rate compares the measured bad-event rate with the rate allowed by the SLO over the measurement window.',
+      },
+    ],
+  },
+  [FRONTEND_TRACK]: {
+    'Browser and React': [
+      {
+        question: 'What key should a React product row use when products can reorder?',
+        options: ['The product ID', 'Its index in the filtered results', 'A random value every render', 'The route name'],
+        answerIndex: 0,
+        explanation: 'A stable product ID preserves the relationship between component state and the underlying product.',
+      },
+      {
+        question: 'What should you check after fetch returns an HTTP 404 response?',
+        options: ['Assume fetch rejected', 'Check response.ok or the HTTP status', 'Retry forever', 'Treat it as an empty result'],
+        answerIndex: 1,
+        explanation: 'Fetch can resolve with a non-success HTTP response. Check its status before using the body as valid results.',
+      },
+      {
+        question: 'Which browser control should trigger an Add to cart action?',
+        options: ['A div with a click handler', 'An image with tooltip text', 'A native button', 'A link without href'],
+        answerIndex: 2,
+        explanation: 'A button exposes its action semantics and supplies keyboard activation. Give it a descriptive accessible name.',
+      },
+    ],
+  },
+  [BACKEND_TRACK]: {
+    'APIs and reliable persistence': [
+      {
+        question: 'What makes ticket creation safe to retry after a timeout?',
+        options: ['Use a stable request key and commit its result with the ticket', 'Always create another ticket', 'Wait for the client to change the title', 'Skip writing the original ticket'],
+        answerIndex: 0,
+        explanation: 'Saving request identity and the associated ticket in one transaction gives subsequent retries a durable result.',
+      },
+      {
+        question: 'How does an expected version protect a write?',
+        options: ['It deletes duplicates', 'The update can proceed only when the stored version matches', 'It caches results forever', 'It changes the database isolation for all other clients'],
+        answerIndex: 1,
+        explanation: 'Include the version in the write predicate and return a conflict when it no longer matches.',
+      },
+      {
+        question: 'Why return the last observed unique ID in an ID-ordered cursor?',
+        options: ['It authorizes the user', 'It provides a random page', 'It tells the next query where to resume', 'It takes the database offline during pagination'],
+        answerIndex: 2,
+        explanation: 'Use a stable sort and query records after the previous boundary. Document what happens if the underlying data changes.',
+      },
+    ],
+  },
+  [BUSINESS_ANALYSIS_TRACK]: {
+    'Requirements and UAT': [
+      {
+        question: 'Which acceptance criterion is easiest to verify?',
+        options: ['The returns screen should be fast', 'A complete eligible standard request becomes Approved', 'The screen should look modern', 'Reviewers should enjoy the workflow'],
+        answerIndex: 1,
+        explanation: 'The eligibility and condition define the scenario, while Approved is an observable result.',
+      },
+      {
+        question: 'What does a requirements traceability matrix connect?',
+        options: ['The business need, requirement and acceptance evidence', 'Only task estimates and developer names', 'Screen colors and icons', 'Only meetings and their calendars'],
+        answerIndex: 0,
+        explanation: 'Traceability lets stakeholders see why a requirement exists and where it is implemented and verified.',
+      },
+      {
+        question: 'Who records business acceptance for UAT?',
+        options: ['Any engineer on the project', 'The last test participant', 'The accountable business owner or nominated acceptance authority', 'An automation tool'],
+        answerIndex: 2,
+        explanation: 'The designated business authority makes the acceptance decision using test evidence, scope and known risks.',
       },
     ],
   },

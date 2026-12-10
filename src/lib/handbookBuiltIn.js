@@ -1,33 +1,43 @@
-import aiEngineer from './handbook-ai-engineer.json' with { type: 'json' }
-import fullStack from './handbook-ai-full-stack-engineer.json' with { type: 'json' }
-import javaEngineer from './handbook-java-software-engineer.json' with { type: 'json' }
-import dataAnalyst from './handbook-data-analyst.json' with { type: 'json' }
-import dataEngineer from './handbook-data-engineer.json' with { type: 'json' }
-import qaEngineer from './handbook-qa-engineer.json' with { type: 'json' }
-import devopsCloudEngineer from './handbook-devops-cloud-engineer.json' with { type: 'json' }
 import { TUTOR_CODE_EXAMPLE_META } from './handbookTutor.js'
 
-const handbookContent = new Map([
-  ['AI Engineer', aiEngineer],
-  ['AI Full Stack Engineer', {
-    ...fullStack,
-    s5: aiEngineer.s17,
-    s6: aiEngineer.s16,
-    s7: aiEngineer.s15,
-    s9: aiEngineer.s6,
-    s10: aiEngineer.s7,
-    s12: aiEngineer.s8,
-    s13: aiEngineer.s9,
-    s14: aiEngineer.s11,
-    s15: aiEngineer.s12,
-    s20: aiEngineer.s20,
+const loadAiEngineer = () => import('./handbook-ai-engineer.json', { with: { type: 'json' } })
+const contentLoaders = new Map([
+  ['AI Engineer', loadAiEngineer],
+  ['AI Full Stack Engineer', async () => {
+    const [{ default: fullStack }, { default: aiEngineer }] = await Promise.all([
+      import('./handbook-ai-full-stack-engineer.json', { with: { type: 'json' } }),
+      loadAiEngineer(),
+    ])
+    return {
+      default: {
+        ...fullStack,
+        s5: aiEngineer.s17,
+        s6: aiEngineer.s16,
+        s7: aiEngineer.s15,
+        s9: aiEngineer.s6,
+        s10: aiEngineer.s7,
+        s12: aiEngineer.s8,
+        s13: aiEngineer.s9,
+        s14: aiEngineer.s11,
+        s15: aiEngineer.s12,
+        s20: aiEngineer.s20,
+      },
+    }
   }],
-  ['Java Software Engineer', javaEngineer],
-  ['Data Analyst', dataAnalyst],
-  ['Data Engineer', dataEngineer],
-  ['QA Engineer', qaEngineer],
-  ['DevOps / Cloud Engineer', devopsCloudEngineer],
+  ['Java Software Engineer', () => import('./handbook-java-software-engineer.json', { with: { type: 'json' } })],
+  ['Data Analyst', () => import('./handbook-data-analyst.json', { with: { type: 'json' } })],
+  ['Data Engineer', () => import('./handbook-data-engineer.json', { with: { type: 'json' } })],
+  ['QA Engineer', () => import('./handbook-qa-engineer.json', { with: { type: 'json' } })],
+  ['DevOps / Cloud Engineer', () => import('./handbook-devops-cloud-engineer.json', { with: { type: 'json' } })],
+  ['Frontend Engineer', () => import('./handbook-frontend-engineer.json', { with: { type: 'json' } })],
+  ['Backend Engineer', () => import('./handbook-backend-engineer.json', { with: { type: 'json' } })],
+  ['Business Analyst', () => import('./handbook-business-analyst.json', { with: { type: 'json' } })],
 ])
+
+export async function loadHandbookContent(book) {
+  const module = await contentLoaders.get(book)?.()
+  return module?.default ?? null
+}
 
 const javascriptAnswers = new Map([
   ['Explain the event loop and microtask queue.', [
@@ -192,7 +202,7 @@ function formatCodeExample(example, reference) {
   return ['**Code example**', `${fence}${example.language} ${TUTOR_CODE_EXAMPLE_META}\n${code}\n${fence}`, ...(example.note ? [example.note] : [])]
 }
 
-export function getBuiltInHandbookReply(chapter, action) {
+export function formatBuiltInHandbookReply(chapter, action, handbookContent) {
   const { book, title, topics, questions, reference } = chapter
   if (book === 'AI Full Stack Engineer') {
     const javascriptReply = getJavaScriptReply(chapter, action)
@@ -200,7 +210,7 @@ export function getBuiltInHandbookReply(chapter, action) {
   }
 
   const chapterNumber = /^([0-9]{2})\s*·/.exec(title)?.[1]
-  const content = handbookContent.get(book)?.['s' + Number(chapterNumber)]
+  const content = handbookContent?.['s' + Number(chapterNumber)]
   if (!content) return null
   if (action === 'answers') {
     if (!questions.every((question) => Object.hasOwn(content.answers, question))) return null
@@ -216,4 +226,9 @@ export function getBuiltInHandbookReply(chapter, action) {
     if (content.example?.topic === name) parts.push(...formatCodeExample(content.example, reference))
     return parts.join('\n\n')
   }).join('\n\n')
+}
+
+export async function getBuiltInHandbookReply(chapter, action) {
+  const content = await loadHandbookContent(chapter.book)
+  return formatBuiltInHandbookReply(chapter, action, content)
 }

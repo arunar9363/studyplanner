@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend Engineer | Interview Preparation Handbook</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#162338;--muted:#53657a;--line:#dce3ec;--accent:#286052;--soft:#eaf4ef;--nav:#172e2a}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--accent);text-underline-offset:3px}aside{position:fixed;inset:0 auto 0 0;width:284px;overflow:auto;background:var(--nav);color:#fff;padding:24px 18px}aside h2{font-size:18px;margin:0}aside p{color:#b8c9e0;font-size:12px}nav a{display:block;color:#dce8f8;text-decoration:none;font-size:13px;padding:7px 9px;border-radius:6px;line-height:1.35}nav a:hover{background:#294362}main{margin-left:284px;max-width:1400px;padding:34px clamp(20px,4vw,62px) 80px}.hero{background:linear-gradient(120deg,#172e2a,#2d5c50);color:white;padding:35px;border-radius:16px;margin-bottom:24px}.hero p{color:#dce8f8;max-width:850px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:14px 0}h2{font-size:25px;line-height:1.25;margin:0 0 14px}h3{font-size:18px;margin:25px 0 10px}h4{margin:0}section,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,30px);margin:20px 0;box-shadow:0 2px 8px #16233806}.sectionhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.tag{font-size:12px;font-weight:700;color:#45556d;background:#edf1f6;padding:3px 9px;border-radius:5px}.tag.Critical{color:#9b2828;background:#fce9e9}.tag.Very{color:#935700;background:#fff0d8}.tag.High{color:#235b9b;background:#eaf1fc}.topic{border-top:1px solid var(--line);padding:13px 0}.check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:6px 0}.check input{flex-shrink:0;width:17px;height:17px;margin:5px 0 0;accent-color:#2563a9}.check:has(input:checked) span{color:var(--muted);text-decoration:line-through}.topic .check{font-weight:700;padding:0}.topic p{margin:4px 0 0 27px;color:var(--muted)}.questions{background:var(--soft);padding:16px 20px;border-radius:8px}.questions h3{margin-top:0}.resources{display:flex;gap:8px;flex-wrap:wrap}.resources a{border:1px solid var(--line);padding:5px 10px;border-radius:5px;font-size:13px;text-decoration:none}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}th{background:var(--soft)}pre{background:#172e2a;color:#e5efff;padding:18px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.65}.flow{background:var(--soft);padding:15px;border-radius:8px;margin:12px 0;font-size:14px}.flow b{color:var(--accent);padding:0 5px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=search],input[type=number],select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:var(--paper)}input[type=search]{flex:1;min-width:180px}button{cursor:pointer}button:hover{border-color:var(--accent)}.progress{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:#3478c1;width:0;transition:width .2s}.stats{display:flex;gap:20px;flex-wrap:wrap}.stats strong{font-size:25px;display:block}.muted,small{color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hidden{display:none!important}footer{color:var(--muted);font-size:13px}.notice{border-left:3px solid var(--accent);padding:8px 15px;background:var(--soft)}@media(max-width:850px){aside{position:static;width:auto;max-height:280px}main{margin:0;padding:16px}.two{grid-template-columns:1fr}}@media print{aside,.toolbar,button{display:none!important}main{margin:0;padding:0;max-width:none}body{background:white;font-size:11pt}section,.panel{box-shadow:none;border:0;padding:12px 0;break-inside:auto}.topic,.questions,pre{break-inside:avoid}.hero{background:white;color:black;border-bottom:2px solid black;padding:0}.hero p{color:black}.hidden{display:block!important}a{color:black}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<aside><h2>Interview handbook</h2><p>FRONTEND ENGINEER · EARLY CAREER</p>
+<nav aria-label="Handbook contents">
+<a href="#overview">Overview &amp; priorities</a>
+<a href="#s1">01 · Frontend engineering and browser fundamentals</a>
+<a href="#s2">02 · Semantic HTML, forms and document structure</a>
+<a href="#s3">03 · CSS cascade, box model and layout</a>
+<a href="#s4">04 · Responsive design, media and UI consistency</a>
+<a href="#s5">05 · JavaScript fundamentals for UI development</a>
+<a href="#s6">06 · Asynchronous JavaScript, fetch and browser storage</a>
+<a href="#s7">07 · TypeScript for component and API contracts</a>
+<a href="#s8">08 · React components, props, state and rendering</a>
+<a href="#s9">09 · React hooks, effects and reusable behavior</a>
+<a href="#s10">10 · Client state, server state and data fetching</a>
+<a href="#s11">11 · Routing, rendering strategies and hydration</a>
+<a href="#s12">12 · Forms, validation and interaction design</a>
+<a href="#s13">13 · Accessibility and inclusive interaction</a>
+<a href="#s14">14 · Frontend performance and Core Web Vitals</a>
+<a href="#s15">15 · Frontend testing, debugging and evidence</a>
+<a href="#s16">16 · Browser security and privacy for frontend engineers</a>
+<a href="#s17">17 · Build tooling, delivery and frontend monitoring</a>
+<a href="#s18">18 · Design systems and reusable UI components</a>
+<a href="#s19">19 · Frontend architecture and system design</a>
+<a href="#s20">20 · Frontend portfolio and interview preparation</a>
+<a href="#coding">21 · Hands-on practice</a>
+<a href="#ui-drills">22 · UI interview drills</a>
+<a href="#project">23 · Retail Pulse Storefront</a>
+<a href="#schedule">24 · Study schedules</a>
+<a href="#mock">25 · Mock interview</a>
+</nav></aside>
+<main>
+<header class="hero">
+<div class="eyebrow">Frontend Engineer · UI Engineer · React Developer</div>
+<h1>Frontend Engineer<br>Interview Handbook</h1>
+<p>Build responsive, accessible user interfaces using browser fundamentals, TypeScript, React and measurable performance.</p>
+<p>Use Retail Pulse Storefront to practice product search, filters, error recovery and a persistent cart.</p>
+</header>
+<section id="overview">
+<h2>Start here</h2>
+<p class="notice">Prepare for junior Frontend Engineer interviews by starting with semantic HTML, CSS and browser JavaScript. Add TypeScript and React, then practice testing, accessibility, performance and design tradeoffs on one complete product flow.</p>
+<div class="stats">
+  <div><strong>20</strong>syllabus modules</div>
+  <div><strong>50</strong>hands-on exercises</div>
+  <div><strong>25</strong>ui interview drills</div>
+  <div><strong id="percent">0%</strong>checklist complete</div>
+</div>
+<div class="progress" role="progressbar" aria-label="Preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search topics, e.g. CSS, React, accessibility" aria-label="Search syllabus">
+  <select id="priority" aria-label="Filter priority"><option value="">All priorities</option><option>Critical</option><option>Very high</option><option>High</option><option>Medium</option></select>
+  <button id="reset" type="button">Reset progress</button><button id="print" type="button">Print / Save PDF</button>
+</div>
+<p class="muted" id="results" aria-live="polite"></p>
+<h3>Recommended study allocation</h3>
+<div class="toolbar">
+  <label>Days <input type="number" id="days" min="1" max="365" value="21"></label>
+  <label>Hours/day <input type="number" id="hours" min="0.5" max="24" step="0.5" value="5"></label>
+</div>
+<p><strong id="totalhours">105</strong> total study hours</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Subject</th><th scope="col">Share</th><th scope="col">Hours</th></tr></thead><tbody>
+<tr><td>HTML, CSS and responsive design</td><td>20%</td><td data-share="20"></td></tr>
+<tr><td>Browser JavaScript and TypeScript</td><td>20%</td><td data-share="20"></td></tr>
+<tr><td>React, routing and data flow</td><td>23%</td><td data-share="23"></td></tr>
+<tr><td>Accessibility and performance</td><td>15%</td><td data-share="15"></td></tr>
+<tr><td>Testing, delivery and architecture</td><td>12%</td><td data-share="12"></td></tr>
+<tr><td>Portfolio and mock interview</td><td>10%</td><td data-share="10"></td></tr>
+</tbody></table></div>
+<h3>Common interview exercises</h3>
+<div class="tablewrap"><table><thead><tr><th scope="col">Round</th><th scope="col">What to demonstrate</th></tr></thead><tbody>
+<tr><td>Browser and coding</td><td>Use HTML, CSS and JavaScript to explain or implement a user interaction.</td></tr>
+<tr><td>React and TypeScript</td><td>Model data, define state ownership and render useful async states.</td></tr>
+<tr><td>Accessibility and quality</td><td>Verify keyboard access, labels, focus, feedback and core behavior.</td></tr>
+<tr><td>Performance</td><td>Read an interaction or loading trace and explain a measured fix.</td></tr>
+<tr><td>Portfolio</td><td>Walk through the storefront, constraints and verification.</td></tr>
+</tbody></table></div>
+<p class="muted">Progress is saved in this browser. Use the <a href="#project">Retail Pulse Storefront</a> for practical interview evidence.</p>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a> <a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" target="_blank" rel="noopener noreferrer">MDN browser rendering ↗</a></div>
+</section>
+<section class="module" id="s1" data-priority="High">
+<div class="sectionhead"><h2>01 · Frontend engineering and browser fundamentals</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-1"><span>Role and user outcomes</span></label><p>Connect accessible interaction, rendering and data to an observable result.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-2"><span>URLs, resources and browser requests</span></label><p>Follow navigation, asset requests and API calls.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-3"><span>DOM, CSSOM and render tree</span></label><p>Explain how HTML and CSS become painted pixels.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-4"><span>Main thread and browser APIs</span></label><p>Recognize where input, scripts and rendering compete.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-5"><span>Progressive enhancement</span></label><p>Start with usable semantics and layer richer behavior as supported.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s1-6"><span>Requirements and device matrix</span></label><p>Pick supported environments and define acceptance evidence.</p></div>
+<h3>Worked reference</h3>
+<p>Trace the first load of the portfolio storefront in DevTools, then compare it with a client-side cart update.</p>
+<pre><code class="language-text">Document request -&gt; HTML parser -&gt; DOM
+Stylesheet -&gt; CSSOM -&gt; computed styles
+Relevant nodes -&gt; layout -&gt; paint -&gt; composition
+Network data and user input can trigger later updates.</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What happens from typing a URL to seeing a page?</li><li>How do you locate a slow first load?</li><li>Why use native controls when building an interface?</li><li>What does frontend ownership include after deployment?</li><li>Can a browser render a page while fetching data?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a> <a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" target="_blank" rel="noopener noreferrer">MDN browser rendering ↗</a></div>
+</section>
+<section class="module" id="s2" data-priority="Critical">
+<div class="sectionhead"><h2>02 · Semantic HTML, forms and document structure</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-1"><span>Landmarks and headings</span></label><p>Organize page regions and represent content hierarchy.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-2"><span>Links and buttons</span></label><p>Use native elements for navigation and actions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-3"><span>Labels, fieldsets and form names</span></label><p>Provide accessible control descriptions and predictable submission inputs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-4"><span>Media and alternative text</span></label><p>Select useful alt text and reserve image dimensions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-5"><span>Tables and structured data</span></label><p>Use headers, captions and accessible wrappers for comparison.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s2-6"><span>Metadata and language</span></label><p>Set viewport, document language and informative title.</p></div>
+<h3>Worked reference</h3>
+<p>A browser already supplies form and link semantics here. The search field has a persistent visible label.</p>
+<pre><code class="language-html">&lt;main&gt;
+  &lt;h1&gt;Retail Pulse Storefront&lt;/h1&gt;
+  &lt;form role=&quot;search&quot; action=&quot;/products&quot;&gt;
+    &lt;label for=&quot;query&quot;&gt;Search products&lt;/label&gt;
+    &lt;input id=&quot;query&quot; name=&quot;q&quot; type=&quot;search&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Search&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/main&gt;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>When should you choose button over an anchor?</li><li>Why is a placeholder a weak label?</li><li>How do you label a purely decorative image?</li><li>When are table headers important?</li><li>How do headings help beyond visual style?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a> <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG 2.2 ↗</a></div>
+</section>
+<section class="module" id="s3" data-priority="Critical">
+<div class="sectionhead"><h2>03 · CSS cascade, box model and layout</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-1"><span>Cascade and specificity</span></label><p>Identify which rule wins using origin, layer, specificity and source order.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-2"><span>Inheritance and custom properties</span></label><p>Use inherited values and scoped design tokens.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-3"><span>Box model and sizing</span></label><p>Explain content, padding, border, margin and intrinsic constraints.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-4"><span>Flexbox</span></label><p>Lay out items along a main axis with appropriate wrapping.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-5"><span>Grid</span></label><p>Compose two-dimensional layouts and adaptive tracks.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s3-6"><span>Positioning and stacking context</span></label><p>Diagnose containing blocks, overflow and layered UI.</p></div>
+<h3>Worked reference</h3>
+<p>The grid creates as many usable columns as fit. min with 100 percent keeps a very narrow container from overflowing.</p>
+<pre><code class="language-css">.product-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why can a high z-index tooltip still appear below a card?</li><li>When is Grid preferable to Flexbox?</li><li>What does min-width: 0 fix in a flex item?</li><li>What changes when box-sizing is border-box?</li><li>How do you diagnose a style that is crossed out?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s4" data-priority="High">
+<div class="sectionhead"><h2>04 · Responsive design, media and UI consistency</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-1"><span>Mobile-first layout</span></label><p>Create a usable base and add space-dependent layouts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-2"><span>Media and container queries</span></label><p>Respond to viewport conditions or component width.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-3"><span>Responsive images and layout stability</span></label><p>Choose suitable resource sizes and reserve space before load.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-4"><span>Typography and text resilience</span></label><p>Support zoom, long text and scalable spacing.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-5"><span>Interaction styles and reduced motion</span></label><p>Define focus, hover, pressed and preference-aware movement.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s4-6"><span>Cross-device validation</span></label><p>Assess touch, keyboard and different widths with representative tasks.</p></div>
+<h3>Worked reference</h3>
+<p>Use the collection's own available space to switch from stacked to side-by-side product controls.</p>
+<pre><code class="language-css">.product-panel {
+  container-type: inline-size;
+}
+.product-controls {
+  display: grid;
+  gap: .75rem;
+}
+@container (min-width: 28rem) {
+  .product-controls {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How do you pick a responsive breakpoint?</li><li>When is a container query a better fit?</li><li>How can responsive images improve performance?</li><li>How do you check a layout after increasing zoom?</li><li>Why test reduced motion?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a> <a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Core Web Vitals ↗</a></div>
+</section>
+<section class="module" id="s5" data-priority="Critical">
+<div class="sectionhead"><h2>05 · JavaScript fundamentals for UI development</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-1"><span>Scope, closures and execution context</span></label><p>Explain lexical bindings and captured variables.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-2"><span>Values, references and equality</span></label><p>Differentiate primitive values and identity of objects.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-3"><span>Arrays, maps and sets</span></label><p>Choose structures for ordering, membership and keyed lookup.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-4"><span>Pure functions and immutable updates</span></label><p>Compute new values without altering caller-owned data.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-5"><span>Functions, modules and dependencies</span></label><p>Expose clear responsibilities through module exports.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s5-6"><span>Events and delegation</span></label><p>Understand capture, bubbling and handler scope.</p></div>
+<h3>Worked reference</h3>
+<p>Return a new cart array and replace only the affected item. The input remains safe to reuse as prior state.</p>
+<pre><code class="language-javascript">export function addItem(cart, product) {
+  const exists = cart.some((item) =&gt; item.id === product.id);
+  return exists
+    ? cart.map((item) =&gt; item.id === product.id
+        ? { ...item, quantity: item.quantity + 1 }
+        : item)
+    : [...cart, { ...product, quantity: 1 }];
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is a stale closure?</li><li>Does spreading an object deep copy it?</li><li>When is a Set attractive?</li><li>What is event bubbling?</li><li>Why use a pure cart update?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s6" data-priority="Critical">
+<div class="sectionhead"><h2>06 · Asynchronous JavaScript, fetch and browser storage</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-1"><span>Promises and async functions</span></label><p>Follow pending, fulfilled and rejected operation states.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-2"><span>Event loop, tasks and microtasks</span></label><p>Explain the order of synchronous work, callbacks and paint opportunities.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-3"><span>Fetch, statuses and cancellation</span></label><p>Check response.ok, parse content and abort obsolete work.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-4"><span>Race conditions and stale results</span></label><p>Prevent older requests from replacing newer results.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-5"><span>Storage scopes and persistence</span></label><p>Compare in-memory state, browser storage and server-authoritative data.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s6-6"><span>Retries and concurrency limits</span></label><p>Treat transient read failures differently from state-changing commands.</p></div>
+<h3>Worked reference</h3>
+<p>Pass a signal from the caller and validate returned JSON against a runtime contract before treating it as typed data.</p>
+<pre><code class="language-typescript">export async function getCatalog(signal: AbortSignal): Promise&lt;unknown&gt; {
+  const response = await fetch(&quot;/catalog.json&quot;, { signal });
+  if (!response.ok) throw new Error(&quot;Catalog request failed: &quot; + response.status);
+  return response.json();
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Does fetch reject for a 404 response?</li><li>Which runs first, a queued promise reaction or a zero-delay timer?</li><li>How do you keep fast filter changes from showing stale data?</li><li>When should you avoid local storage?</li><li>What does Promise.all do after an item rejects?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener noreferrer">MDN Fetch guide ↗</a> <a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s7" data-priority="Critical">
+<div class="sectionhead"><h2>07 · TypeScript for component and API contracts</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-1"><span>Inference and annotations</span></label><p>Prefer inference for obvious locals and explicit public contracts.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-2"><span>unknown, any and runtime checks</span></label><p>Treat external data as unknown until it passes validation.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-3"><span>Unions and narrowing</span></label><p>Refine types with tags, type guards and control flow.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-4"><span>Generics and reusable component APIs</span></label><p>Keep type relationships between inputs and outputs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-5"><span>Nullability and optional properties</span></label><p>Distinguish optional, null and valid falsy values.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s7-6"><span>Utility types and exhaustiveness</span></label><p>Derive focused types and fail compile checks for missing cases.</p></div>
+<h3>Worked reference</h3>
+<p>An exhaustive discriminated union makes each request state explicit and ties data access to the ready case.</p>
+<pre><code class="language-typescript">type CatalogState =
+  | { status: &quot;loading&quot; }
+  | { status: &quot;ready&quot;; productCount: number }
+  | { status: &quot;error&quot;; message: string };
+
+function catalogSummary(state: CatalogState): string {
+  switch (state.status) {
+    case &quot;loading&quot;: return &quot;Loading products&quot;;
+    case &quot;ready&quot;: return state.productCount + &quot; products&quot;;
+    case &quot;error&quot;: return state.message;
+  }
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why validate data if TypeScript already defines its interface?</li><li>When is unknown better than any?</li><li>How does a discriminated union help with UI state?</li><li>What is a generic good for?</li><li>What is the difference between null and an omitted field?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener noreferrer">TypeScript narrowing ↗</a></div>
+</section>
+<section class="module" id="s8" data-priority="Critical">
+<div class="sectionhead"><h2>08 · React components, props, state and rendering</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-1"><span>Component boundaries and composition</span></label><p>Design components around responsibilities and interaction.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-2"><span>Props and one-way data flow</span></label><p>Pass values down and report events up.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-3"><span>State ownership and snapshots</span></label><p>Place state in the nearest common owner that needs it.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-4"><span>Lists, keys and reconciliation</span></label><p>Use stable identities for items that can reorder.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-5"><span>Render and commit phases</span></label><p>Keep rendering pure and schedule external work at appropriate times.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s8-6"><span>Controlled and uncontrolled values</span></label><p>Choose explicit state or native form state based on interaction needs.</p></div>
+<h3>Worked reference</h3>
+<p>Derive the visible list from current props and query. Product IDs serve as stable list keys.</p>
+<pre><code class="language-tsx">type Product = { id: string; name: string };
+
+export function Products({ items, query }: { items: Product[]; query: string }) {
+  const normalized = query.trim().toLowerCase();
+  const visible = items.filter((item) =&gt; item.name.toLowerCase().includes(normalized));
+  return &lt;ul&gt;{visible.map((item) =&gt; &lt;li key={item.id}&gt;{item.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Where should shared cart state live?</li><li>Why are index keys risky in a filtered list?</li><li>What is derived state?</li><li>Why should render be pure?</li><li>When would you choose an uncontrolled input?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener noreferrer">Thinking in React ↗</a></div>
+</section>
+<section class="module" id="s9" data-priority="Critical">
+<div class="sectionhead"><h2>09 · React hooks, effects and reusable behavior</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-1"><span>Hooks and call order</span></label><p>Call hooks consistently at the top level of React components and custom hooks.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-2"><span>Effects and cleanup</span></label><p>Synchronize with external APIs and undo subscriptions when appropriate.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-3"><span>Refs and imperative work</span></label><p>Hold DOM handles or mutable data that does not determine rendering.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-4"><span>Memoization and React profiling</span></label><p>Measure costly rendering before adding cache layers.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-5"><span>Custom hooks</span></label><p>Extract stateful behavior with a clear public contract.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s9-6"><span>Context and reducers</span></label><p>Share low-frequency state responsibly and model transitions explicitly.</p></div>
+<h3>Worked reference</h3>
+<p>This effect synchronizes browser document state. Its cleanup restores what was present before the component set the title.</p>
+<pre><code class="language-tsx">import { useEffect } from &quot;react&quot;;
+
+export function usePageTitle(title: string) {
+  useEffect(() =&gt; {
+    const previous = document.title;
+    document.title = title;
+    return () =&gt; { document.title = previous; };
+  }, [title]);
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What is a good use for useEffect?</li><li>Why might an effect run twice during development?</li><li>How can a stale cleanup cause harm?</li><li>When is useMemo helpful?</li><li>How do state and ref differ?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://react.dev/learn/synchronizing-with-effects" target="_blank" rel="noopener noreferrer">React effects ↗</a> <a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener noreferrer">Thinking in React ↗</a></div>
+</section>
+<section class="module" id="s10" data-priority="Critical">
+<div class="sectionhead"><h2>10 · Client state, server state and data fetching</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-1"><span>Local, shared, URL and server state</span></label><p>Classify who owns each value and how it becomes stale.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-2"><span>Query keys and cache freshness</span></label><p>Associate cached results with requests and invalidation rules.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-3"><span>Loading, error, empty and refresh states</span></label><p>Communicate the current state with recovery actions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-4"><span>Optimistic updates and rollback</span></label><p>Show a provisional result with reconciliation if the server disagrees.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-5"><span>Pagination and infinite scrolling</span></label><p>Choose page or cursor contracts and protect discoverability.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s10-6"><span>Request ownership and cancellation</span></label><p>Prevent duplicate requests and mixed results across views.</p></div>
+<h3>Worked reference</h3>
+<p>This flow tracks the query and protects existing useful results during a refresh.</p>
+<pre><code class="language-text">Select category -&gt; update current query identity
+No cached result -&gt; announce loading
+Existing result -&gt; retain it and show refreshing
+Latest request succeeds -&gt; display matching results
+Request fails -&gt; offer retry and retain useful context</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Which state belongs in the URL?</li><li>What does cache invalidation do?</li><li>How do you handle an optimistic update failure?</li><li>When is an empty state a success?</li><li>Why include filters in the query key?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://tanstack.com/query/latest/docs/framework/react/guides/query-keys" target="_blank" rel="noopener noreferrer">TanStack Query keys ↗</a> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener noreferrer">MDN Fetch guide ↗</a></div>
+</section>
+<section class="module" id="s11" data-priority="High">
+<div class="sectionhead"><h2>11 · Routing, rendering strategies and hydration</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-1"><span>Navigation and history</span></label><p>Keep deep links, back and forward meaningful.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-2"><span>Client-side rendering</span></label><p>Understand shell boot, JavaScript cost and initial loading.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-3"><span>Server rendering and static generation</span></label><p>Select request-time or build-time HTML based on freshness.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-4"><span>Hydration and mismatches</span></label><p>Attach interactivity to server HTML and match the initial render.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-5"><span>Route-level code splitting</span></label><p>Load feature bundles when routes need them and handle loading or failures.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s11-6"><span>SEO and metadata</span></label><p>Coordinate canonical URLs, document titles and crawlable content.</p></div>
+<h3>Worked reference</h3>
+<p>A route can choose different loading and rendering strategies for catalog content and for interactive cart state.</p>
+<pre><code class="language-text">Catalog HTML -&gt; cacheable public product details
+Browser hydration -&gt; attach filters and cart controls
+Cart -&gt; load browser or account state once initialized
+Route navigation -&gt; update URL, title, focus and results</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>When would you pre-render a page?</li><li>What usually causes a hydration mismatch?</li><li>Why do direct links sometimes return 404 in an SPA?</li><li>What is the cost of splitting a route?</li><li>How do you choose between static and request-time content?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://react.dev/reference/react-dom/client/hydrateRoot" target="_blank" rel="noopener noreferrer">React hydrateRoot ↗</a> <a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s12" data-priority="Critical">
+<div class="sectionhead"><h2>12 · Forms, validation and interaction design</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-1"><span>Form state and error lifecycles</span></label><p>Track values, interaction status, submission and server errors.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-2"><span>Client and server validation</span></label><p>Provide responsive checks and enforce the authoritative contract.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-3"><span>Error association and summaries</span></label><p>Connect failure text to its controls and support focus management.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-4"><span>Accessible status and pending controls</span></label><p>Communicate pending, successful and failed work without relying on color.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-5"><span>Input formatting and locale</span></label><p>Separate normalized values from display formatting.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s12-6"><span>Complex forms and steps</span></label><p>Plan validation, autosave, back navigation and unsaved changes.</p></div>
+<h3>Worked reference</h3>
+<p>A clear label and reason remain connected to the field after client validation fails.</p>
+<pre><code class="language-tsx">export function QuantityField({ error }: { error?: string }) {
+  return (
+    &lt;div&gt;
+      &lt;label htmlFor=&quot;quantity&quot;&gt;Quantity&lt;/label&gt;
+      &lt;input id=&quot;quantity&quot; name=&quot;quantity&quot; type=&quot;number&quot; min={1} max={5}
+        aria-invalid={!!error} aria-describedby={error ? &quot;quantity-error&quot; : undefined} /&gt;
+      {error &amp;&amp; &lt;p id=&quot;quantity-error&quot;&gt;{error}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How should an app react after a server rejects a form?</li><li>Why disable or guard repeated submit?</li><li>What should a quantity validation error say?</li><li>When do you show an error summary?</li><li>Where do you round currency amounts?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG 2.2 ↗</a> <a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s13" data-priority="Critical">
+<div class="sectionhead"><h2>13 · Accessibility and inclusive interaction</h2><span class="tag Critical">Critical</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-1"><span>Accessible names and native semantics</span></label><p>Use labels, buttons, landmarks and appropriate roles.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-2"><span>Keyboard operation and focus</span></label><p>Ensure logical focus order and visible focus for controls.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-3"><span>Live regions and dynamic feedback</span></label><p>Notify users about meaningful updates without unnecessary interruptions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-4"><span>Modals and disclosure controls</span></label><p>Manage opening, closing, focus and return behavior.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-5"><span>Contrast, zoom and reflow</span></label><p>Test readable content, non-color signals and usable controls.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s13-6"><span>Manual and automated accessibility verification</span></label><p>Combine fast rule checks with real interaction evidence.</p></div>
+<h3>Worked reference</h3>
+<p>A persistent status region can announce updates without moving focus. Add it before setting the first dynamic message.</p>
+<pre><code class="language-html">&lt;button type=&quot;button&quot;&gt;Add Linen Tote to cart&lt;/button&gt;
+&lt;p role=&quot;status&quot; id=&quot;cart-status&quot;&gt;&lt;/p&gt;</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you test a modal dialog?</li><li>When should you use aria-label?</li><li>Does an automated accessibility scan establish conformance?</li><li>How do you announce a cart update?</li><li>Why is focus visibility important?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG 2.2 ↗</a> <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noopener noreferrer">WAI dialog pattern ↗</a></div>
+</section>
+<section class="module" id="s14" data-priority="High">
+<div class="sectionhead"><h2>14 · Frontend performance and Core Web Vitals</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-1"><span>LCP and critical resources</span></label><p>Locate what delays rendering of the largest content element.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-2"><span>INP and interaction latency</span></label><p>Trace responsiveness from input to the next paint.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-3"><span>CLS and layout shifts</span></label><p>Reserve space and diagnose unexpected location changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-4"><span>Lab measurements and field data</span></label><p>Relate repeatable debugging traces to real user outcomes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-5"><span>Bundle size, caching and asset budgets</span></label><p>Reduce startup cost and serve stable cacheable assets.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s14-6"><span>React performance and long results</span></label><p>Measure expensive components, filters and DOM size.</p></div>
+<h3>Worked reference</h3>
+<p>Investigate each metric separately and compare field performance with a controlled lab trace.</p>
+<pre><code class="language-text">LCP -&gt; identify the largest qualifying content element and its resource chain
+INP -&gt; profile input delay, handler work and presentation delay
+CLS -&gt; inspect unexpected shifts and reserve space
+Compare the same user flow before and after the change.</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What do LCP, INP and CLS measure?</li><li>What is one common cause of poor INP on search?</li><li>How can a fast local lab hide a problem?</li><li>What causes a font-related layout shift?</li><li>When would you virtualize a list?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Core Web Vitals ↗</a> <a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" target="_blank" rel="noopener noreferrer">MDN browser rendering ↗</a></div>
+</section>
+<section class="module" id="s15" data-priority="High">
+<div class="sectionhead"><h2>15 · Frontend testing, debugging and evidence</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-1"><span>Test scope and test layers</span></label><p>Choose unit, component or end-to-end based on what must be observed.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-2"><span>Test user-visible behavior</span></label><p>Use semantic selectors and assertions that match how users interact.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-3"><span>Async UI and deterministic fixtures</span></label><p>Model network states and wait for meaningful changes.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-4"><span>Component test setup and isolation</span></label><p>Use fresh fixtures, names and separate render state.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-5"><span>DevTools, React Profiler and tracing</span></label><p>Use network, DOM and timing evidence to isolate the first error.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s15-6"><span>Regression and visual testing</span></label><p>Use screenshots when layout evidence matters with stable environments.</p></div>
+<h3>Worked reference</h3>
+<p>With Testing Library and a compatible runner configured, check the observable input label and filtering behavior of a product list.</p>
+<pre><code class="language-tsx">import { fireEvent, render, screen } from &quot;@testing-library/react&quot;;
+import { expect, test } from &quot;vitest&quot;;
+import { CatalogSearch } from &quot;./CatalogSearch&quot;;
+
+test(&quot;filters items using the visible search field&quot;, () =&gt; {
+  render(&lt;CatalogSearch products={[{ id: &quot;1&quot;, name: &quot;Tote&quot; }, { id: &quot;2&quot;, name: &quot;Chair&quot; }]} /&gt;);
+  fireEvent.change(screen.getByRole(&quot;searchbox&quot;, { name: &quot;Search products&quot; }), {
+    target: { value: &quot;tote&quot; },
+  });
+  expect(screen.getByText(&quot;Tote&quot;)).toBeTruthy();
+  expect(screen.queryByText(&quot;Chair&quot;)).toBeNull();
+});</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What should an end-to-end storefront test verify?</li><li>Why query a control by accessible role or label?</li><li>How do you debug a component that shows old API data?</li><li>What is a common source of visual snapshot noise?</li><li>How do you test an empty catalog query?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://testing-library.com/docs/guiding-principles/" target="_blank" rel="noopener noreferrer">Testing Library guiding principles ↗</a></div>
+</section>
+<section class="module" id="s16" data-priority="High">
+<div class="sectionhead"><h2>16 · Browser security and privacy for frontend engineers</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-1"><span>Safe rendering and untrusted content</span></label><p>Keep user-controlled text separate from executable markup.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-2"><span>Same-origin policy and CORS</span></label><p>Explain browser cross-origin access and server permissions.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-3"><span>Cookies and session boundaries</span></label><p>Choose storage with awareness of credential and request behavior.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-4"><span>UI permissions and authority</span></label><p>Present appropriate controls and honor server authorization results.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-5"><span>Content Security Policy and dependencies</span></label><p>Reduce execution risk with trusted dependencies and deployment policy.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s16-6"><span>Privacy, telemetry and consent</span></label><p>Collect only necessary user or performance data.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why is hiding an admin button insufficient authorization?</li><li>What does CORS control?</li><li>When should rich HTML be rendered?</li><li>How do you handle an expired session?</li><li>What should go into a frontend error report?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener noreferrer">MDN CORS ↗</a> <a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s17" data-priority="High">
+<div class="sectionhead"><h2>17 · Build tooling, delivery and frontend monitoring</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-1"><span>Modules, bundling and development servers</span></label><p>Understand dependency graphs, transform stages and local update feedback.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-2"><span>Runtime configuration and public variables</span></label><p>Distinguish values used at build time from fetched configuration.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-3"><span>Production deployment and cache policy</span></label><p>Deploy assets and HTML with compatible cache behavior.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-4"><span>Source maps and error diagnostics</span></label><p>Identify bundle revisions and control access to diagnostic assets.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-5"><span>CI checks and preview builds</span></label><p>Validate type checks, tests and production assets before promotion.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s17-6"><span>Runtime monitoring and rollback</span></label><p>Watch user-facing symptoms and recover a verified release.</p></div>
+<h3>Worked reference</h3>
+<p>Record which source revision generated the deployed assets and verify the public route and artifact after promotion.</p>
+<pre><code class="language-text">Source revision -&gt; lint and type checks -&gt; unit and browser checks
+Verified build -&gt; immutable assets and entry document
+Promotion -&gt; route and functional smoke checks
+Monitoring -&gt; errors, performance and core journey completion</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>Why might a production deployment fail despite local development working?</li><li>Can a Vite public environment variable keep a secret?</li><li>Why use fingerprinted asset names?</li><li>How would you handle a bad frontend deployment?</li><li>What would you check after changing a site base path?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://vite.dev/guide/" target="_blank" rel="noopener noreferrer">Vite getting started ↗</a> <a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Core Web Vitals ↗</a></div>
+</section>
+<section class="module" id="s18" data-priority="High">
+<div class="sectionhead"><h2>18 · Design systems and reusable UI components</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-1"><span>Design tokens and themes</span></label><p>Represent shared visual choices with stable names and meaning.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-2"><span>Component states and interaction contracts</span></label><p>Document appearance and behavior for interaction states.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-3"><span>Composition, variants and API boundaries</span></label><p>Support meaningful variation with a small component API.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-4"><span>Documentation and examples</span></label><p>Show representative behavior, constraints and use cases.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-5"><span>Versioning and change management</span></label><p>Review shared UI changes for consumer compatibility.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s18-6"><span>Design handoff and acceptance criteria</span></label><p>Translate specifications into responsive and testable outcomes.</p></div>
+<h3>Worked reference</h3>
+<p>Compose a semantic button with a narrow public interface. Consumers can choose a variant without redefining native behavior.</p>
+<pre><code class="language-tsx">import type { ButtonHTMLAttributes } from &quot;react&quot;;
+
+type ButtonProps = ButtonHTMLAttributes&lt;HTMLButtonElement&gt; &amp; {
+  variant?: &quot;primary&quot; | &quot;secondary&quot;;
+};
+
+export function Button({ variant = &quot;primary&quot;, className, type = &quot;button&quot;, ...props }: ButtonProps) {
+  return &lt;button {...props} type={type} className={[&quot;button&quot;, &quot;button-&quot; + variant, className].filter(Boolean).join(&quot; &quot;)} /&gt;;
+}</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>What makes a good component variant?</li><li>How do you test a design system change?</li><li>When should you extract a common component?</li><li>How do tokens help theme changes?</li><li>What should a documented button state include?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG 2.2 ↗</a> <a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener noreferrer">Thinking in React ↗</a></div>
+</section>
+<section class="module" id="s19" data-priority="High">
+<div class="sectionhead"><h2>19 · Frontend architecture and system design</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-1"><span>Requirements and UI constraints</span></label><p>Clarify users, data freshness, offline expectations and supported devices.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-2"><span>Feature modules and dependency boundaries</span></label><p>Group features with clear public interfaces and stable shared utilities.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-3"><span>Data contracts and failure isolation</span></label><p>Define resource boundaries, fallback and recovery per feature.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-4"><span>Scalability of teams and application size</span></label><p>Consider ownership, bundles and consistency before adding complexity.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-5"><span>Design a catalog and cart</span></label><p>Model search, product states, pricing and persistence under known constraints.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s19-6"><span>Quality targets and rollout evidence</span></label><p>Set budgets and decide how to verify the design.</p></div>
+<h3>Worked reference</h3>
+<p>Use this architecture sketch to explain which state is shared, fetched and locally persisted.</p>
+<pre><code class="language-text">Search and category -&gt; local or URL state
+Catalog -&gt; fetched and validated product contract
+Cart quantities -&gt; local draft state keyed by product ID
+Totals -&gt; derived integer cents from quantities and catalog
+Real checkout -&gt; server revalidates price, inventory and eligibility</code></pre>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you design a product catalog frontend?</li><li>How do you keep code ownership clear across teams?</li><li>How do you isolate a broken sidebar panel in a dashboard?</li><li>What belongs in a system design answer about a cart total?</li><li>When would you introduce a shared state tool?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener noreferrer">Thinking in React ↗</a> <a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a></div>
+</section>
+<section class="module" id="s20" data-priority="High">
+<div class="sectionhead"><h2>20 · Frontend portfolio and interview preparation</h2><span class="tag High">High</span></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-1"><span>Portfolio structure and project demo</span></label><p>Document the running feature, constraints, validation and tradeoffs.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-2"><span>Live coding and problem framing</span></label><p>Clarify inputs, output, edge cases and test evidence before coding.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-3"><span>Design review and tradeoffs</span></label><p>Explain state ownership, component boundaries and alternatives in context.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-4"><span>Accessibility and performance narratives</span></label><p>Use observed issues and before-and-after results.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-5"><span>Behavioral examples and collaboration</span></label><p>Describe ownership, disagreement, feedback and learning.</p></div>
+<div class="topic"><label class="check"><input type="checkbox" data-id="s20-6"><span>Resume evidence and ongoing practice</span></label><p>Report verifiable features and measured improvements with conditions.</p></div>
+<div class="questions"><h3>Interview practice</h3><ol><li>How would you present the storefront in a minute?</li><li>What do you do if a live task is underspecified?</li><li>How might an interviewer evaluate a React solution beyond output?</li><li>What is a good portfolio evidence artifact?</li><li>How would you answer a disagreement with design?</li></ol></div>
+<h3>Learning resources</h3>
+<div class="resources"><a href="https://developer.mozilla.org/en-US/curriculum/" target="_blank" rel="noopener noreferrer">MDN frontend curriculum ↗</a> <a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener noreferrer">Thinking in React ↗</a></div>
+</section>
+<section id="coding">
+<h2>21 · Hands-on practice</h2>
+<p>Use the storefront or a small local prototype. Record what each exercise is meant to prove.</p>
+<h3>HTML, layout and responsive design</h3>
+<label class="check"><input type="checkbox" data-id="practice-1"><span>Build a product listing with heading levels, landmarks and a useful document title.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-2"><span>Replace custom clickable elements with links or buttons according to their behavior.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-3"><span>Create a search form with visible labels that still makes sense at 200 percent zoom.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-4"><span>Mark up a product comparison with a caption and meaningful column headers.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-5"><span>Write a responsive card layout using Grid and a narrow-screen fallback.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-6"><span>Create a toolbar with Flexbox that wraps its controls without hiding labels.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-7"><span>Adjust a long title and verify that it cannot force the result grid to overflow.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-8"><span>Demonstrate why min-width zero can matter for a flexible row.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-9"><span>Add meaningful alternative text and image dimensions to a product card prototype.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-10"><span>Identify the ancestor causing a dropdown to be clipped and correct the overlay scope.</span></label>
+<h3>Browser JavaScript and TypeScript</h3>
+<label class="check"><input type="checkbox" data-id="practice-11"><span>Write a pure cart addition function and confirm the original array stays unchanged.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-12"><span>Use a map to count selected products by stable ID.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-13"><span>Demonstrate task and microtask order with a resolved promise and timer.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-14"><span>Build a fetch helper that reports non-success status and accepts an AbortSignal.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-15"><span>Cancel an obsolete request while triggering a newer search.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-16"><span>Validate an unknown catalog payload and reject duplicate product IDs.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-17"><span>Model loading, success and failure using a discriminated union.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-18"><span>Use a type guard that accepts a zero price and rejects a missing price.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-19"><span>Write a reusable generic option formatter that preserves the option's key type.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-20"><span>Read malformed localStorage data and fall back to a usable cart.</span></label>
+<h3>React and interaction</h3>
+<label class="check"><input type="checkbox" data-id="practice-21"><span>Split the storefront into filter, results and cart components without duplicating state.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-22"><span>Use stable keys and verify focus and state during list reordering.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-23"><span>Move shared cart state to the nearest common owner and pass down only relevant props.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-24"><span>Derive visible items from query and category without an effect.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-25"><span>Build a form with valid, pending, failed and completed states.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-26"><span>Use a document title hook with cleanup and test the previous title is restored.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-27"><span>Model cart adjustments with a reducer and test each action.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-28"><span>Implement a loader and effect cleanup for catalog navigation.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-29"><span>Add an empty-results reset action without clearing an unrelated cart.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-30"><span>Build a provisional cart mutation and demonstrate restoring the prior state on failure.</span></label>
+<h3>Accessibility, performance and testing</h3>
+<label class="check"><input type="checkbox" data-id="practice-31"><span>Run the full filter and cart workflow using only the keyboard.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-32"><span>Verify that catalog results and cart updates have understandable status messages.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-33"><span>Test a focus move into a dialog and return to its original control.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-34"><span>Check that text contrast, zoom and long localization samples remain usable.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-35"><span>Write a component test that locates a search field by role and name.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-36"><span>Simulate a delayed catalog and assert both loading and subsequent results.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-37"><span>Verify an invalid JSON request displays a recoverable error.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-38"><span>Compare a before-and-after performance trace for a slow filter.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-39"><span>Reserve product media space and observe whether layout shift improves.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-40"><span>Audit initial network requests with cold and warm cache.</span></label>
+<h3>Shipping and portfolio</h3>
+<label class="check"><input type="checkbox" data-id="practice-41"><span>Build the app and verify assets load under the target base path.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-42"><span>Write a small deployment smoke list including a direct product link.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-43"><span>Create a feature README with exact startup and verification commands.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-44"><span>Make the theme use semantic design tokens and test a darker variant.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-45"><span>Document one shared component with its allowed states and example use.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-46"><span>Compare client rendering and static HTML for the catalog under your assumptions.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-47"><span>Sketch a state ownership diagram showing catalog, query, cart and checkout contract.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-48"><span>Write a short note on which user-facing errors should be captured in telemetry.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-49"><span>Rehearse a portfolio demo using a successful case and a failure recovery case.</span></label>
+<label class="check"><input type="checkbox" data-id="practice-50"><span>Review the changes against readiness and write one actionable follow-up.</span></label>
+</section>
+<section id="ui-drills">
+<h2>22 · UI interview drills</h2>
+<p>For each prompt, explain the observable issue, reproducing conditions and how you would verify a fix.</p>
+<h3>HTML and CSS debugging</h3>
+<label class="check"><input type="checkbox" data-id="ui-drill-1"><span>An icon-only button is announced without a name. Choose an accessible name and verify it.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-2"><span>A sticky cart panel scrolls inside the wrong ancestor. Inspect the scroll containers and layout.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-3"><span>A focused control is clipped by a card wrapper. Identify the clipping and preserve focus visibility.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-4"><span>A grid cell spills out only with a long product code. Inspect intrinsic sizing and fix wrapping.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-5"><span>A mobile form loses its label at narrow widths. Correct structure and validate reflow.</span></label>
+<h3>JavaScript and data contracts</h3>
+<label class="check"><input type="checkbox" data-id="ui-drill-6"><span>Fetch resolves after a 500 response. Implement the correct error check.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-7"><span>An older search response overwrites newer results. Show how to cancel or ignore the obsolete result.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-8"><span>A cart quantity becomes a string after loading saved data. Validate and normalize the boundary.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-9"><span>A promise rejection disappears from the UI. Review the async result and error transition.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-10"><span>A nullable field breaks a filter. Model the type and handle its missing case.</span></label>
+<h3>React and routing</h3>
+<label class="check"><input type="checkbox" data-id="ui-drill-11"><span>Changing product order leaves an input value attached to the wrong row. Diagnose keys.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-12"><span>A component requests data twice in development. Review Strict Mode and cleanup behavior.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-13"><span>A component re-renders frequently during unrelated changes. Identify state ownership and measure cost.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-14"><span>A direct link works in development but gives 404 in production. Check host routing and asset paths.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-15"><span>A prerendered page shows a hydration warning for local cart data. Separate initialization from browser-only data.</span></label>
+<h3>Accessibility and performance</h3>
+<label class="check"><input type="checkbox" data-id="ui-drill-16"><span>A dialog closes to a lost focus position. Restore a meaningful control.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-17"><span>A loader remains visible for an empty success response. Define the distinct state signals.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-18"><span>An item is added but a screen reader gets no useful update. Define a status message.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-19"><span>Product media pushes the Add button away during load. Prevent unintentional layout shift.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-20"><span>Typing is slow in a large list. Profile the interaction and validate a targeted improvement.</span></label>
+<h3>Architecture and delivery</h3>
+<label class="check"><input type="checkbox" data-id="ui-drill-21"><span>A release serves old CSS with new HTML. Inspect asset naming and cache policy.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-22"><span>Two screens show different versions of the same catalog item. Define data ownership and invalidation.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-23"><span>An optimistic removal fails after another cart action. Reconcile without discarding the accepted update.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-24"><span>A public environment variable includes sensitive material. Describe the correct trust boundary and recovery steps.</span></label>
+<label class="check"><input type="checkbox" data-id="ui-drill-25"><span>A shared button change breaks several screens. Design a migration and test plan.</span></label>
+</section>
+<section id="project">
+<h2>23 · Retail Pulse Storefront</h2>
+<p>Build a responsive catalog with category and text search, a five-item per-product limit, currency totals and local cart persistence. The fixture supplies synthetic products for repeatable checks.</p>
+<p><a class="dataset-link" href="frontend-retail-storefront.tsx" data-handbook-download download>Download the React component</a> <a class="dataset-link" href="frontend-retail-storefront.css" data-handbook-download download>Download storefront styles</a> <a class="dataset-link" href="frontend-retail-catalog.json" data-handbook-download download>Download the synthetic catalog</a></p>
+<h3>1. Run the storefront locally</h3>
+<p>Create a separate React and TypeScript Vite project. Replace its src/App.tsx with the component download, keeping the name App.tsx. Put the CSS file in src and the JSON catalog in public without changing their filenames. Remove the scaffold's index.css import from src/main.tsx to use only the lab stylesheet. Start the dev server from the practice project.</p>
+<pre><code class="language-sh">npm create vite@7 retail-pulse-ui -- --template react-ts
+cd retail-pulse-ui
+npm install
+npm run dev</code></pre>
+<h3>2. Walk through the contract</h3>
+<p>Open the storefront and check the expected outcomes against the supplied dataset.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Expected evidence</th></tr></thead><tbody>
+<tr><td>Fresh catalog</td><td>Eight products and an empty cart.</td></tr>
+<tr><td>Office category</td><td>Three products.</td></tr>
+<tr><td>Search for tote</td><td>One product, Linen Tote, with All categories selected.</td></tr>
+<tr><td>Add two Linen Totes</td><td>Quantity two and USD 36.00 total.</td></tr>
+<tr><td>Refresh the page</td><td>The cart quantities persist when browser storage is available.</td></tr>
+<tr><td>Invalid or missing catalog</td><td>An error message and Retry catalog are available.</td></tr>
+</tbody></table></div>
+<h3>3. Verify failure and accessibility</h3>
+<p>Temporarily use a malformed catalog in the practice project and trigger the retry case. Restore the supplied data. Complete filtering and adding and removing an item with the keyboard. Record focus, status announcements and the outcome at a narrow viewport.</p>
+<h3>4. Prepare the demo</h3>
+<p>Document the boundary between local cart draft and a real checkout API. Record a performance trace and one test showing a visible outcome. Demo search, the cart limit and recovery from an invalid catalog.</p>
+<h3>Project milestones</h3>
+<label class="check"><input type="checkbox" data-id="milestone-1"><span>Run the project and confirm eight catalog products.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-2"><span>Verify category, text and combined filtering.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-3"><span>Confirm empty search results show clear feedback.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-4"><span>Add and remove a chosen item and reconcile its total.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-5"><span>Check the per-product cap and browser storage behavior.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-6"><span>Trigger invalid catalog data and verify recovery after retry.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-7"><span>Complete one full journey with a keyboard.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-8"><span>Verify responsive layout and visible focus.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-9"><span>Record a browser performance trace and name one improvement.</span></label>
+<label class="check"><input type="checkbox" data-id="milestone-10"><span>Package setup, tests, observed results and design choices in a short demo.</span></label>
+</section>
+<section id="schedule">
+<h2>24 · Study schedules</h2>
+<h3>21-day plan</h3>
+<p>Build browser and React foundations, then validate a complete storefront workflow.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Work</th></tr></thead><tbody>
+<tr><td>1</td><td>Study browser rendering, progressive enhancement and frontend ownership.</td></tr>
+<tr><td>2</td><td>Write semantic HTML and a labeled form.</td></tr>
+<tr><td>3</td><td>Practice cascade, Flexbox, Grid and overflow.</td></tr>
+<tr><td>4</td><td>Build responsive layouts and check interaction states.</td></tr>
+<tr><td>5</td><td>Review JavaScript scopes, arrays, events and immutable updates.</td></tr>
+<tr><td>6</td><td>Practice promises, fetch, cancellation and storage validation.</td></tr>
+<tr><td>7</td><td>Model external data and async state in TypeScript.</td></tr>
+<tr><td>8</td><td>Build React product, filter and cart component boundaries.</td></tr>
+<tr><td>9</td><td>Use hooks, effects and reducer patterns with appropriate cleanup.</td></tr>
+<tr><td>10</td><td>Design server state, query identities and error recovery.</td></tr>
+<tr><td>11</td><td>Compare routing, hydration and rendering strategies.</td></tr>
+<tr><td>12</td><td>Verify forms, error association and submission state.</td></tr>
+<tr><td>13</td><td>Perform keyboard, focus, status and zoom checks.</td></tr>
+<tr><td>14</td><td>Measure LCP, INP and CLS with a controlled trace.</td></tr>
+<tr><td>15</td><td>Write a user-visible test and debug a failing interaction.</td></tr>
+<tr><td>16</td><td>Review browser security, safe rendering and privacy boundaries.</td></tr>
+<tr><td>17</td><td>Build and inspect the production bundle and routes.</td></tr>
+<tr><td>18</td><td>Document a shared component and its acceptance criteria.</td></tr>
+<tr><td>19</td><td>Design the storefront's state, modules and boundaries.</td></tr>
+<tr><td>20</td><td>Finish the Retail Pulse project walkthrough and verification notes.</td></tr>
+<tr><td>21</td><td>Complete the mock interview and revisit the weakest two topics.</td></tr>
+</tbody></table></div>
+<h3>Emergency 7-day plan</h3>
+<p>Prioritize semantic layout, React state and a tested project walkthrough.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Work</th></tr></thead><tbody>
+<tr><td>1</td><td>Practice semantic HTML, responsive CSS and browser rendering.</td></tr>
+<tr><td>2</td><td>Solve JavaScript async and TypeScript data-boundary tasks.</td></tr>
+<tr><td>3</td><td>Build React components, state and controlled inputs.</td></tr>
+<tr><td>4</td><td>Handle loading, failure, rerenders and routing behavior.</td></tr>
+<tr><td>5</td><td>Test accessibility and profile one performance symptom.</td></tr>
+<tr><td>6</td><td>Run the storefront, verify cart and retry behavior and record evidence.</td></tr>
+<tr><td>7</td><td>Complete the mock and rehearse the architecture walkthrough.</td></tr>
+</tbody></table></div>
+<h3>Daily routine</h3>
+<p>Build or test one behavior, explain its browser or React mechanics aloud and record the evidence that proves it works.</p>
+</section>
+<section id="mock">
+<h2>25 · Mock interview and final review</h2>
+<p>Use this 75-minute practice interview. Explain assumptions and how you verified results.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Duration</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>10 min</td><td>Walk through Retail Pulse, its state ownership and one failure case.</td></tr>
+<tr><td>15 min</td><td>Implement a responsive, semantic interaction from a short design prompt.</td></tr>
+<tr><td>15 min</td><td>Solve an async JavaScript and TypeScript boundary problem.</td></tr>
+<tr><td>15 min</td><td>Design React components, fetching and cart behavior.</td></tr>
+<tr><td>10 min</td><td>Debug an accessibility or performance symptom with evidence.</td></tr>
+<tr><td>10 min</td><td>Explain a tradeoff from a real or practice project.</td></tr>
+</tbody></table></div>
+<h3>Final readiness checklist</h3>
+<label class="check"><input type="checkbox" data-id="ready-1"><span>I can explain browser rendering and diagnose resource issues.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-2"><span>I can build semantic HTML and choose native controls.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-3"><span>I can debug Grid, Flexbox, overflow and stacking contexts.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-4"><span>I can design responsive, usable UI at narrow widths.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-5"><span>I can handle promises, cancellation and stale responses.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-6"><span>I can validate runtime values and narrow TypeScript types.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-7"><span>I can explain React state, keys, effects and cleanup.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-8"><span>I can manage loading, empty and error states.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-9"><span>I can verify keyboard behavior, visible focus and status messages.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-10"><span>I can profile an interaction and explain Core Web Vitals.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-11"><span>I can build, test and verify a frontend release.</span></label>
+<label class="check"><input type="checkbox" data-id="ready-12"><span>I can reproduce the storefront and explain a design tradeoff.</span></label>
+</section>
+<p class="muted"><a href="#overview">Back to overview</a></p>
+</main>
+<script>
+(() => {
+  const key = "frontend-engineer-handbook-v1";
+  const boxes = [...document.querySelectorAll('input[type="checkbox"][data-id]')];
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {
+    // Progress remains usable for the current session.
+  }
+
+  function updateProgress() {
+    const count = boxes.filter((box) => box.checked).length;
+    const percent = Math.round(count / boxes.length * 100);
+    document.querySelector("#percent").textContent = percent + "%";
+    document.querySelector("#bar").style.width = percent + "%";
+    document.querySelector(".progress").setAttribute("aria-valuenow", percent);
+    document.querySelector("#count").textContent = count + " of " + boxes.length + " checklist items complete";
+  }
+
+  function saveProgress() {
+    const state = Object.fromEntries(boxes.filter((box) => box.checked).map((box) => [box.dataset.id, true]));
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // Browsers can disable or exhaust local storage.
+    }
+    updateProgress();
+  }
+
+  for (const box of boxes) {
+    box.checked = saved[box.dataset.id] === true;
+    box.addEventListener("change", saveProgress);
+  }
+  updateProgress();
+
+  document.querySelector("#reset").addEventListener("click", () => {
+    if (!window.confirm("Clear saved Frontend Engineer checklist progress?")) return;
+    for (const box of boxes) box.checked = false;
+    saveProgress();
+  });
+  document.querySelector("#print").addEventListener("click", () => window.print());
+
+  const search = document.querySelector("#search");
+  const priority = document.querySelector("#priority");
+  const modules = [...document.querySelectorAll("section.module")];
+  function filter() {
+    const term = search.value.toLowerCase().trim();
+    let visible = 0;
+    for (const module of modules) {
+      const matches = (!term || module.textContent.toLowerCase().includes(term))
+        && (!priority.value || module.dataset.priority === priority.value);
+      module.classList.toggle("hidden", !matches);
+      if (matches) visible++;
+    }
+    document.querySelector("#results").textContent = visible + " of " + modules.length + " syllabus modules shown";
+  }
+  search.addEventListener("input", filter);
+  priority.addEventListener("change", filter);
+  filter();
+
+  const days = document.querySelector("#days");
+  const hours = document.querySelector("#hours");
+  function renderAllocation() {
+    const total = Math.max(0, days.valueAsNumber || 0) * Math.max(0, hours.valueAsNumber || 0);
+    document.querySelector("#totalhours").textContent = total.toFixed(1);
+    for (const cell of document.querySelectorAll("[data-share]")) {
+      cell.textContent = (total * Number(cell.dataset.share) / 100).toFixed(1);
+    }
+  }
+  days.addEventListener("input", renderAllocation);
+  hours.addEventListener("input", renderAllocation);
+  renderAllocation();
+})();
+</script>
+</body>
+</html>

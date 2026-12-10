@@ -6,6 +6,7 @@ import { createProgressStore } from './server/progressStore.js'
 import { createFeedbackHandler } from './server/feedback.js'
 import { createSiteMigrationMiddleware } from './server/siteMigration.js'
 import { previousHostname } from './src/lib/siteOrigins.js'
+import { handbookSearchIndex } from './server/handbookSearchIndex.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['GROQ_', 'MONGODB_'])
@@ -39,6 +40,6 @@ export default defineConfig(({ mode }) => {
     envPrefix: 'STUDYDESK_PUBLIC_',
     // Let the API middleware answer preflights on the previous URL.
     preview: { cors: renderHostname === previousHostname ? false : undefined },
-    plugins: [react(), { name: 'studydesk-api', configureServer: attach, configurePreviewServer: attach }],
+    plugins: [react(), handbookSearchIndex(), { name: 'studydesk-api', configureServer: attach, configurePreviewServer: attach }],
   }
 })

@@ -1,7 +1,9 @@
-import { ArrowRight, Map, Plus } from 'lucide-react'
+import { ArrowRight, BookOpen, Map, Plus } from 'lucide-react'
+import { HANDBOOKS } from '../lib/handbooks'
 import { currentStreak, dayKey, formatDay, formatMinutes, totalMinutes, weekOf } from '../lib/study'
 import { TaskList } from './Planner'
 import { HandbookShelf } from './Handbooks'
+import { HandbookRevision } from './HandbookRevision'
 
 export function StudyChart({ sessions, days, today }) {
   const minutesByDay = days.map((day) => totalMinutes(sessions.filter((session) => session.date === day)))
@@ -24,7 +26,8 @@ export function StudyChart({ sessions, days, today }) {
 }
 
 export default function Dashboard({ workspace, today, onNew, onEdit }) {
-  const { tasks, sessions, settings } = workspace
+  const { tasks, sessions, settings, lastHandbook } = workspace
+  const lastBook = HANDBOOKS.find(({ id }) => id === lastHandbook?.bookId)
   const days = weekOf(today)
   const minutes = totalMinutes(sessions.filter((session) => days.includes(session.date)))
   const completedThisWeek = tasks.filter((task) => task.completedAt && days.includes(dayKey(new Date(task.completedAt)))).length
@@ -45,7 +48,21 @@ export default function Dashboard({ workspace, today, onNew, onEdit }) {
         </div>
       </header>
 
-      <HandbookShelf onHome />
+      {lastBook && settings.showContinue !== false && (
+        <section className="panel continue-study" data-book={lastBook.id} aria-labelledby="continue-study-title">
+          <span className="continue-study-icon"><BookOpen size={20} aria-hidden="true" /></span>
+          <div>
+            <h2 id="continue-study-title">Continue studying</h2>
+            <p><strong>{lastBook.title}</strong>{lastHandbook.chapter && <span>{lastHandbook.chapter}</span>}</p>
+          </div>
+          <a className="button button-outline" href={'#handbooks/' + lastBook.id + (lastHandbook.path ? '/resume' + lastHandbook.path : '')}>
+            Continue <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        </section>
+      )}
+
+      {settings.showRevision !== false && <HandbookRevision items={workspace.revisionItems} today={today} />}
+      <HandbookShelf key={settings.handbookAutoScroll !== false ? 'auto' : 'manual'} onHome autoScroll={settings.handbookAutoScroll !== false} />
 
       <div className="desk-grid">
         <section className="panel today-sheet" aria-label="Today’s plan">

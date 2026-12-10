@@ -1,0 +1,159 @@
+:root[data-palette='gryffindor'] {
+  --canvas: #eee2d9;
+  --paper: #f8eee4;
+  --sidebar: #e7d3cb;
+  --subtle: #ebdcd2;
+  --ink: #392b2d;
+  --muted: #5c4a4b;
+  --quiet: #6a5350;
+  --line: #d4bfb2;
+  --line-strong: #b99a8a;
+  --accent: #743041;
+  --accent-hover: #622638;
+  --accent-ink: #742b3d;
+  --accent-soft: #ead6d8;
+  --accent-mid: #9c5764;
+  --rust: #81561f;
+  --margin-line: #e2c1ad;
+  --about-hero: linear-gradient(112deg, #573039, #734250);
+}
+
+:root[data-theme='dark'][data-palette='gryffindor'] {
+  --canvas: #271f23;
+  --paper: #32272d;
+  --sidebar: #2c2027;
+  --subtle: #3c3036;
+  --ink: #f4e9e4;
+  --muted: #d1bfc0;
+  --quiet: #c1afb0;
+  --line: #55414a;
+  --line-strong: #725965;
+  --accent: #dfa4ae;
+  --accent-hover: #edbcc3;
+  --accent-ink: #f0bcc5;
+  --accent-soft: #503740;
+  --accent-mid: #c78897;
+  --rust: #e6ba78;
+  --margin-line: #684b4a;
+  --about-hero: linear-gradient(112deg, #493039, #633e49);
+}
+
+:root[data-palette='slytherin'] {
+  --canvas: #e1e9df;
+  --paper: #eff4ed;
+  --sidebar: #d4dfd6;
+  --subtle: #dee7de;
+  --ink: #273530;
+  --muted: #49584f;
+  --quiet: #56645a;
+  --line: #becec3;
+  --line-strong: #9bad9f;
+  --accent: #2e5745;
+  --accent-hover: #284b3b;
+  --accent-ink: #2f5644;
+  --accent-soft: #d5e3d8;
+  --accent-mid: #557c68;
+  --rust: #53665e;
+  --margin-line: #c4d2c9;
+  --about-hero: linear-gradient(112deg, #2b483a, #3b5e4c);
+}
+
+:root[data-theme='dark'][data-palette='slytherin'] {
+  --canvas: #1d2520;
+  --paper: #252f28;
+  --sidebar: #212b24;
+  --subtle: #303c34;
+  --ink: #edf1eb;
+  --muted: #becbc2;
+  --quiet: #aebbb1;
+  --line: #3e4d44;
+  --line-strong: #5c6d63;
+  --accent: #a6c6b2;
+  --accent-hover: #bdd4c5;
+  --accent-ink: #b9d6c3;
+  --accent-soft: #354a3e;
+  --accent-mid: #8eae99;
+  --rust: #c3cdc9;
+  --margin-line: #4c6556;
+  --about-hero: linear-gradient(112deg, #263b2f, #365345);
+}
+
+:root[data-palette='ravenclaw'] {
+  --canvas: #e1e8f0;
+  --paper: #eff3f9;
+  --sidebar: #d5dfec;
+  --subtle: #dfe7f1;
+  --ink: #253347;
+  --muted: #46556a;
+  --quiet: #526177;
+  --line: #c1cddd;
+  --line-strong: #9cadc3;
+  --accent: #304e79;
+  --accent-hover: #2a4368;
+  --accent-ink: #2f4f7c;
+  --accent-soft: #d8e3f2;
+  --accent-mid: #5f79a0;
+  --rust: #845634;
+  --margin-line: #dcc5b3;
+  --about-hero: linear-gradient(112deg, #2d4263, #405a7d);
+}
+
+:root[data-theme='dark'][data-palette='ravenclaw'] {
+  --canvas: #1d2531;
+  --paper: #252e3d;
+  --sidebar: #212b3a;
+  --subtle: #303c4e;
+  --ink: #edf0f6;
+  --muted: #c1cbdb;
+  --quiet: #b2bed0;
+  --line: #404d62;
+  --line-strong: #5b6d85;
+  --accent: #adc2e7;
+  --accent-hover: #c4d5f0;
+  --accent-ink: #bed1f1;
+  --accent-soft: #384a63;
+  --accent-mid: #8ea8d0;
+  --rust: #deb088;
+  --margin-line: #6a5345;
+  --about-hero: linear-gradient(112deg, #29374f, #3d5374);
+}
+
+:root[data-palette='hufflepuff'] {
+  --canvas: #ece3ca;
+  --paper: #f8f0db;
+  --sidebar: #e5d7b0;
+  --subtle: #ebdfbc;
+  --ink: #332e24;
+  --muted: #5c5340;
+  --quiet: #675d48;
+  --line: #d3c59c;
+  --line-strong: #b5a477;
+  --accent: #443921;
+  --accent-hover: #3b321d;
+  --accent-ink: #654c18;
+  --accent-soft: #ecddb3;
+  --accent-mid: #8b7545;
+  --rust: #7c571e;
+  --margin-line: #dfc893;
+  --about-hero: linear-gradient(112deg, #423928, #66512e);
+}
+
+:root[data-theme='dark'][data-palette='hufflepuff'] {
+  --canvas: #25231d;
+  --paper: #302b21;
+  --sidebar: #2a261d;
+  --subtle: #3c3426;
+  --ink: #f6efda;
+  --muted: #d2c6a8;
+  --quiet: #bcaf92;
+  --line: #544934;
+  --line-strong: #726347;
+  --accent: #e5c47d;
+  --accent-hover: #efd4a0;
+  --accent-ink: #efd393;
+  --accent-soft: #4c3e25;
+  --accent-mid: #bf9c56;
+  --rust: #e1bc78;
+  --margin-line: #6f5732;
+  --about-hero: linear-gradient(112deg, #3b3425, #534528);
+}

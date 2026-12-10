@@ -1,0 +1,15 @@
+case_id,requirement_ids,fixture,action,expected_outcome,first_result,evidence,owner
+UAT-01,FR-03|FR-05,"Own paid completed line, delivered ten days ago, two remaining units","Submit a standard return for one unit","Case is Approved and customer sees its next action",Not run,,Returns operations
+UAT-02,FR-02,"Own paid completed line delivered 31 UTC calendar days ago","Submit a complete standard return","Case is Rejected with a window reason",Not run,,Returns operations
+UAT-03,FR-01,"Valid customer and own otherwise eligible order line","Submit without condition","Request needs correction and creates no case",Not run,,Support
+UAT-04,FR-01,"Valid customer and own otherwise eligible order line","Submit quantity 0","Request needs correction and creates no case",Not run,,Support
+UAT-05,FR-02|FR-03,"Own paid completed line delivered 30 UTC calendar days ago","Submit a complete standard return","Case is Approved at the inclusive boundary",Not run,,Returns operations
+UAT-06,FR-02,"Own line is canceled and unpaid","Submit a complete standard return","Case is Rejected with a safe reason",Not run,,Returns operations
+UAT-07,FR-02,"Own eligible line has one remaining unit","Submit quantity 2","Case is Rejected because the quantity exceeds remaining units",Not run,,Returns operations
+UAT-08,FR-02,"Line belongs to a separate synthetic customer","Submit a complete request referencing that line","Request is rejected without exposing the other customer's data",Not run,,Business owner
+UAT-09,FR-04|FR-05,"Own eligible paid completed line","Submit a complete damaged-item return","Case is Under review with customer status and next action",Not run,,Support
+UAT-10,FR-04|FR-05,"Case is Under review and eligible reviewer is signed in","Approve the case with a reason","Case becomes Approved and customer status reflects the decision",Not run,,Support
+UAT-11,FR-04,"Case is already Approved","Try to record another review decision","Terminal state stays Approved without a second decision",Not run,,Support
+UAT-12,FR-05,"Case belongs to a separate synthetic customer","Request that case status","Access is denied without revealing case details",Not run,,Business owner
+UAT-13,FR-06,"Initial complete standard request created an Approved case","Submit the identical request again with the same key","The original case ID and status are returned and no duplicate appears",Not run,,Support
+UAT-14,FR-06,"An existing key belongs to a quantity-one request","Send the same key with quantity two","Conflict is recorded and original case remains unchanged",Not run,,Support

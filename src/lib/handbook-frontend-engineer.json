@@ -1,0 +1,792 @@
+{
+  "s1": {
+    "topics": {
+      "Role and user outcomes": [
+        "Frontend engineering implements the interface users experience. It coordinates display, input, network state and accessibility while working within browser and device constraints.",
+        "I define what the user needs to complete and verify it on realistic devices, with loading, errors and accessibility included."
+      ],
+      "URLs, resources and browser requests": [
+        "A URL identifies a resource. Navigation requests a document or changes the current app route, and the browser may then request styles, scripts, media and data.",
+        "I use the Network panel to locate slow or failed resources before tuning rendering."
+      ],
+      "DOM, CSSOM and render tree": [
+        "The DOM models document nodes and the CSSOM models style rules. The browser computes styles and lays out and paints relevant content, then composites it to the screen.",
+        "I distinguish a DOM update from a layout or paint problem and confirm the cost in a performance trace."
+      ],
+      "Main thread and browser APIs": [
+        "The main thread runs most page JavaScript and coordinates work such as style and layout. Browser APIs also schedule asynchronous activity, and workers can run eligible JavaScript outside this thread.",
+        "I break up heavy synchronous work when it delays typing or scrolling."
+      ],
+      "Progressive enhancement": [
+        "Progressive enhancement preserves a basic useful experience and adds capabilities when the browser and device support them. Fallbacks can cover unavailable features or failed requests.",
+        "I choose native controls first and make loading or JavaScript failures recoverable on the critical path."
+      ],
+      "Requirements and device matrix": [
+        "A browser and device matrix records platforms and input modes that matter to the product. It helps teams choose representative verification and distinguish a supported failure from an unknown condition.",
+        "I test a representative mobile viewport, keyboard use and supported browsers before calling a feature ready."
+      ]
+    },
+    "answers": {
+      "What happens from typing a URL to seeing a page?": "The browser resolves the target, connects, requests the document, discovers resources and computes and paints the view. The exact order overlaps and can depend on caches, protocol and scripts.",
+      "How do you locate a slow first load?": "Inspect the network waterfall, main-thread trace and key visual milestones. Compare realistic cold and warm loads and target the critical resource or task.",
+      "Why use native controls when building an interface?": "They supply semantics and input behavior across browser and accessibility APIs. You still need appropriate labels and visual states.",
+      "What does frontend ownership include after deployment?": "Monitor user journeys, errors, accessibility and performance, and coordinate fixes with services that supply data.",
+      "Can a browser render a page while fetching data?": "Yes. A page can show a server-rendered view or client shell and update a specific state when data returns."
+    },
+    "example": {
+      "topic": "DOM, CSSOM and render tree",
+      "language": "text",
+      "note": "Trace the first load of the portfolio storefront in DevTools, then compare it with a client-side cart update."
+    }
+  },
+  "s2": {
+    "topics": {
+      "Landmarks and headings": [
+        "Landmarks identify regions such as main content and navigation. Heading levels represent the relationship between sections and help assistive technology and users navigate the document.",
+        "I choose headings by structure and style them independently."
+      ],
+      "Links and buttons": [
+        "Links point to destinations through href. Buttons trigger actions and have built-in keyboard activation. Inside a form a button can submit unless its type is set accordingly.",
+        "I use a link for a product destination and a button for adding an item to the cart."
+      ],
+      "Labels, fieldsets and form names": [
+        "A label describes its control. Fieldset and legend group related inputs, while form field names identify selected values during form submission. Placeholder text is temporary.",
+        "I keep the label visible and group options when multiple inputs answer one question."
+      ],
+      "Media and alternative text": [
+        "Image alt text conveys equivalent meaning when appropriate. Decorative media can use empty alt. Dimensions or aspect ratios reserve layout space during loading.",
+        "I describe a meaningful product image and leave decorative icons silent."
+      ],
+      "Tables and structured data": [
+        "HTML tables model data with rows and columns. Headers describe cell relationships, and a caption names the table. Layout styles can support smaller viewports.",
+        "I use semantic cells for comparisons and keep header context available on narrow screens."
+      ],
+      "Metadata and language": [
+        "A document title identifies the page in browser and assistive interfaces. Language affects pronunciation and processing. Viewport metadata lets mobile layout use an intended responsive width.",
+        "I include a meaningful title, document language and viewport so content gets a sensible baseline."
+      ]
+    },
+    "answers": {
+      "When should you choose button over an anchor?": "Use a button when triggering an action. Use an anchor with href when navigating to a location or resource.",
+      "Why is a placeholder a weak label?": "It can disappear during typing and may not provide the same persistent visible relationship as a label element.",
+      "How do you label a purely decorative image?": "Use alt=\"\" for a decorative img so assistive technology can skip it.",
+      "When are table headers important?": "For data comparisons they identify row or column context so a cell remains understandable when navigated independently.",
+      "How do headings help beyond visual style?": "They expose structure for navigation, scanning and assistive technology. CSS can control appearance without changing the hierarchy."
+    },
+    "example": {
+      "topic": "Labels, fieldsets and form names",
+      "language": "html",
+      "note": "A browser already supplies form and link semantics here. The search field has a persistent visible label."
+    }
+  },
+  "s3": {
+    "topics": {
+      "Cascade and specificity": [
+        "The cascade resolves competing declarations using precedence rules. Cascade layers can set precedence between stylesheets before selector specificity is compared within a layer.",
+        "I inspect computed styles and simplify conflicting rules rather than raising specificity everywhere."
+      ],
+      "Inheritance and custom properties": [
+        "Some CSS properties inherit by default. Custom properties represent values evaluated where used and normally inherit. Their scope can supply theme values to descendants.",
+        "I put shared color and spacing values in tokens and override them at an intentional boundary."
+      ],
+      "Box model and sizing": [
+        "The CSS box model describes content, padding, borders and margins. With border-box, declared width includes padding and border. Intrinsic sizes still affect grid and flex items.",
+        "I check box sizing and min-width when cards overflow unexpectedly."
+      ],
+      "Flexbox": [
+        "Flexbox distributes available space along one axis while aligning items across the other. Flex basis, shrink and growth affect how space is shared.",
+        "I choose flex for a toolbar that needs alignment and wrapping as a row."
+      ],
+      "Grid": [
+        "Grid defines rows and columns with explicit or implicit tracks. Functions such as minmax constrain track size while fractional units share remaining space.",
+        "I choose Grid for a card collection with consistent columns and adaptive widths."
+      ],
+      "Positioning and stacking context": [
+        "Positioning places an element relative to a containing block or viewport. Stacking contexts constrain which elements can overlap, and overflow can clip content independently of z-index.",
+        "I inspect ancestor positioning, transforms and overflow when a menu disappears beneath another layer."
+      ]
+    },
+    "answers": {
+      "Why can a high z-index tooltip still appear below a card?": "An ancestor may create a lower stacking context or clip the tooltip. Inspect the intended overlay root and actual containing block.",
+      "When is Grid preferable to Flexbox?": "Use Grid when alignment across rows and columns matters. Use Flexbox for distribution and alignment mainly along one axis.",
+      "What does min-width: 0 fix in a flex item?": "It can let the item shrink below its automatic minimum intrinsic width so a long string or media does not expand the entire row.",
+      "What changes when box-sizing is border-box?": "Declared width and height include content, padding and borders. Margins remain outside.",
+      "How do you diagnose a style that is crossed out?": "Inspect computed styles and winning declarations, then check origin, importance, layer, specificity and source order."
+    },
+    "example": {
+      "topic": "Grid",
+      "language": "css",
+      "note": "The grid creates as many usable columns as fit. min with 100 percent keeps a very narrow container from overflowing."
+    }
+  },
+  "s4": {
+    "topics": {
+      "Mobile-first layout": [
+        "Mobile-first CSS starts with small layout assumptions and uses conditional rules to improve use of available space. It encourages prioritizing content and essential controls.",
+        "I begin with one column and introduce wider layouts when the content can fit."
+      ],
+      "Media and container queries": [
+        "Media queries check conditions such as viewport size or motion preferences. Container queries can adapt component styling based on the size of a designated ancestor container.",
+        "I use viewport rules for page layout and a container query for reusable cards that appear in different layouts."
+      ],
+      "Responsive images and layout stability": [
+        "Responsive image attributes and picture sources help the browser choose assets for display size and resolution. Explicit dimensions or an aspect ratio preserve a stable layout.",
+        "I provide appropriate sizes and reserve the media slot to avoid shifts and oversized downloads."
+      ],
+      "Typography and text resilience": [
+        "Robust typography uses readable sizes, line lengths and suitable wrapping. Interfaces can change width with zoom, translated content and user text settings.",
+        "I test longer labels and high zoom so controls can wrap instead of disappearing."
+      ],
+      "Interaction styles and reduced motion": [
+        "Interaction styles communicate state through indicators beyond color alone. Reduced-motion preferences can be used to remove or simplify motion that is unnecessary to understanding a task.",
+        "I keep keyboard focus visible and honor reduced motion in transitions that are decorative."
+      ],
+      "Cross-device validation": [
+        "Device and browser testing checks the appearance and usability of key flows in supported environments. Simulators help with breadth and physical devices expose additional interaction constraints.",
+        "I verify that filters and cart interactions work with touch, keyboard, zoom and screen widths used by the audience."
+      ]
+    },
+    "answers": {
+      "How do you pick a responsive breakpoint?": "Choose a width where the content or interactions need a different layout. Test around that transition with realistic text and data.",
+      "When is a container query a better fit?": "When the same component needs different layouts inside narrow or wide containers even at the same viewport width.",
+      "How can responsive images improve performance?": "They allow the browser to select an appropriately sized source, which can reduce bytes. Reserve dimensions to protect layout stability.",
+      "How do you check a layout after increasing zoom?": "Use the product flow at higher zoom and verify labels, controls, focus and important content remain reachable and readable.",
+      "Why test reduced motion?": "Users can request fewer moving effects. Verify the interface still communicates state changes and supports completion without the animation."
+    },
+    "example": {
+      "topic": "Mobile-first layout",
+      "language": "css",
+      "note": "Use the collection's own available space to switch from stacked to side-by-side product controls."
+    }
+  },
+  "s5": {
+    "topics": {
+      "Scope, closures and execution context": [
+        "Scope determines where a binding can be used. A closure gives a function access to its lexical surroundings even when invoked later. Closures can capture values from a render or function call.",
+        "I use closures for callbacks and check whether a handler captured old state."
+      ],
+      "Values, references and equality": [
+        "Primitive comparisons generally compare values with strict equality, subject to details such as NaN. Objects compare by reference. Copying a reference does not copy nested data.",
+        "When a new state object is required, I copy each changed level rather than editing shared data."
+      ],
+      "Arrays, maps and sets": [
+        "Arrays preserve ordered elements and support transforms. Maps associate keys with values, and sets record membership without duplicates. Select based on the access pattern.",
+        "I keep a list for render order and use keyed lookup when it simplifies updates or repeated checks."
+      ],
+      "Pure functions and immutable updates": [
+        "A pure function depends on its inputs and avoids externally visible side effects. Immutable updates produce a revised value rather than altering an existing value in place.",
+        "I isolate calculations from browser state so I can unit test them without rendering."
+      ],
+      "Functions, modules and dependencies": [
+        "JavaScript modules define import and export boundaries and allow explicit dependency graphs. Keeping small public interfaces helps separate UI, domain logic and I/O.",
+        "I extract reusable business logic into modules and keep React components focused on interaction and rendering."
+      ],
+      "Events and delegation": [
+        "DOM events usually pass through capture, target and bubble phases depending on event type. Delegation attaches a listener to a wider element and derives the intended target from the event.",
+        "I use delegated handling when many dynamic rows share a behavior and verify the target is acceptable."
+      ]
+    },
+    "answers": {
+      "What is a stale closure?": "A callback can retain the values from the render or scope in which it was created. Check dependencies, use a functional update or choose the right source of current state.",
+      "Does spreading an object deep copy it?": "It copies enumerable own properties into the new object. Nested references remain shared unless explicitly copied.",
+      "When is a Set attractive?": "Use a Set when uniqueness and membership are central, such as selected product IDs.",
+      "What is event bubbling?": "A supported event travels from its target back through ancestors. A parent listener can use information about the source element.",
+      "Why use a pure cart update?": "It makes prior and next state predictable, enables straightforward tests and works with UI rendering based on value identity."
+    },
+    "example": {
+      "topic": "Pure functions and immutable updates",
+      "language": "javascript",
+      "note": "Return a new cart array and replace only the affected item. The input remains safe to reuse as prior state."
+    }
+  },
+  "s6": {
+    "topics": {
+      "Promises and async functions": [
+        "A promise represents a future settled result. An async function returns a promise and await pauses its own continuation until the awaited value settles. A rejection can be handled by the caller or in the function.",
+        "I handle the request and parsing failure paths explicitly and keep asynchronous state visible in the UI."
+      ],
+      "Event loop, tasks and microtasks": [
+        "The browser runs the current JavaScript job to completion, then drains microtasks at a checkpoint. Timer callbacks are tasks. Rendering opportunities occur between work depending on browser scheduling.",
+        "I avoid long synchronous work and explain that a promise continuation normally runs before a timer scheduled in the same turn."
+      ],
+      "Fetch, statuses and cancellation": [
+        "Fetch resolves when an HTTP response is received, including many HTTP error responses. Network failures can reject the promise. AbortController can cancel a request and response consumption.",
+        "I check status, verify JSON and cancel a request that loses relevance when input changes."
+      ],
+      "Race conditions and stale results": [
+        "A UI race occurs when asynchronous effects complete in a different order than expected. Cancellation, request identity and reconciliation rules help ensure results correspond to current intent.",
+        "I cancel obsolete requests and guard state updates so a late result cannot overwrite the newest search."
+      ],
+      "Storage scopes and persistence": [
+        "Browser storage can persist client data within browser-defined boundaries. Local storage is synchronous and shared per origin, while session storage is associated with a browsing context. IndexedDB supports asynchronous storage for larger structured data.",
+        "I store low-risk preferences and cart drafts locally and keep important business state on the server when the product requires it."
+      ],
+      "Retries and concurrency limits": [
+        "Retrying repeats work after an error. Bounded attempts and delays reduce amplification. Multiple asynchronous operations can be coordinated with promise combinators based on whether one failure should abort the overall result.",
+        "I retry only appropriate requests and ensure the UI remains responsive when one optional resource fails."
+      ]
+    },
+    "answers": {
+      "Does fetch reject for a 404 response?": "Receiving a 404 usually resolves fetch with an HTTP response. Check response.ok or status before assuming the operation succeeded.",
+      "Which runs first, a queued promise reaction or a zero-delay timer?": "When scheduled in the same current execution, the browser normally drains the promise microtask before running the next timer task.",
+      "How do you keep fast filter changes from showing stale data?": "Abort obsolete fetches, check request identity before applying results, and connect displayed results to the current filter.",
+      "When should you avoid local storage?": "Avoid large synchronous writes or sensitive session data and prefer an appropriate storage or server mechanism. Handle disabled storage and quota errors.",
+      "What does Promise.all do after an item rejects?": "The combined promise rejects. Other operations may still continue unless separately canceled or otherwise controlled."
+    },
+    "example": {
+      "topic": "Fetch, statuses and cancellation",
+      "language": "typescript",
+      "note": "Pass a signal from the caller and validate returned JSON against a runtime contract before treating it as typed data."
+    }
+  },
+  "s7": {
+    "topics": {
+      "Inference and annotations": [
+        "Type inference derives types from expressions and surrounding context. Annotations describe expected types at boundaries where consumers need clarity or compiler guidance.",
+        "I annotate public props and service returns while letting TypeScript infer straightforward local values."
+      ],
+      "unknown, any and runtime checks": [
+        "unknown requires narrowing before use. any bypasses many type checks. Neither TypeScript annotations nor assertions validate JSON or another runtime boundary by themselves.",
+        "I start with unknown for network input and prove the needed shape with a runtime parser."
+      ],
+      "Unions and narrowing": [
+        "A union permits more than one type. Narrowing uses tests such as a discriminating field or type guard so the program safely accesses properties available for the current case.",
+        "I use a discriminated union for loading, ready and failure so impossible state combinations are harder to represent."
+      ],
+      "Generics and reusable component APIs": [
+        "Generics define reusable operations or types over type parameters. Constraints limit the accepted types while preserving their specific details for callers.",
+        "I use a generic table only when its props can preserve row types and make column definitions safer."
+      ],
+      "Nullability and optional properties": [
+        "Optional fields can be absent, while null can explicitly represent no value under a contract. Strict null checking pushes code to account for these cases.",
+        "I model the actual contract and check nullish cases without accidentally rejecting zero or an empty query."
+      ],
+      "Utility types and exhaustiveness": [
+        "Utility types pick, transform or constrain properties. Exhaustive checks use control flow and never to detect a new variant without a corresponding handler.",
+        "I keep a small source model and derive form inputs, and I use exhaustion checks for important state variants."
+      ]
+    },
+    "answers": {
+      "Why validate data if TypeScript already defines its interface?": "Runtime input may not match the interface. Validate and inspect it before trusting any fields.",
+      "When is unknown better than any?": "Use unknown when you need to express that data exists but its shape has not been verified. The compiler then requires a check.",
+      "How does a discriminated union help with UI state?": "The tag determines which properties are present and narrows the type, so rendering cannot accidentally use data in a loading or failure state.",
+      "What is a generic good for?": "It preserves relationships that matter to callers, such as a table's row type matching its column accessors.",
+      "What is the difference between null and an omitted field?": "Null can be an explicit value. An omitted field is absent. APIs can assign different meanings to them for updates."
+    },
+    "example": {
+      "topic": "Unions and narrowing",
+      "language": "typescript",
+      "note": "An exhaustive discriminated union makes each request state explicit and ties data access to the ready case."
+    }
+  },
+  "s8": {
+    "topics": {
+      "Component boundaries and composition": [
+        "A component renders UI based on inputs and state. Composition combines components through props and children to reuse behavior and appearance without coupling unrelated screens.",
+        "I split the storefront into product filters, results and cart so each component has a clear responsibility."
+      ],
+      "Props and one-way data flow": [
+        "Props provide inputs from a parent. A child can notify a parent through a callback, leaving ownership of shared state in a predictable place.",
+        "I pass the cart count down and expose an add-item event that the owner handles."
+      ],
+      "State ownership and snapshots": [
+        "React state represents data that changes and affects rendering. Each render sees a snapshot. Moving shared state to a common parent coordinates multiple components.",
+        "I start with local state and lift it only when multiple areas need the same live value."
+      ],
+      "Lists, keys and reconciliation": [
+        "Keys help React match siblings across renders. When a list is reordered or filtered, stable entity keys preserve the appropriate component state with each item.",
+        "I use the product ID, because index keys can attach input or focus state to the wrong item."
+      ],
+      "Render and commit phases": [
+        "React computes a description of visible UI during render and commits necessary changes. Rendering can be repeated or abandoned, so side effects belong in handlers or effects with an external purpose.",
+        "I keep calculations pure during render and move a checkout request into the event that initiated it."
+      ],
+      "Controlled and uncontrolled values": [
+        "A controlled input receives its value from state and reports changes. An uncontrolled input manages its own value until read by the application. Both can use semantic labels and validation.",
+        "I control search when the UI updates instantly and consider native form values for straightforward submissions."
+      ]
+    },
+    "answers": {
+      "Where should shared cart state live?": "Use the closest owner shared by components that update or display it. Introduce broader context when the ownership and update access justify it.",
+      "Why are index keys risky in a filtered list?": "An index can refer to a different entity after filtering, causing component state, input or focus to remain attached to the wrong row.",
+      "What is derived state?": "It can be calculated from current props or state. Derive it at render time unless there is a justified caching or synchronization need.",
+      "Why should render be pure?": "React can evaluate a render more than once. Updating external state during render can cause duplicate effects and inconsistent results.",
+      "When would you choose an uncontrolled input?": "When the browser can manage its value and the app reads it at submission or via a ref, with no dependent live rendering needed."
+    },
+    "example": {
+      "topic": "Lists, keys and reconciliation",
+      "language": "tsx",
+      "note": "Derive the visible list from current props and query. Product IDs serve as stable list keys."
+    }
+  },
+  "s9": {
+    "topics": {
+      "Hooks and call order": [
+        "Hooks connect function components with React capabilities such as state, refs and effects. Stable call order lets React associate each call with the correct state across renders.",
+        "I keep hooks unconditional and move conditional logic into the hook body or a separate component."
+      ],
+      "Effects and cleanup": [
+        "An effect synchronizes a render with a system outside React, such as a subscription or document property. Cleanup runs before relevant reruns and on unmount. Development Strict Mode can exercise setup and cleanup to find problems.",
+        "I treat an effect as setup plus cleanup and use handlers for direct user actions."
+      ],
+      "Refs and imperative work": [
+        "A ref is a stable object with a mutable current value. Updating it does not request rendering. It can hold a DOM element or mutable operational data.",
+        "I use refs for focus and timer IDs and state for values the user sees."
+      ],
+      "Memoization and React profiling": [
+        "Memoization reuses previously computed results under stable dependencies. React memoization can reduce repeated work but adds comparison and mental overhead, and it does not guarantee component correctness.",
+        "I profile first. I memoize expensive calculations or components only when the measured path benefits."
+      ],
+      "Custom hooks": [
+        "A custom hook composes hooks and exposes reusable logic to components. Each call owns its state unless a shared store or context supplies shared values.",
+        "I use a custom hook for catalog loading if multiple views need the same lifecycle pattern."
+      ],
+      "Context and reducers": [
+        "Context provides values through the React tree. A reducer returns next state from current state and an action. Combining them can support related updates without losing traceable state transitions.",
+        "I use a reducer when cart actions have clear rules and separate unrelated context updates."
+      ]
+    },
+    "answers": {
+      "What is a good use for useEffect?": "Synchronize a subscription, network lifecycle or browser API with rendered state. Derived calculations belong in render unless there is a justified cost issue.",
+      "Why might an effect run twice during development?": "Strict Mode can run an extra setup and cleanup cycle to reveal missing cleanup or effects that cannot safely repeat.",
+      "How can a stale cleanup cause harm?": "It can remove a new subscription or leave an old one active. Capture and clean up the resource created by that effect invocation.",
+      "When is useMemo helpful?": "Use it when a measured expensive calculation repeats with the same inputs or when stable identity matters for an optimized boundary. Correctness must survive recomputation.",
+      "How do state and ref differ?": "State updates schedule rendering. A ref update can retain mutable data without a render."
+    },
+    "example": {
+      "topic": "Effects and cleanup",
+      "language": "tsx",
+      "note": "This effect synchronizes browser document state. Its cleanup restores what was present before the component set the title."
+    }
+  },
+  "s10": {
+    "topics": {
+      "Local, shared, URL and server state": [
+        "Local state belongs to a component or flow. URL state is shareable through navigation. Server state reflects external data that can go stale. Shared client state coordinates views with the same application-owned values.",
+        "I keep filters in the URL when users share or navigate back to them and let cached server data remain tied to its query identity."
+      ],
+      "Query keys and cache freshness": [
+        "A query key identifies data and includes relevant variables. Freshness determines how long data is acceptable without a new fetch. Invalidation marks data for revalidation after changes.",
+        "I include the selected category and page in the cache key and invalidate only affected results after a mutation."
+      ],
+      "Loading, error, empty and refresh states": [
+        "Initial loading, empty success, failure and background refresh describe different realities. Distinct states help users know whether to wait, retry or change input.",
+        "I show a useful skeleton or status while loading, explain an empty search and provide retry on failure."
+      ],
+      "Optimistic updates and rollback": [
+        "An optimistic update changes UI before a request succeeds. The application must reconcile confirmed data or compensate when the request fails. Overlapping writes need careful conflict handling.",
+        "I use optimistic interaction only when rollback is safe and explain what happened if the update is rejected."
+      ],
+      "Pagination and infinite scrolling": [
+        "Pagination divides result sets. A cursor identifies where to continue in a stable sort order, while pages or offsets choose a numeric location. A usable infinite list still needs clear status and navigation behavior.",
+        "I preserve result identity, accessible progress and a way to resume after following a result link."
+      ],
+      "Request ownership and cancellation": [
+        "A client cache or request controller coordinates active requests by identity. Cancellation stops unnecessary work where supported, and deduplication can share in-flight results for the same query.",
+        "I centralize fetch behavior for shared queries and check how stale responses and errors are surfaced."
+      ]
+    },
+    "answers": {
+      "Which state belongs in the URL?": "Use the URL for state that should be shareable or restored through browser navigation, such as a selected catalog filter.",
+      "What does cache invalidation do?": "It identifies previously fetched data that may now be stale. Depending on the client, it can trigger refresh immediately or on next use.",
+      "How do you handle an optimistic update failure?": "Restore or correct the provisional value, preserve other accepted changes and tell the user how to recover.",
+      "When is an empty state a success?": "When the valid request completes with no matching data. Show a meaningful message for the current filter and a clear next action.",
+      "Why include filters in the query key?": "Different filters represent different result sets. A shared key can return stale or incorrect data for the current user action."
+    },
+    "example": {
+      "topic": "Optimistic updates and rollback",
+      "language": "text",
+      "note": "This flow tracks the query and protects existing useful results during a refresh."
+    }
+  },
+  "s11": {
+    "topics": {
+      "Navigation and history": [
+        "Client routing maps URL state to views and coordinates history transitions without requiring full document navigation for each route. Deep links must still resolve when opened directly.",
+        "I test refresh, a direct product link and browser Back, including focus or scroll restoration where meaningful."
+      ],
+      "Client-side rendering": [
+        "Client-side rendering builds or updates a view in the browser using downloaded JavaScript. The initial document often contains a shell, so startup depends on code and resource loading.",
+        "I use a client-rendered view when interaction dominates and watch initial script cost and error recovery."
+      ],
+      "Server rendering and static generation": [
+        "Server-side rendering generates HTML for a request. Static generation prebuilds HTML for reuse across requests. Freshness, personalization and caching determine an appropriate split.",
+        "I use static output for stable public content and request-time rendering when identity or freshness requires it."
+      ],
+      "Hydration and mismatches": [
+        "Hydration connects client code to server-rendered markup. Unexpected differences in data, date formatting or browser-only values during initial rendering can cause a mismatch.",
+        "I keep initial client output deterministic and read browser-only values after hydration if needed."
+      ],
+      "Route-level code splitting": [
+        "Code splitting separates code into chunks discovered when needed. Route boundaries can reduce initial transfer, with a loading or error experience while a later chunk is fetched.",
+        "I split heavy routes and monitor navigation latency so deferred code does not make common transitions slow."
+      ],
+      "SEO and metadata": [
+        "Search engines and link previews use URLs, HTML content and metadata. Visible useful content, meaningful page titles and consistent canonical URLs support discovery.",
+        "I check the rendered document and verify public routes can be reached and described correctly."
+      ]
+    },
+    "answers": {
+      "When would you pre-render a page?": "For public content with predictable data and acceptable staleness, pre-rendering can improve startup and caching.",
+      "What usually causes a hydration mismatch?": "The client and server generated different initial markup or data, for example due to random values or reading browser storage during initial render.",
+      "Why do direct links sometimes return 404 in an SPA?": "The server or host may lack fallback routing for client routes. Configure supported paths and preserve true resource errors.",
+      "What is the cost of splitting a route?": "Less startup JavaScript can mean a later fetch and parse when navigating. Measure prefetching and ensure loading and failed chunk states are usable.",
+      "How do you choose between static and request-time content?": "Compare required freshness, personalization, cacheability and the cost of rendering per request."
+    },
+    "example": {
+      "topic": "Hydration and mismatches",
+      "language": "text",
+      "note": "A route can choose different loading and rendering strategies for catalog content and for interactive cart state."
+    }
+  },
+  "s12": {
+    "topics": {
+      "Form state and error lifecycles": [
+        "Forms collect user input and maintain status such as untouched, edited, pending and rejected. Validation timing affects when errors become useful rather than distracting.",
+        "I validate at a relevant step, preserve useful values after failure and prevent repeated submit while pending."
+      ],
+      "Client and server validation": [
+        "Client validation helps users fix mistakes early. Server validation applies business rules independently of the browser. Both should align with shared constraints where possible.",
+        "I use client validation for immediate feedback and display server-side failures in the field or form where they apply."
+      ],
+      "Error association and summaries": [
+        "An inline error describes the specific problem and can be associated with its field using an accessible description. A summary helps users find multiple issues and understand the next action.",
+        "I provide an actionable message, connect it to the field and move focus sensibly on failed submission."
+      ],
+      "Accessible status and pending controls": [
+        "Busy and status signals tell users when processing happens and what outcome follows. Announcements and disabled controls need careful handling to preserve useful interaction.",
+        "I announce submission progress, prevent accidental repeats and explain final state with text."
+      ],
+      "Input formatting and locale": [
+        "Input and display can use locale-dependent formatting for numbers, currencies and dates. Normalization converts values to a stable domain representation while preserving meaning.",
+        "I keep numerical data in the application domain and use locale-aware formatting only at display."
+      ],
+      "Complex forms and steps": [
+        "Multi-step forms collect data over time. A workflow needs decisions about saved drafts, per-step requirements, simultaneous updates and final confirmation.",
+        "I document what is saved, which step validates each field and how users recover a draft."
+      ]
+    },
+    "answers": {
+      "How should an app react after a server rejects a form?": "Preserve relevant entries, show an actionable error linked to the right field or a summary, and allow a corrected retry.",
+      "Why disable or guard repeated submit?": "A rapid second submit may send another write while the first is pending. Guard client interaction and use server-side retry protection where applicable.",
+      "What should a quantity validation error say?": "It should state the allowed input in terms the user can act on, such as Enter a whole number from 1 to 5.",
+      "When do you show an error summary?": "When users need to find multiple failures, especially in longer forms. Make individual errors discoverable and link the summary to relevant fields.",
+      "Where do you round currency amounts?": "Use the agreed domain rules on integer minor units or precise decimal calculations, then format the result for display."
+    },
+    "example": {
+      "topic": "Error association and summaries",
+      "language": "tsx",
+      "note": "A clear label and reason remain connected to the field after client validation fails."
+    }
+  },
+  "s13": {
+    "topics": {
+      "Accessible names and native semantics": [
+        "Accessible names identify elements to assistive technology. They can derive from visible text, labels or explicit attributes under accessibility tree rules. Native semantics expose useful roles and states.",
+        "I use visible labels and native elements because they give users consistent operation and navigation."
+      ],
+      "Keyboard operation and focus": [
+        "Keyboard access lets people operate an interface without a pointer. Focus indicates where input actions apply, and focus order should follow a meaningful path through the task.",
+        "I complete the journey using Tab, Shift+Tab and activation keys and check where focus goes after changes."
+      ],
+      "Live regions and dynamic feedback": [
+        "A live region lets supported assistive technology announce content changes. A status may politely announce success or progress, while urgent errors can need different handling.",
+        "I use a status region for cart changes and verify it announces the outcome with meaningful text."
+      ],
+      "Modals and disclosure controls": [
+        "An accessible modal constrains interaction to the dialog while open and restores focus on close as appropriate. A disclosure exposes expanded state and a controlled region.",
+        "I check Escape, initial focus, focus movement and focus return against the chosen widget pattern."
+      ],
+      "Contrast, zoom and reflow": [
+        "WCAG includes criteria for visible content, contrast, reflow and interaction. Evaluation requires relevant criteria and realistic user journeys.",
+        "I check focus contrast, zoom and narrow widths, then use keyboard testing to catch information a color scan cannot see."
+      ],
+      "Manual and automated accessibility verification": [
+        "Automated scans can catch selected structural or contrast issues. Keyboard and assistive technology tests exercise semantic intent, feedback and user flows beyond automatic rules.",
+        "I treat a scan as an early check and manually complete core paths with keyboard and screen reader coverage where available."
+      ]
+    },
+    "answers": {
+      "How would you test a modal dialog?": "Open it from the keyboard, check its accessible name and initial focus, move through its controls, close with the supported action and verify focus return.",
+      "When should you use aria-label?": "Use it when a control lacks a suitable visible name, for example a standalone icon button. Prefer visible labels when useful to all users.",
+      "Does an automated accessibility scan establish conformance?": "It measures selected checks. Review all applicable criteria and real interactions with manual and assistive technology evidence.",
+      "How do you announce a cart update?": "Use a status region that exists before the update and set concise text such as Added Linen Tote to cart.",
+      "Why is focus visibility important?": "Keyboard users need to see their current interaction point. Focus styling should remain perceivable around controls in supported themes."
+    },
+    "example": {
+      "topic": "Live regions and dynamic feedback",
+      "language": "html",
+      "note": "A persistent status region can announce updates without moving focus. Add it before setting the first dynamic message."
+    }
+  },
+  "s14": {
+    "topics": {
+      "LCP and critical resources": [
+        "Largest Contentful Paint measures when a large qualifying content element is rendered relative to load. Server latency, resource discovery and render delays can contribute.",
+        "I identify the actual LCP element and optimize its delivery path before changing unrelated assets."
+      ],
+      "INP and interaction latency": [
+        "Interaction to Next Paint measures responsiveness using interaction latency observations. Work includes input delay, handler processing and presentation delay.",
+        "I record a slow interaction and reduce the main-thread work that delays feedback or rendering."
+      ],
+      "CLS and layout shifts": [
+        "Cumulative Layout Shift measures groups of unexpected layout shifts. Missing media dimensions or late insertion above content can contribute.",
+        "I reserve image and placeholder sizes and avoid moving controls while a user is aiming at them."
+      ],
+      "Lab measurements and field data": [
+        "Lab measurements are collected under controlled settings. Field data comes from actual visits across device and network conditions. Their purposes and distributions differ.",
+        "I use lab traces to find a cause and field data to verify whether changes improve real visits."
+      ],
+      "Bundle size, caching and asset budgets": [
+        "Bundle and resource size influence transfer, parsing and execution cost. Versioned asset names support caching, while an HTML entry should be able to discover the current assets.",
+        "I track the startup budget and defer nonessential resources, then test warm and cold sessions separately."
+      ],
+      "React performance and long results": [
+        "Repeated expensive rendering or very large lists can block interaction. Techniques such as selective memoization and virtualization can help when the trace points to those costs.",
+        "I profile realistic data and choose the smallest change that improves the slow interaction."
+      ]
+    },
+    "answers": {
+      "What do LCP, INP and CLS measure?": "LCP is a content rendering milestone, INP represents interaction responsiveness, and CLS measures visual instability from unexpected layout shifts.",
+      "What is one common cause of poor INP on search?": "An input handler or synchronous rendering can block the main thread. Inspect long tasks and break up avoidable work.",
+      "How can a fast local lab hide a problem?": "It may use a powerful device, warm caches or a different network. Check field data and reproduce using representative conditions.",
+      "What causes a font-related layout shift?": "Late font loading can replace a fallback with different metrics. Consider matching fallback styles and font loading appropriate to the design.",
+      "When would you virtualize a list?": "When DOM size or repeated rendering measurably harms interaction. Verify keyboard, screen-reader and find-in-page behavior as part of the choice."
+    },
+    "example": {
+      "topic": "INP and interaction latency",
+      "language": "text",
+      "note": "Investigate each metric separately and compare field performance with a controlled lab trace."
+    }
+  },
+  "s15": {
+    "topics": {
+      "Test scope and test layers": [
+        "Unit checks isolate logic, component tests verify render and interaction, and end-to-end tests exercise a real user flow across integrated boundaries. Each layer offers different speed and failure evidence.",
+        "I test cart totals in a unit test and cover placement of an item in a component or browser test."
+      ],
+      "Test user-visible behavior": [
+        "User-centered tests locate controls by meaningful role or label and verify observable outcomes. They tend to survive implementation details such as renamed state variables.",
+        "I assert users can add the product and see its quantity rather than inspecting internal state."
+      ],
+      "Async UI and deterministic fixtures": [
+        "An asynchronous UI test may need to wait for a specific render or state transition. Controlled request fixtures give reproducible success and failure behavior with bounded assertions.",
+        "I verify loading, empty and failure states with controlled fixtures and use conditions instead of fixed delays."
+      ],
+      "Component test setup and isolation": [
+        "Fixtures provide known inputs and dependencies for a test. Isolation keeps one test's mutations from affecting another. The setup should reflect meaningful user-facing semantics.",
+        "I create a new fixture for each case and give test outcomes independent names and expected values."
+      ],
+      "DevTools, React Profiler and tracing": [
+        "Browser tools inspect resource requests, computed styles, console output and performance. The React Profiler measures component render behavior in its own scope.",
+        "I use the first signal that diverges from expectations, then reproduce it with a smaller test or trace."
+      ],
+      "Regression and visual testing": [
+        "Regression tests detect behavior changes. Visual snapshots compare rendered output under specified viewport, fonts and data. They work best when reviewed alongside semantic and functional checks.",
+        "I use a focused snapshot for key layouts and prove important behavior with accessible interactions."
+      ]
+    },
+    "answers": {
+      "What should an end-to-end storefront test verify?": "An important user journey such as searching, adding an item and viewing a correct total through integrated layers.",
+      "Why query a control by accessible role or label?": "It reflects user interaction and can reveal ambiguous or missing semantics.",
+      "How do you debug a component that shows old API data?": "Inspect request order, query identity and cancellation, then write a controlled test where the older response arrives last.",
+      "What is a common source of visual snapshot noise?": "Different fonts, animations, data, browser versions or viewports. Control them before comparing baseline and candidate images.",
+      "How do you test an empty catalog query?": "Use known fixture products, enter a query with no matches and verify the empty message, retained controls and recovery action."
+    },
+    "example": {
+      "topic": "Component test setup and isolation",
+      "language": "tsx",
+      "note": "With Testing Library and a compatible runner configured, check the observable input label and filtering behavior of a product list."
+    }
+  },
+  "s16": {
+    "topics": {
+      "Safe rendering and untrusted content": [
+        "Browsers treat text, HTML, URLs and scripts differently. Framework text interpolation normally escapes ordinary text, while raw HTML entry points require an approved content policy and sanitization.",
+        "I render untrusted values as text and review any feature that must display rich HTML."
+      ],
+      "Same-origin policy and CORS": [
+        "The same-origin policy restricts cross-origin access in browsers. CORS allows a server to declare which origins may read certain cross-origin responses. It does not replace resource authorization.",
+        "I inspect the browser's request and the server's CORS policy, then confirm the API still enforces permissions."
+      ],
+      "Cookies and session boundaries": [
+        "Cookies can be sent with requests subject to domain, path and security attributes. HttpOnly restricts script access, Secure requires protected transport in supported contexts and SameSite affects cross-site sending.",
+        "I follow the app's session design and avoid exposing long-lived credentials to client JavaScript."
+      ],
+      "UI permissions and authority": [
+        "A UI can hide actions a user is not meant to use. Actual access control is enforced by the system that owns the data or operation. Different response outcomes should be handled clearly in the interface.",
+        "I use allowed actions from the service to keep the UI clear and handle permission errors gracefully."
+      ],
+      "Content Security Policy and dependencies": [
+        "Content Security Policy restricts permitted resource and execution behavior. Dependencies and build tooling are part of the product's supply chain and need review and updates.",
+        "I review third-party scripts, coordinate a policy with deployment owners and monitor its impact on required features."
+      ],
+      "Privacy, telemetry and consent": [
+        "Frontend telemetry records behavior or performance in the browser. Privacy-conscious collection limits data scope, controls access and respects applicable user choices.",
+        "I keep credentials and private fields out of analytics and collect only the evidence required for a product decision."
+      ]
+    },
+    "answers": {
+      "Why is hiding an admin button insufficient authorization?": "A browser control affects presentation. The service must evaluate the user's permissions for the action and resource.",
+      "What does CORS control?": "It governs when browser scripts can access cross-origin HTTP responses under the server's declared policy.",
+      "When should rich HTML be rendered?": "Only when the feature needs it and the application applies a trusted, tested content policy and approved sanitization at the appropriate boundary.",
+      "How do you handle an expired session?": "Clear or refresh appropriate session state under the contract, preserve safe workflow context and guide the user to reauthenticate when needed.",
+      "What should go into a frontend error report?": "Useful metadata such as route, build and error category. Omit credentials and unnecessary private data and follow the agreed consent and access policy."
+    }
+  },
+  "s17": {
+    "topics": {
+      "Modules, bundling and development servers": [
+        "Build tooling resolves imports, transforms source for supported environments and may bundle or split output. A development server optimizes feedback and can handle hot updates without rebuilding everything.",
+        "I check development and production builds because their transformation and caching behavior can differ."
+      ],
+      "Runtime configuration and public variables": [
+        "Build-time configuration is embedded in compiled assets where used. Runtime configuration can be loaded after deployment and separately cached. Client-visible values are accessible to the browser.",
+        "I use public build variables only for nonsecret values and document which changes require a new build."
+      ],
+      "Production deployment and cache policy": [
+        "Deploying a frontend publishes a document entry and associated assets. Fingerprinted assets can remain cached while the entry controls which versions are loaded. CDN and hosting rules affect route resolution.",
+        "I publish versioned assets, verify direct routes and keep the entry cache policy compatible with safe rollout and rollback."
+      ],
+      "Source maps and error diagnostics": [
+        "Source maps map transformed code back to authored code. Error reports tied to build identity can use source maps for investigation. Their publication and access should follow the deployment policy.",
+        "I make exceptions readable for the team by attaching the release ID and use controlled source map access where appropriate."
+      ],
+      "CI checks and preview builds": [
+        "Continuous integration checks code on proposed changes. A preview uses a candidate build or environment to exercise a specific change under conditions closer to deployment.",
+        "I use type checks, test results and preview verification to catch build and layout regressions before release."
+      ],
+      "Runtime monitoring and rollback": [
+        "Frontend monitoring measures outcomes such as errors, latency and interaction completion. Rolling back restores a previously verified asset and configuration version, subject to API compatibility.",
+        "I track error and performance data by release and verify that users can complete a real task after recovery."
+      ]
+    },
+    "answers": {
+      "Why might a production deployment fail despite local development working?": "Production differs in base paths, optimization, cache, API configuration or route fallback. Reproduce from the built assets and inspect resource requests.",
+      "Can a Vite public environment variable keep a secret?": "A public value used by client code can be inspected in the browser. Secrets belong in an appropriate server or deployment system.",
+      "Why use fingerprinted asset names?": "Content changes produce new names while stable names can be cached. HTML should reference the correct assets for its release.",
+      "How would you handle a bad frontend deployment?": "Identify the version and user impact, restore a compatible release or mitigate the change, then verify assets and critical journeys.",
+      "What would you check after changing a site base path?": "Entry URL, assets, API paths, links, routing fallback and direct deep links."
+    },
+    "example": {
+      "topic": "Production deployment and cache policy",
+      "language": "text",
+      "note": "Record which source revision generated the deployed assets and verify the public route and artifact after promotion."
+    }
+  },
+  "s18": {
+    "topics": {
+      "Design tokens and themes": [
+        "A design token expresses a reusable design value such as a semantic color, spacing or typography rule. Themes assign appropriate values for distinct visual conditions.",
+        "I use a token such as surface or text-muted and verify meaning across light and dark themes."
+      ],
+      "Component states and interaction contracts": [
+        "A component contract combines props, accessible semantics and behavior. States can include default, focus, hover, pending, disabled and error. Each matters for realistic use.",
+        "I document and test the key states of shared controls so product teams get consistent behavior."
+      ],
+      "Composition, variants and API boundaries": [
+        "Composition reuses building blocks together. Variants define supported visual or behavioral options. A stable API avoids excessive flags and conflicting options.",
+        "I keep a semantic base button and use a few meaningful variants, then compose richer workflows from it."
+      ],
+      "Documentation and examples": [
+        "Component documentation explains inputs, usage, accessibility and supported states, often with isolated examples. It makes reuse safer and reduces accidental visual drift.",
+        "I document choices and edge cases with examples engineers can use directly."
+      ],
+      "Versioning and change management": [
+        "Component versioning communicates change and provides migration paths. A shared component can affect many screens, so rollout needs review and evidence beyond its isolated demo.",
+        "I inspect consuming screens and introduce changes with an explicit migration when the public API changes."
+      ],
+      "Design handoff and acceptance criteria": [
+        "A design handoff communicates goals, components, behavior and states for implementation. Acceptance criteria clarify what should happen at different inputs, viewports and accessibility conditions.",
+        "I ask designers about errors, long text and mobile transitions before finalizing code."
+      ]
+    },
+    "answers": {
+      "What makes a good component variant?": "It represents a recurring, meaningful choice with clear visual and usage rules and remains compatible with the component's semantics.",
+      "How do you test a design system change?": "Verify component states in isolation, accessibility expectations and key consuming screens. Review visual changes where relevant.",
+      "When should you extract a common component?": "When multiple uses share stable behavior and the shared API is simpler than repeated implementations. Avoid generalizing a volatile pattern early.",
+      "How do tokens help theme changes?": "Semantic tokens centralize values so intended roles can be remapped by theme without rewriting each component.",
+      "What should a documented button state include?": "Label and activation behavior, visual state, keyboard focus, disabled or pending behavior and accessibility considerations."
+    },
+    "example": {
+      "topic": "Composition, variants and API boundaries",
+      "language": "tsx",
+      "note": "Compose a semantic button with a narrow public interface. Consumers can choose a variant without redefining native behavior."
+    }
+  },
+  "s19": {
+    "topics": {
+      "Requirements and UI constraints": [
+        "Frontend architecture decisions depend on primary journeys, platform constraints and observable quality targets. Early requirements shape rendering, state and dependency choices.",
+        "I start with who uses the app, what must work quickly and how failure should look."
+      ],
+      "Feature modules and dependency boundaries": [
+        "Feature boundaries keep UI, behavior and domain-specific helpers close together. Shared modules work best when their contracts are stable and they have clear ownership.",
+        "I organize around product features and keep reusable display and transport components from importing unrelated feature state."
+      ],
+      "Data contracts and failure isolation": [
+        "A data boundary determines how client code receives, validates and recovers from data failure. UI error boundaries catch certain rendering failures and do not replace handling network rejection.",
+        "I let a failing optional panel recover without blocking the primary page and preserve useful data where possible."
+      ],
+      "Scalability of teams and application size": [
+        "Application growth can increase coordination, performance and ownership costs. Module boundaries, shared guidelines and release practices often address these before independent delivery approaches become necessary.",
+        "I prefer clear feature ownership and measure where coordination or bundle cost justifies more infrastructure."
+      ],
+      "Design a catalog and cart": [
+        "A storefront combines browse and filter behavior with a cart that reflects product identity, quantity and money. The design must define which prices and availability are authoritative and how stale data is handled.",
+        "I validate catalog input, derive totals from known quantities and verify any real checkout with authoritative server values."
+      ],
+      "Quality targets and rollout evidence": [
+        "An architecture should specify correctness and reliability evidence such as critical test coverage, accessibility checks and performance budgets. Monitoring shows whether behavior remains healthy after users receive it.",
+        "I verify a few representative journeys and set concrete budgets for performance and recovery."
+      ]
+    },
+    "answers": {
+      "How would you design a product catalog frontend?": "Clarify search and navigation needs, define product and cart contracts, choose rendering and caching, and cover loading and error transitions.",
+      "How do you keep code ownership clear across teams?": "Organize related features with explicit dependency boundaries and a small shared surface, and document owners and review paths.",
+      "How do you isolate a broken sidebar panel in a dashboard?": "Use independent data and UI boundaries where appropriate. Let the core page render and provide a recovery action for the failed panel.",
+      "What belongs in a system design answer about a cart total?": "State quantity limits and price authority, compute in integer minor units or decimals and handle changed prices under explicit rules.",
+      "When would you introduce a shared state tool?": "After understanding ownership and update patterns. Use it when multiple distant features truly need coordinated client state or better tracing."
+    },
+    "example": {
+      "topic": "Design a catalog and cart",
+      "language": "text",
+      "note": "Use this architecture sketch to explain which state is shared, fetched and locally persisted."
+    }
+  },
+  "s20": {
+    "topics": {
+      "Portfolio structure and project demo": [
+        "A frontend portfolio shows useful interactions and the decisions behind them. Reproducible commands, screenshots or traces and tested edge cases support a technical review.",
+        "I demo the core flow, explain how I validated it and show one performance or accessibility change with evidence."
+      ],
+      "Live coding and problem framing": [
+        "A live exercise evaluates how you reason and implement under constraints. Clarifying requirements and identifying a small starting case makes progress visible.",
+        "I state assumptions, build the simplest correct flow and walk through empty and error cases."
+      ],
+      "Design review and tradeoffs": [
+        "A design review connects choices to requirements and evaluates maintenance, correctness and user experience. A tradeoff compares costs and benefits for the actual context.",
+        "I explain where each piece of state lives, what would trigger a redesign and how I would measure impact."
+      ],
+      "Accessibility and performance narratives": [
+        "A technical narrative describes a symptom, measurement, change and outcome. Clear baselines help distinguish a real improvement from an anecdote.",
+        "I show the keyboard or performance trace, describe the responsible code and report what changed under the same conditions."
+      ],
+      "Behavioral examples and collaboration": [
+        "Behavioral interviews ask for real situations, individual actions and outcomes. Suitable frontend examples include aligning with design, resolving product ambiguity or diagnosing a release problem.",
+        "I explain my role, what evidence persuaded the team and what we changed."
+      ],
+      "Resume evidence and ongoing practice": [
+        "Evidence-based claims connect work to results such as an implemented workflow, validated scenario or measured improvement. A useful claim states what was observed and the relevant scope.",
+        "I name the complexity I handled and report only measurements I can reproduce."
+      ]
+    },
+    "answers": {
+      "How would you present the storefront in a minute?": "Show search, filtering and cart, then explain validated data, accessible states and one measured or tested tradeoff.",
+      "What do you do if a live task is underspecified?": "Ask focused questions, state reasonable assumptions and make edge behavior explicit. Start with a user-visible working path.",
+      "How might an interviewer evaluate a React solution beyond output?": "They can review semantics, state ownership, update correctness, errors, keyboard use, performance and readability.",
+      "What is a good portfolio evidence artifact?": "An accessible working demo plus an exact setup, representative tests, and a comparison such as a trace, screenshot or documented failure recovery.",
+      "How would you answer a disagreement with design?": "Explain the shared goal, the observed issue, how you evaluated alternatives and what you agreed to implement."
+    }
+  }
+}

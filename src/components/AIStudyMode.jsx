@@ -2,7 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, FileText, Layers, ListChecks, RotateCcw } from 'lucide-react'
 import { PageHeading, TrackPicker } from './ui'
 import { practice } from '../lib/practice'
-import { AI_TRACK, DATA_ANALYSIS_TRACK, DATA_ENGINEERING_TRACK, DEVOPS_TRACK, QA_TRACK, SOFTWARE_TRACK } from '../lib/tracks'
+import {
+  AI_TRACK, BACKEND_TRACK, BUSINESS_ANALYSIS_TRACK, DATA_ANALYSIS_TRACK,
+  DATA_ENGINEERING_TRACK, DEVOPS_TRACK, FRONTEND_TRACK, QA_TRACK, SOFTWARE_TRACK,
+} from '../lib/tracks'
 import { requestStudy } from '../services/studyApi'
 
 const StudyResponse = lazy(() => import('./StudyResponse'))
@@ -50,6 +53,24 @@ const examples = {
     cards: 'E.g. Terraform state, locking and drift',
     doubt: 'E.g. Why does a Pod report healthy but receive no traffic?',
     notes: 'Paste your infrastructure design, rollout evidence, or incident notes.',
+  },
+  [FRONTEND_TRACK]: {
+    quiz: 'E.g. React state and browser rendering',
+    cards: 'E.g. Accessibility and Core Web Vitals',
+    doubt: 'E.g. How do I keep an older search request from replacing a newer result?',
+    notes: 'Paste your component design, browser trace, or accessibility notes.',
+  },
+  [BACKEND_TRACK]: {
+    quiz: 'E.g. Database transactions and request idempotency',
+    cards: 'E.g. PostgreSQL indexes and cursor pagination',
+    doubt: 'E.g. How can I protect an update from an older ticket version?',
+    notes: 'Paste your API contract, service design, or troubleshooting notes.',
+  },
+  [BUSINESS_ANALYSIS_TRACK]: {
+    quiz: 'E.g. Requirements, process mapping and UAT',
+    cards: 'E.g. Acceptance criteria, priorities and traceability',
+    doubt: 'E.g. How can I distinguish a failed UAT case from a new requirement?',
+    notes: 'Paste your stakeholder notes, requirements, or pilot evaluation.',
   },
 }
 

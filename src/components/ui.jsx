@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { LEARNING_TRACKS, TRACKS } from '../lib/tracks'
 
-export function Dialog({ title, onClose, children }) {
+export function Dialog({ title, onClose, children, className }) {
   const dialog = useRef(null)
   useEffect(() => {
     const element = dialog.current
     const previousFocus = document.activeElement
     element.showModal()
+    element.querySelector('[data-dialog-autofocus]')?.focus()
     return () => {
       element.close()
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
@@ -16,7 +17,7 @@ export function Dialog({ title, onClose, children }) {
     }
   }, [])
   return (
-    <dialog ref={dialog} className="dialog" aria-label={title} onCancel={(event) => {
+    <dialog ref={dialog} className={className ? 'dialog ' + className : 'dialog'} aria-label={title} onCancel={(event) => {
       event.preventDefault()
       onClose()
     }}>
