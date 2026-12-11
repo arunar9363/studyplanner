@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ChartNoAxesCombined, CircleCheck, CodeXml, Heart, Layers, Lightbulb, MessageSquarePlus, Send, SlidersHorizontal, Wrench } from 'lucide-react'
+import { ArrowRight, BookOpen, CircleCheck, ClipboardList, CodeXml, Heart, LampDesk, Layers, Lightbulb, MessageSquarePlus, Palette, Send, SlidersHorizontal, Wrench } from 'lucide-react'
 import { FEEDBACK_CATEGORIES, FEEDBACK_FEED_LIMIT, FEEDBACK_LIMIT } from '../lib/feedback'
 import { studyApiUrl } from '../lib/siteOrigins'
 import { makeId } from '../lib/study'
@@ -7,22 +7,28 @@ import { PageHeading } from './ui'
 
 const postDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' })
 const feedbackIcons = { feature: Lightbulb, improvement: SlidersHorizontal, issue: Wrench, appreciation: Heart }
-const feedbackHues = { feature: '82deg', improvement: '232deg', issue: '32deg', appreciation: '345deg' }
+const feedbackHouses = { feature: 'ravenclaw', improvement: 'hufflepuff', issue: 'gryffindor', appreciation: 'slytherin' }
 const buildSteps = [
   {
     icon: BookOpen,
-    title: 'From a handbook to a daily plan',
-    text: 'I used React to build the planner, focus timer, journal, and study tools, with Vite handling the development server and production build. The roadmaps use the 7-day and 21-day schedules from the interview handbooks. When you complete a linked task in the planner, the roadmap reflects that progress.',
+    title: 'Build the interview handbooks',
+    text: 'I organized each role around core topics, worked examples, interview questions, and 7- and 21-day plans.',
+    href: '#handbooks',
+    link: 'Browse handbooks',
+  },
+  {
+    icon: ClipboardList,
+    title: 'Turn reading into a daily plan',
+    text: 'I connected roadmap steps to planner tasks so completing a task moves its study plan forward.',
+    href: '#planner',
+    link: 'Open planner',
   },
   {
     icon: Layers,
-    title: 'Practice alongside the material',
-    text: 'I added built-in quizzes and flashcards for quick practice and connected Groq through a server endpoint for custom study help. The chapter tutor uses the topics and interview questions from the chapter you are reading. You can ask follow-ups in the same conversation when an example or trade-off needs a closer look.',
-  },
-  {
-    icon: ChartNoAxesCombined,
-    title: 'Progress you can keep and share',
-    text: 'I kept planner tasks, focus history, and journal entries in the browser. Shared study totals and feedback are stored on the server. The live app uses MongoDB Atlas, and local development can use SQLite.',
+    title: 'Make practice part of studying',
+    text: 'I added built-in quizzes and flashcards for quick practice, plus Groq for study questions and chapter follow-ups.',
+    href: '#tools',
+    link: 'Open study tools',
   },
 ]
 
@@ -50,10 +56,14 @@ function BuildStory() {
       <div className="about-story-body">
         <p>I built StudyDesk because interview prep can get scattered across reading lists, practice questions, and to-do apps. I wanted one place where you can decide what to study today, practise it, and know where to pick up tomorrow.</p>
         <ol className="about-steps" role="list" aria-label="How I built StudyDesk">
-          {buildSteps.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
+          {buildSteps.map(({ icon: Icon, title, text, href, link }) => (
+            <li key={href}>
               <span className="about-step-icon"><Icon size={18} aria-hidden="true" /></span>
-              <div><h3>{title}</h3><p>{text}</p></div>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <a className="secondary-link about-step-link" href={href}>{link} <ArrowRight size={14} aria-hidden="true" /></a>
+              </div>
             </li>
           ))}
         </ol>
@@ -62,7 +72,23 @@ function BuildStory() {
   )
 }
 
-export default function About({ profileKey, profileName }) {
+function RecentUpdates({ onOpenSettings }) {
+  return (
+    <section className="panel spaced-panel about-updates" aria-labelledby="about-updates-title">
+      <header className="panel-header"><h2 id="about-updates-title">What’s new</h2></header>
+      <ul>
+        <li><LampDesk size={18} aria-hidden="true" /><div><h3>Lumos Reading Mode</h3><p>Read in a single column with warm lighting and a glowing wand.</p>
+          <a className="secondary-link" href="#handbooks/java-software-engineer/chapter/s1">Open reader <ArrowRight size={14} aria-hidden="true" /></a></div></li>
+        <li><Palette size={18} aria-hidden="true" /><div><h3>Hogwarts palettes</h3><p>Choose a house palette to change the workspace and reader colors.</p>
+          <button type="button" className="text-button" onClick={onOpenSettings}>Open theme settings <ArrowRight size={14} aria-hidden="true" /></button></div></li>
+        <li><BookOpen size={18} aria-hidden="true" /><div><h3>Three new handbooks</h3><p>Explore Frontend Engineer, Backend Engineer, and Business Analyst interview prep.</p>
+          <a className="secondary-link" href="#handbooks">View library <ArrowRight size={14} aria-hidden="true" /></a></div></li>
+      </ul>
+    </section>
+  )
+}
+
+export default function About({ profileKey, profileName, onOpenSettings }) {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -149,7 +175,7 @@ export default function About({ profileKey, profileName }) {
                 {Object.entries(FEEDBACK_CATEGORIES).map(([key, label]) => {
                   const Icon = feedbackIcons[key]
                   return (
-                    <label className="about-category feedback-tone" key={key} style={{ '--feedback-hue': feedbackHues[key] }}>
+                    <label className="about-category feedback-tone" key={key} data-feedback-house={feedbackHouses[key]}>
                       <input type="radio" name="feedback-category" value={key} checked={category === key} onChange={() => setCategory(key)} />
                       <Icon size={17} aria-hidden="true" />
                       <span>{label}</span>
@@ -168,7 +194,7 @@ export default function About({ profileKey, profileName }) {
             <div>
               <div role="status">
                 {result && !result.error && (
-                  <div className="notice about-feedback-success feedback-tone">
+                  <div className="notice about-feedback-success feedback-tone" data-feedback-house="slytherin">
                     <CircleCheck size={22} aria-hidden="true" />
                     <strong>{result.message}</strong>
                   </div>
@@ -181,6 +207,7 @@ export default function About({ profileKey, profileName }) {
           </form>
         </section>
       </div>
+      <RecentUpdates onOpenSettings={onOpenSettings} />
       <section className="panel spaced-panel about-posts" aria-labelledby="recent-feedback-title">
         <header className="panel-header"><h2 id="recent-feedback-title">Recent feedback</h2></header>
         {loading && <p className="about-feed-note" role="status">Loading feedback…</p>}
@@ -193,8 +220,8 @@ export default function About({ profileKey, profileName }) {
         {!loading && !loadError && !posts.length && <p className="about-feed-note">Be the first to share an idea or point out something to improve.</p>}
         {posts.length > 0 && (
           <ul className="about-post-list">
-            {posts.map(({ id, name, category, message, postedAt }, index) => (
-              <li className="about-post feedback-tone" key={id} style={{ '--feedback-hue': ((228 + index * 137.5) % 360) + 'deg' }}>
+            {posts.map(({ id, name, category, message, postedAt }) => (
+              <li className="about-post feedback-tone" key={id} data-feedback-house={feedbackHouses[category]}>
                 <div className="about-post-meta">
                   <span className="about-post-initial" aria-hidden="true">{Array.from(name)[0]?.toUpperCase()}</span>
                   <div className="about-post-author">

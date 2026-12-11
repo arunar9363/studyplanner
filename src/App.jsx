@@ -221,7 +221,7 @@ function App() {
           } />}
           <AIStudyMode active={page === 'tools'} track={track} onTrackChange={selectTrack} />
           <Journal entries={journal} today={today} track={track} active={page === 'journal'} />
-          {page === 'about' && <About profileKey={progressCode} profileName={profileName} />}
+          {page === 'about' && <About profileKey={progressCode} profileName={profileName} onOpenSettings={onSettings} />}
         </main>
         <footer className="app-footer">
           <p>© {new Date().getFullYear()} StudyPlanner. All rights reserved.</p>

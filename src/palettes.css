@@ -1,4 +1,5 @@
-:root[data-palette='gryffindor'] {
+:root[data-palette='gryffindor'],
+[data-feedback-house='gryffindor'] {
   --canvas: #eee2d9;
   --paper: #f8eee4;
   --sidebar: #e7d3cb;
@@ -18,7 +19,8 @@
   --about-hero: linear-gradient(112deg, #573039, #734250);
 }
 
-:root[data-theme='dark'][data-palette='gryffindor'] {
+:root[data-theme='dark'][data-palette='gryffindor'],
+:root[data-theme='dark'] [data-feedback-house='gryffindor'] {
   --canvas: #271f23;
   --paper: #32272d;
   --sidebar: #2c2027;
@@ -38,7 +40,8 @@
   --about-hero: linear-gradient(112deg, #493039, #633e49);
 }
 
-:root[data-palette='slytherin'] {
+:root[data-palette='slytherin'],
+[data-feedback-house='slytherin'] {
   --canvas: #e1e9df;
   --paper: #eff4ed;
   --sidebar: #d4dfd6;
@@ -58,7 +61,8 @@
   --about-hero: linear-gradient(112deg, #2b483a, #3b5e4c);
 }
 
-:root[data-theme='dark'][data-palette='slytherin'] {
+:root[data-theme='dark'][data-palette='slytherin'],
+:root[data-theme='dark'] [data-feedback-house='slytherin'] {
   --canvas: #1d2520;
   --paper: #252f28;
   --sidebar: #212b24;
@@ -78,7 +82,8 @@
   --about-hero: linear-gradient(112deg, #263b2f, #365345);
 }
 
-:root[data-palette='ravenclaw'] {
+:root[data-palette='ravenclaw'],
+[data-feedback-house='ravenclaw'] {
   --canvas: #e1e8f0;
   --paper: #eff3f9;
   --sidebar: #d5dfec;
@@ -98,7 +103,8 @@
   --about-hero: linear-gradient(112deg, #2d4263, #405a7d);
 }
 
-:root[data-theme='dark'][data-palette='ravenclaw'] {
+:root[data-theme='dark'][data-palette='ravenclaw'],
+:root[data-theme='dark'] [data-feedback-house='ravenclaw'] {
   --canvas: #1d2531;
   --paper: #252e3d;
   --sidebar: #212b3a;
@@ -118,7 +124,8 @@
   --about-hero: linear-gradient(112deg, #29374f, #3d5374);
 }
 
-:root[data-palette='hufflepuff'] {
+:root[data-palette='hufflepuff'],
+[data-feedback-house='hufflepuff'] {
   --canvas: #ece3ca;
   --paper: #f8f0db;
   --sidebar: #e5d7b0;
@@ -138,7 +145,8 @@
   --about-hero: linear-gradient(112deg, #423928, #66512e);
 }
 
-:root[data-theme='dark'][data-palette='hufflepuff'] {
+:root[data-theme='dark'][data-palette='hufflepuff'],
+:root[data-theme='dark'] [data-feedback-house='hufflepuff'] {
   --canvas: #25231d;
   --paper: #302b21;
   --sidebar: #2a261d;
